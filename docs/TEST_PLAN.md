@@ -327,7 +327,7 @@ Each test builds the clickable prototype and walks one scenario **exactly as its
 | DEV-01 | Migrations apply to the remote dev D1 | ✅ 2026-11-21 |
 | DEV-02 | Foreign keys enforced on real D1 (repeat of SCH-01) | ✅ 2026-11-21 |
 | DEV-03 | Health check, `/j/`, 404 and cross-site block on `*.workers.dev` (repeat of ENV-07–09) | ✅ 2026-11-21 |
-| DEV-04 | Admin endpoints on dev refuse calls without the admin key (401), and work through the protocol with it | 🔒 AR-09 (TPM sets the key) |
+| DEV-04 | Admin endpoints on dev refuse calls without the admin key (401), and work through the protocol with it | ✅ partly, 2026-11-21 (fail closed with no key); rest 🔒 AR-09 (TPM sets the key) |
 | DEV-05 | Key Section 1 journeys in a phone browser against dev (SC-01, SC-05, SC-13, 360 px, dark mode) | ✅ partly, 2026-11-21 (later sections pending) |
 | DEV-08 | Group request → approved → moved in, against dev | ✅ 2026-11-21 |
 | DEV-06 | CPU time per request under the Free plan's 10 ms (except auto-fill) | 🔒 |

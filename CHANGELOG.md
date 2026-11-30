@@ -12,6 +12,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - `npm run admin` command line (`scripts/admin.mjs`). `scripts/dev-requests.mjs` retired.
 - Tests ADM-01 to ADM-17 (16 built and passing; ADM-08 waits for items). Key check and apply guard checked against deliberate breaks. SMK-01 now expects 13 tables.
 - Docs: brief v1.3 (roles, FR-2, NFR-7), glossary rev 5 (admin key, admin protocol, change set, plan, apply, audit log; B11, C6; G34–G37), architecture v1.1 (§6.8, §7, AD-17, AR-04 deferred, AR-09), schema §3.13, UI task map §3.5 note, test plan §2.10, backlog B-017, dev environment (admin key steps), branch register.
+- **Deployed to Cloudflare dev** (commit `349cff1`): migration 0003 applied to the remote D1; the admin endpoints answer 503 until the TPM sets the dev admin key (AR-09). DEV-04 partly passed.
 - BUG-007 fixed: `npm run verify` now creates the gitignored `.dev.vars` from `.dev.vars.example` on a fresh checkout (ENV-09 had failed with a 500).
 - Handbook brought up to date, including the fixes from its review: how to resume on a new session's branch, the branch register, the order of the review-round sections, the blocked dev checks.
 

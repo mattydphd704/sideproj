@@ -85,3 +85,11 @@ To rotate it, repeat steps 1–3 with a new key. To switch admin off on dev, del
 | DEV-08 | Group request → engineer approves → browser moved into the new group (via API) | ✅ |
 
 Test traces (a "Dev Check" member, a probe group, sign-ins) were removed afterwards.
+
+## Admin protocol deploy (2026-11-21, commit `349cff1`)
+| ID | Check | Result |
+|---|---|---|
+| DEV-01 | Migration 0003 (`admin_changes`) applies to the remote D1 | ✅ |
+| DEV-03 | Health check still `{"ok":true,"env":"dev"}`; `/j/<code>` still serves the app | ✅ |
+| DEV-04 (part) | With no `ADMIN_KEY` set, every admin endpoint answers 503 `admin_disabled` (fail closed) | ✅ |
+| DEV-04 (rest) | Wrong key → 401; with the key: read endpoints, plan, apply and the rollback guard on real D1 | 🔒 waiting for the TPM to set the key (AR-09) |
