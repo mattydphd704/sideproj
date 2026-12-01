@@ -343,9 +343,11 @@ A checklist will be published before the dev deploy. It covers each success crit
 | REL-01 | All automated tests pass; `npm audit` clean |
 | REL-02 | UAT signed off by TPM |
 | REL-03 | Cloudflare account upgraded to Workers Paid (ADR-02) |
-| REL-04 | Prod secrets set (separate `PIN_PEPPER`); Access configured |
+| REL-04 | Prod secrets set (separate `PIN_PEPPER`, separate `ADMIN_KEY`, ADR-17) |
 | REL-05 | Database export taken; restore procedure tested on dev |
 | REL-06 | Prod deploy go-ahead from TPM (AR-07) |
+| REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). See DEV_REVIEW.md §2. |
+| REL-08 | **Dev review comments (G40):** no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
 
 ---
 

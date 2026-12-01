@@ -4,6 +4,12 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Dev as the testbed (2026-12-01)
+- `docs/DEV_REVIEW.md`: the TPM tests on dev with real data and leaves comments; each is resolved Done or Won't fix and confirmed (DR-1 to DR-5). Nothing goes to prod with a comment open (REL-08, G40).
+- Checkpoint REL-07 (G39): before prod, decide whether to start empty or promote the dev data through a reviewed plan (PINs set again, new codes).
+- Proposed, awaiting approval: an in-app comment tool on dev only (DEV_REVIEW.md §3).
+- REL-04 updated for the admin key (ADR-17).
+
 ### Admin protocol live on dev (2026-12-01)
 - **G38:** dev now holds the TPM's real group and list, entered as an end user. Real data stays only in the dev database (never in the repo, tests, screenshots or logs), and nothing wipes or re-seeds dev without the TPM's go-ahead.
 - The TPM set the dev admin key (AR-09): Worker secret `ADMIN_KEY` plus the session's network secret. Admin endpoints are on for dev.

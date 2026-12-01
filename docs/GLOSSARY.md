@@ -129,6 +129,9 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Prod** | The live environment. Deploying to it requires a full review and TPM sign-off. |
 | **Spike** | A short, time-boxed experiment to answer a technical question before we commit to a design. |
 | **AP-n** | A rule of the admin protocol (`ADMIN_PROTOCOL.md` §1). |
+| **Review comment** | A change request, question or bug the TPM leaves on the dev app, tied to a screen (and element, where there is one). Open → Done or Won't fix → confirmed. | 
+| **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
+| **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
 
 ---
 
@@ -390,4 +393,6 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G35 | Two groups with the same name | Allowed. Codes and IDs keep them apart; planning warns. |
 | G36 | Range of the fair-share buffer | 0.5 to 3, set per group with `group.setFairShare` (or when creating the group). |
 | G38 | Real data on dev | **Allowed for the TPM's own group and list** (TPM, 2026-12-01). Real data stays only in the dev database, never in the repo, tests, screenshots or logs; nothing wipes dev data without the TPM's go-ahead. Rules in DEV_ENVIRONMENT.md. |
+| G39 | Move the dev data to prod? | **Checkpoint REL-07, decided later** (TPM, 2026-12-01): start prod empty, or promote the dev data through a reviewed promotion plan. If promoted, PINs are set again (each environment's PIN key is secret and different), groups get new codes, and test stand-ins and review comments stay behind. DEV_REVIEW.md §2. |
+| G40 | How changes are asked for on dev | **Comments left in dev**, resolved Done or Won't fix and confirmed by the TPM; **nothing goes to prod with any comment open** (REL-08). In-app comment tool proposed in DEV_REVIEW.md §3. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

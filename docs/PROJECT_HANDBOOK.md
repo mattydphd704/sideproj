@@ -30,6 +30,7 @@
 6. **Plain language for the TPM.** Short tables, clear asks, one recommendation per question.
 7. **Git.** Commit and push only to the current work branch. Never push to the base branch or `main`, never merge, and open a pull request only when the TPM asks ([ADR-14](DECISIONS/ADR-14.md)).
 8. **Admin changes are reviewed before they happen.** Every change to groups or people goes through the admin protocol: plan, TPM review, apply ([ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md), [ADR-17](DECISIONS/ADR-17.md)).
+9. **Dev is the testbed; prod waits.** The TPM tests design, flow and function on dev with real data and leaves comments. Nothing goes to prod while any comment is open, and whether dev data moves to prod is decided at checkpoint REL-07 ([DEV_REVIEW.md](DEV_REVIEW.md)).
 
 ---
 
@@ -51,7 +52,10 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
  Clickable prototype (scenarios SC-nn) ─▶ TPM flags / pass-fail ─▶ fix docs + UI together
         │                                     (repeat until "testing complete")
         ▼
- Deploy to Cloudflare dev ─▶ live checks (DEV-nn) ─▶ TPM review ─▶ (later) prod
+ Deploy to Cloudflare dev ─▶ live checks (DEV-nn) ─▶ TPM uses it with real data,
+        │                                     leaves comments (DEV_REVIEW.md) ─▶ fixes ─▶ re-check
+        ▼                                     (repeat until no open comments)
+ Release gate incl. REL-07 data checkpoint and REL-08 comments ─▶ prod, only with the TPM's go-ahead
 ```
 
 ### 3.1 The review loop with the prototype
@@ -103,6 +107,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 | [GLOSSARY.md](GLOSSARY.md) | Every term (Part A), field catalogue for every table (Part B), status lifecycles (Part C), **what each viewer sees** (Part D), field decisions (Part E). G-numbers are shared across documents: G1–G17 and G34–G37 are logged here, G18–G23 in UI_TASK_MAP, G24–G33 in UI_INTERACTION_MAPS. | Rev 5 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cloudflare Workers + D1 design, plan compatibility, key designs (identity, PINs, response shaping, claims, archive, admin), API outline, capacity and cost, **access requests AR-01–AR-09** | v1.1 |
 | [DATA_SCHEMA.md](DATA_SCHEMA.md) | 13 tables as SQL, key queries, lifecycle mapping, migration history | v1.0 + migrations 0002, 0003 |
+| [DEV_REVIEW.md](DEV_REVIEW.md) | Dev as the testbed: the comment loop (DR-1–DR-5), the prod data checkpoint (REL-07, G39), and the proposed in-app comment tool | §1–2 decided; §3 proposed |
 | [ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md) | How the admin reviews, approves and builds groups and people without screens: rules AP-1–AP-10, admin key, operations, plan, apply, audit log | v1.0 |
 | [DECISIONS/](DECISIONS/README.md) | ADR-01 to ADR-17: platform, plans, stack, admin sign-in (superseded for now by ADR-17), PIN hashing, advisory fair share, refresh, auto-fill, view builder, URLs, ownership, schema conventions, dependency policy, branching, shadcn/ui, dev deploy, admin protocol | All accepted |
 
@@ -177,6 +182,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 - G30: extra protection for 4-digit PINs.
 - G31: keep the "Already here" line.
 - G32: pre-choose "No, I'm new here" in an empty group.
+- Approve (or skip) the in-app comment tool for dev (DEV_REVIEW.md §3).
 - Whether to open a pull request from the work branch.
 
 **Next, as recommended:**
