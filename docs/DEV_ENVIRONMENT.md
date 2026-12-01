@@ -97,3 +97,12 @@ Test traces (a "Dev Check" member, a probe group, sign-ins) were removed afterwa
 | DEV-04 (not testable from the session) | Wrong key → 401 on dev: this session's proxy replaces any `X-Admin-Key` it sends with the saved key. Covered locally by ADM-01. | — |
 
 Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only error details were added for dev, and the burst didn't recur. The test group, its people, devices, audit rows and rate-limit counters were removed afterwards; the dev database is empty again.
+
+## Comment tool deploy (2026-12-01, commit `a78a038`)
+| Check | Result |
+|---|---|
+| Dev database exported before the migration (kept outside the repo, G38) | ✅ |
+| Migration 0004 (`review_comments`) applies to the remote D1 | ✅ |
+| `REVIEW_TOOL = "on"` live; `/api/review/config` answers `enabled` | ✅ |
+| Send, list (mine and admin), delete a comment on the live app; nothing left behind | ✅ |
+| Phone-size browser on the live app: Comment button shows and opens; no sideways scroll; no page errors | ✅ |
