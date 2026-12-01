@@ -4,7 +4,7 @@ import { ApiError, errorResponse } from "./lib/errors";
 import { csrf } from "./middleware/csrf";
 import { identity } from "./routes/identity";
 import { groupRequests } from "./routes/groupRequests";
-import { admin } from "./routes/admin";
+import { admin, ADMIN_VERIFIED } from "./routes/admin";
 
 export type { Env };
 
@@ -40,7 +40,11 @@ export function createApp() {
   app.onError((err, c) => {
     if (err instanceof ApiError) return errorResponse(c, err);
     console.error(JSON.stringify({ level: "error", msg: "unhandled", name: err.name, path: redactPath(c.req.path) }));
-    return c.json({ error: "server_error", message: "Something went wrong. Please try again." }, 500);
+    const body: Record<string, string> = { error: "server_error", message: "Something went wrong. Please try again." };
+    // Diagnostics for the admin only, outside prod: the caller has already proved the admin key.
+    // Database error messages hold no bound values, so no codes, PINs or tokens (BUG-008).
+    if (c.env.APP_ENV !== "prod" && c.get(ADMIN_VERIFIED as never)) body.detail = `${err.name}: ${err.message}`.slice(0, 300);
+    return c.json(body, 500);
   });
 
   return app;

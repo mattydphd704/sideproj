@@ -85,7 +85,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
   - Security-critical tests are checked against deliberate breaks (TEST_PLAN §1.2 rule 6; done for ID-09, ID-19, UI-07, ADM-01/02, ADM-11/13).
   - Tests use no real data and no internet.
 - **Latest:** see the top of [TEST_RESULTS.md](TEST_RESULTS.md) (the commit it was generated at is listed there).
-- **Dev checks:** DEV-01, 02, 03, 05 (part) and 08 passed on the live app. **Blocked:** DEV-04 (admin key, AR-09), DEV-06 (CPU time, needs real load) and DEV-07 (nightly job, not built yet).
+- **Dev checks:** DEV-01, 02, 03, 05 (part) and 08 passed on the live app. DEV-04 (admin protocol) passed on 2026-12-01. **Blocked:** DEV-06 (CPU time, needs real load) and DEV-07 (nightly job, not built yet).
 
 ### 3.4 Dependencies ([ADR-13](DECISIONS/ADR-13.md))
 - Exact pinned versions, committed lockfile, install with `npm ci`.
@@ -157,7 +157,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 | Cloudflare API token | Workers + D1, saved as a **network secret on the `sideproj` cloud environment**. Injected by the session proxy, never in the repo or the chat. |
 | Cloud environment `sideproj` | Personal, for this repo. Allowed hosts: `api.cloudflare.com`, `giftlist-dev.mcjdonovan.workers.dev`, plus package registries. |
 | Dev Worker / D1 | `giftlist-dev` / `giftlist-dev`. Secret `PIN_PEPPER` stored only on Cloudflare. |
-| Dev admin key (AR-09) | **Approved; waiting for the TPM to set it**: Worker secret `ADMIN_KEY` on `giftlist-dev`, plus the same key as a network secret on the `sideproj` environment for the dev host, header `X-Admin-Key`. Steps in DEV_ENVIRONMENT.md. Until then, dev admin endpoints answer 503. |
+| Dev admin key (AR-09) | **Set 2026-12-01.** Worker secret `ADMIN_KEY` on `giftlist-dev`, plus the same key as the network secret "Gift Lists dev admin key" on the `sideproj` environment (header `X-Admin-Key`). Steps to rotate in DEV_ENVIRONMENT.md. |
 | Cloudflare Access (admin screens) | Deferred with the admin screens (AR-04, B-017). |
 | Retailer sites for auto-fill | Not granted (AR-03). Needed for the PR-002 experiment. |
 | Prod | Not created. Needs AR-07 (with its own admin key) and the release gate. |
@@ -171,10 +171,9 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 - Database, and the identity and group-request APIs.
 - **Section 1 (Getting in)**: mapped, built, reviewed in 3 prototype rounds, and tested complete by the TPM (2026-11-21, after review round 3).
 - Deployed to Cloudflare dev and checked live. Dev test data has since been cleared.
-- **Admin protocol** (ADR-17): approve or decline requests, create groups, add, remove and reset people, fair-share setting, with plan → review → apply and an audit log. Built and tested locally; deployed to dev, waiting for the dev admin key.
+- **Admin protocol** (ADR-17): approve or decline requests, create groups, add, remove and reset people, fair-share setting, with plan → review → apply and an audit log. Built, tested, and live on dev since 2026-12-01 (DEV-04 passed).
 
 **Open for the TPM:**
-- AR-09: set the dev admin key (DEV_ENVIRONMENT.md).
 - G30: extra protection for 4-digit PINs.
 - G31: keep the "Already here" line.
 - G32: pre-choose "No, I'm new here" in an empty group.

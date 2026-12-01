@@ -10,6 +10,8 @@ import { bucketKey, hit, peek } from "../services/rateLimit";
 import * as protocol from "../admin/protocol";
 
 export const ADMIN_KEY_HEADER = "x-admin-key";
+/** Set on the request once the admin key has been checked (used for admin-only error details outside prod). */
+export const ADMIN_VERIFIED = "adminVerified";
 export const ADMIN_KEY_MIN_LENGTH = 32;
 const KEY_FAILURES = { max: 10, windowMs: 15 * 60_000 }; // wrong keys per network
 
@@ -33,6 +35,7 @@ export const requireAdminKey: MiddlewareHandler<{ Bindings: Env }> = async (c, n
     await hit(c.env.DB, bucket, KEY_FAILURES, now);
     throw new ApiError(401, "admin_unauthorized", "A valid admin key is required.");
   }
+  c.set(ADMIN_VERIFIED as never, true as never);
   await next();
 };
 

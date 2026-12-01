@@ -241,6 +241,7 @@ One test for each cell of glossary Part D, for each viewer role.
 | ADM-15 | Read endpoints: requests, groups (codes, invite links, counts), one group's people with states (joined, not joined yet, locked, PIN reset); no PIN or token data | FR-2 | ✅ |
 | ADM-16 | Strict checking: protocol version, change ID, unknown ops and fields, currency, lengths, missing `expect`, bad or reused `@ref`, unknown group | AP-7 | ✅ |
 | ADM-17 | Plans expire after 24 hours; applying an unknown plan is 404 | AP-6 | ✅ |
+| ADM-18 | An unexpected error shows its detail only to a caller who passed the admin key, never in prod (BUG-008 diagnostics) | NFR-7 | ✅ |
 
 ### 2.11 Dashboard (DSH): 🟡
 | ID | Test | Requirement | Status |
@@ -327,7 +328,7 @@ Each test builds the clickable prototype and walks one scenario **exactly as its
 | DEV-01 | Migrations apply to the remote dev D1 | ✅ 2026-11-21 |
 | DEV-02 | Foreign keys enforced on real D1 (repeat of SCH-01) | ✅ 2026-11-21 |
 | DEV-03 | Health check, `/j/`, 404 and cross-site block on `*.workers.dev` (repeat of ENV-07–09) | ✅ 2026-11-21 |
-| DEV-04 | Admin endpoints on dev refuse calls without the admin key (401), and work through the protocol with it | ✅ partly, 2026-11-21 (fail closed with no key); rest 🔒 AR-09 (TPM sets the key) |
+| DEV-04 | Admin endpoints on dev: off without a key (503); with it, reads, plan → apply, stale plan refused, replay (wrong-key 401 can't be sent through the session proxy; covered by ADM-01) | ✅ 2026-11-21 / 2026-12-01 |
 | DEV-05 | Key Section 1 journeys in a phone browser against dev (SC-01, SC-05, SC-13, 360 px, dark mode) | ✅ partly, 2026-11-21 (later sections pending) |
 | DEV-08 | Group request → approved → moved in, against dev | ✅ 2026-11-21 |
 | DEV-06 | CPU time per request under the Free plan's 10 ms (except auto-fill) | 🔒 |
@@ -399,11 +400,11 @@ Every requirement must map to at least one test before v1 ships.
 | REQ (group requests) | 8 | 8 | 0 | 0 |
 | UI, Section 1 | 24 | 24 | 0 | 0 |
 | PROTO (prototype walkthroughs) | 15 | 15 | 0 | 0 |
-| ADM (admin protocol) | 17 | 16 | 1 | 0 |
+| ADM (admin protocol) | 18 | 17 | 1 | 0 |
 | ITM / VIS / CLM-API / FS / LIF / DSH | 49 | 0 | 49 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
-| DEV | 7 | 0 | 0 | 7 |
-| **Total automated** | **197** | **125** | **64** | **8** |
+| DEV | 7 | 1 | 0 | 6 |
+| **Total automated** | **198** | **127** | **64** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

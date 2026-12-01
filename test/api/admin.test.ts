@@ -358,3 +358,21 @@ test("[ADM-17] plans expire after 24 hours", async () => {
   expect(r.json.error).toBe("plan_expired");
   expect((await admin().post("/api/admin/apply", { changeId: "nope", planId: "x" })).status).toBe(404);
 });
+
+test("[ADM-18] unexpected errors show a detail only to a verified admin, and never in prod", async () => {
+  // A database that fails on the group list query, and works for everything else.
+  const failing = new Proxy(db, {
+    get(target, prop) {
+      if (prop === "prepare") return (sql: string) => { if (sql.includes("FROM groups g")) throw new Error("D1_ERROR: simulated"); return target.prepare(sql); };
+      const v = (target as any)[prop]; return typeof v === "function" ? v.bind(target) : v;
+    },
+  }) as D1Database;
+  const dev = makeEnv(failing, { ADMIN_KEY: KEY, APP_ENV: "dev" });
+  const r = await admin(dev).get("/api/admin/groups");
+  expect(r.status).toBe(500);
+  expect(r.json).toMatchObject({ error: "server_error", detail: "Error: D1_ERROR: simulated" });
+  const prod = await admin(makeEnv(failing, { ADMIN_KEY: KEY, APP_ENV: "prod" })).get("/api/admin/groups");
+  expect(prod.status).toBe(500);
+  expect(prod.json.detail).toBeUndefined();
+  expect((await admin(dev, null).get("/api/admin/groups")).status).toBe(401); // no key: never reaches the error
+});

@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Admin protocol live on dev (2026-12-01)
+- The TPM set the dev admin key (AR-09): Worker secret `ADMIN_KEY` plus the session's network secret. Admin endpoints are on for dev.
+- DEV-04 passed: reads, plan → apply, stale plan refused, replay. Test traces removed; the dev database is empty.
+- BUG-008 (open, monitoring): a burst of 500s on dev admin reads, not reproduced. Admin-only error details outside prod added for diagnosis (ADM-18).
+
 ### Added: admin protocol, branch `claude/beautiful-brown-z7s8tq` (2026-11-21)
 - **No admin screens for now (TPM, G34).** Admin work goes through the **admin protocol `giftlist-admin/1`** (`docs/ADMIN_PROTOCOL.md`): read the request queue, groups and people; change things only through **plan → review → apply**, all or nothing, once only, refused if anything changed since the plan.
 - **ADR-17** (supersedes ADR-04 for now): admin endpoints `/api/admin/*` protected by an **admin key** (`X-Admin-Key`, Worker secret `ADMIN_KEY`, fail closed, wrong keys rate-limited). On dev the key is added by the session's proxy, so the engineer never sees it (AR-09). Cloudflare Access and admin screens move to backlog B-017 (AR-04 deferred).

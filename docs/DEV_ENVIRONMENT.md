@@ -7,7 +7,7 @@
 | **Scope** | Section 1, Getting in: Home, Join (one way in: choose your name, PIN, "Is that you?", wrong-PIN help, hint), Start a group, Waiting, Declined, plus the temporary "inside the group" screen |
 | **Cloudflare** | Worker `giftlist-dev`, D1 database `giftlist-dev`, account owned by the TPM, Free plan (ADR-02) |
 | **Branch deployed** | `claude/beautiful-brown-z7s8tq` (Section 1 + admin protocol, ADR-17) |
-| **Admin** | Admin protocol on `/api/admin/*` (`ADMIN_PROTOCOL.md`). **Off until the TPM sets the dev admin key** (AR-09, steps below). |
+| **Admin** | Admin protocol on `/api/admin/*` (`ADMIN_PROTOCOL.md`). **On since 2026-12-01:** the TPM set the dev admin key (AR-09). |
 
 ## Test data: currently cleared
 The dev database has **no groups or members** right now, so code `SMTH-2345` won't work until the data is re-seeded (steps below). This is the data set to bring back (the same as the prototype, GR-8):
@@ -59,11 +59,11 @@ The Cloudflare commands need `CLOUDFLARE_API_TOKEN` (any placeholder in this clo
 - **Approving "Start a new group" requests:** tell the engineer in the Claude session. They plan the approval with the admin protocol, show you the plan, and apply it when you say so. Then tap "Check now", or wait up to 30 seconds. (`scripts/dev-requests.mjs` is retired, ADR-17.)
 - **The "inside the group" screen** is still the placeholder (backlog B-016).
 
-## Admin key for dev (TPM, once; AR-09)
-The engineer never sees this key. You set it in two places:
-1. **Make a key:** generate a random password of at least 32 characters in your password manager (letters and numbers only is fine).
-2. **On the Worker:** Cloudflare dashboard → Workers & Pages → `giftlist-dev` → Settings → Variables and Secrets → Add → type **Secret**, name **`ADMIN_KEY`**, value: the key → Deploy.
-3. **On the cloud environment:** the engineer opens the secure credential form for host `giftlist-dev.mcjdonovan.workers.dev`, header **`X-Admin-Key`**, no prefix. Paste the same key there. The session's proxy then adds it to the engineer's requests to dev.
+## Admin key for dev (TPM, once; AR-09) — set 2026-12-01
+The engineer never sees this key. It must be **at least 32 characters**, or the admin endpoints stay off. You set it in two places:
+1. **Make a key:** on a Mac, run `openssl rand -hex 24` in Terminal (48 characters); or use a password manager's generator, 40+ characters, letters and numbers.
+2. **On the Worker:** https://dash.cloudflare.com/?to=/:account/workers-and-pages → `giftlist-dev` → **Settings** tab → Variables and Secrets → Add (or the pencil on `ADMIN_KEY` to replace it) → type **Secret**, name **`ADMIN_KEY`**, value: the key → **Deploy** (not "Save version").
+3. **On the cloud environment:** the engineer opens the secure credential form for host `giftlist-dev.mcjdonovan.workers.dev`, header **`X-Admin-Key`**, no prefix. Paste the same key there. The session's proxy then adds it to the engineer's requests to dev. It shows as "Gift Lists dev admin key" under Network secrets in the environment's settings.
 
 To rotate it, repeat steps 1–3 with a new key. To switch admin off on dev, delete the `ADMIN_KEY` secret (every admin call then answers 503).
 
@@ -92,4 +92,7 @@ Test traces (a "Dev Check" member, a probe group, sign-ins) were removed afterwa
 | DEV-01 | Migration 0003 (`admin_changes`) applies to the remote D1 | ✅ |
 | DEV-03 | Health check still `{"ok":true,"env":"dev"}`; `/j/<code>` still serves the app | ✅ |
 | DEV-04 (part) | With no `ADMIN_KEY` set, every admin endpoint answers 503 `admin_disabled` (fail closed) | ✅ |
-| DEV-04 (rest) | Wrong key → 401; with the key: read endpoints, plan, apply and the rollback guard on real D1 | 🔒 waiting for the TPM to set the key (AR-09) |
+| DEV-04 (rest) | **2026-12-01, with the key:** read endpoints; plan → apply (test group with 2 people); a person joins between plan and apply → `plan_stale`, nothing applied; applying the first change set again → replayed, no second group; 160 read calls in a row all 200 | ✅ |
+| DEV-04 (not testable from the session) | Wrong key → 401 on dev: this session's proxy replaces any `X-Admin-Key` it sends with the saved key. Covered locally by ADM-01. | — |
+
+Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only error details were added for dev, and the burst didn't recur. The test group, its people, devices, audit rows and rate-limit counters were removed afterwards; the dev database is empty again.
