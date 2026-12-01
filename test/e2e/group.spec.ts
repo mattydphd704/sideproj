@@ -1,0 +1,130 @@
+// Sections 2–4 preview screens (UI_INTERACTION_MAPS §2.0): every mapped step can be walked.
+// The people are real members of a real local group; items and claims are browser-only preview data.
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { seed } from "./seed";
+import { expectNoSideScroll, joinAs } from "./helpers";
+
+test.beforeEach(async () => { await seed.clearRateLimits(); });
+
+/** Others join from their own "browser" (a separate request context with its own cookies). */
+async function othersJoin(request: APIRequestContext, code: string, names: string[]) {
+  for (const displayName of names) {
+    const r = await request.post("/api/join", { headers: { "x-giftlist-client": "1" }, data: { code, displayName, pin: "1234" } });
+    expect(r.status()).toBe(201);
+  }
+}
+
+test("[GRP-01] My list: empty state, add with checks, who can see it, star, remove, restore", async ({ page, request }) => {
+  const g = await seed.group("Preview Family");
+  await othersJoin(request, g.display, ["Ann", "Ben", "Cal"]);
+  await joinAs(page, g.display, "Pat");
+  await expect(page.getByText("Signed in as Pat")).toBeVisible();
+  await expect(page.getByText(/^Preview: sample screens/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing on your list yet" })).toBeVisible();
+  await expectNoSideScroll(page);
+
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  const sheet = page.getByRole("dialog", { name: "Add item" });
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet.getByText("Enter what it is.")).toBeVisible();
+  await sheet.getByLabel("What is it?").fill("Camera");
+  await sheet.getByLabel("Link to the product").fill("https://example.com/camera");
+  await sheet.getByLabel("Only these people").check();
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet.getByText("Choose at least one person.")).toBeVisible();
+  await sheet.getByLabel("Ann").check();
+  await sheet.getByLabel("Mark as Really want").check();
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Item added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();
+  await expect(page.getByText("Only Ann can see this")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Really want" }).first()).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Remove" }).first().click();
+  await page.getByRole("alertdialog", { name: 'Remove "Camera"?' }).getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("Removed (can be restored for 90 days)")).toBeVisible();
+  await expect(page.getByText("90 days left")).toBeVisible();
+  await page.getByRole("button", { name: "Restore" }).click();
+  await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();
+  // Last season (T-29): re-add a copy.
+  await page.getByText("Last season").click();
+  await page.getByRole("button", { name: "Re-add to my list" }).click();
+  await expect(page.getByRole("heading", { name: "Sample: last year's wish" })).toBeVisible();
+});
+
+test("[GRP-02] Everyone, item details, fair share, someone faster; My claims; Invite and People", async ({ page, request }) => {
+  const g = await seed.group("Giving Family");
+  await othersJoin(request, g.display, ["Ann", "Ben", "Cal"]);
+  await joinAs(page, g.display, "Pat");
+  await page.getByRole("button", { name: "Everyone" }).click();
+  await expect(page).toHaveURL(/\/everyone$/);
+  await expect(page.getByRole("heading", { name: "Ann" })).toBeVisible();
+  await expect(page.getByText("Ben is getting this")).toBeVisible(); // Ann's cookbook
+  await expectNoSideScroll(page);
+
+  // Item details sheet (T-31).
+  await page.getByRole("button", { name: "Sample: Wool scarf" }).click();
+  const details = page.getByRole("dialog", { name: "Sample: Wool scarf" });
+  await expect(details.getByText(/On Ann's list/)).toBeVisible();
+  await expect(details.getByRole("link", { name: "Open link" })).toHaveAttribute("href", "https://example.com/product");
+  await details.getByRole("button", { name: "Close" }).click();
+
+  // Claim one of Ann's items, then the last one: fair share warns (T-32, T-33).
+  const ann = page.locator("li", { hasText: "Sample: Wireless headphones" });
+  await ann.getByRole("button", { name: "I'll get this" }).click();
+  await expect(ann.getByText("You're getting this")).toBeVisible();
+  await page.locator("li", { hasText: "Sample: Wool scarf" }).getByRole("button", { name: "I'll get this" }).click();
+  const warn = page.getByRole("alertdialog", { name: "Leave some for others?" });
+  await expect(warn).toContainText("other people haven't picked anything for Ann yet");
+  await warn.getByRole("button", { name: "Get it anyway" }).click();
+  await expect(page.locator("li", { hasText: "Sample: Wool scarf" }).getByText("You're getting this")).toBeVisible();
+
+  // Someone was faster (T-34).
+  await page.locator("li", { hasText: "Sample: Plant pot" }).getByRole("button", { name: "I'll get this" }).click();
+  await expect(page.getByText("Someone just said they'll get this.")).toBeVisible();
+
+  // My claims (T-35 to T-40).
+  await page.getByRole("button", { name: "My claims" }).click();
+  await expect(page.getByRole("heading", { name: "For Ann" })).toBeVisible();
+  // The nudge shows on each person's card where the fair-share rule says so (here Ann's and Ben's).
+  const annCard = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Ann" }) });
+  await expect(annCard.getByText("Leave some for others?")).toBeVisible();
+  const shoes = page.locator("li", { hasText: "Sample: Running shoes" });
+  await expect(shoes.getByText("Updated")).toBeVisible();
+  await shoes.getByRole("button", { name: "Got it" }).click();
+  await expect(shoes.getByText("Updated")).toHaveCount(0);
+  const scarf = page.locator("li", { hasText: "Sample: Wool scarf" });
+  await scarf.getByRole("switch", { name: "Bought" }).check();
+  await expect(scarf.getByRole("switch", { name: "Bought" })).toBeChecked();
+  await scarf.getByRole("button", { name: "I'm not getting this" }).click();
+  await expect(page.getByText("You're not getting this any more")).toBeVisible();
+  await expect(page.getByText("No longer on Ben's list")).toBeVisible();
+  await expectNoSideScroll(page);
+
+  // Invite and People (T-11, T-12).
+  await page.getByRole("button", { name: "Invite" }).click();
+  await expect(page.getByRole("dialog", { name: "Invite people" })).toContainText(`/j/${g.display}`);
+  await page.getByRole("dialog", { name: "Invite people" }).getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: /^People \(4\)/ }).click();
+  const people = page.getByRole("dialog", { name: "Who's in Giving Family" });
+  await expect(people).toContainText("Pat (you)");
+  await expect(people).toContainText("Cal");
+});
+
+test("[GRP-03] the preview is per browser and can be reset; nobody else's browser sees it", async ({ page, browser }) => {
+  const g = await seed.group("Reset Family");
+  await joinAs(page, g.display, "Pat");
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  await page.getByLabel("What is it?").fill("Kettle");
+  await page.getByLabel("Or describe it").fill("Any electric kettle");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Kettle" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Kettle" })).toBeVisible(); // kept in this browser
+  const other = await (await browser.newContext()).newPage();
+  await joinAs(other, g.display, "Quinn");
+  await other.getByRole("button", { name: "Everyone" }).click();
+  await expect(other.getByText("Kettle")).toHaveCount(0); // not on the server
+  await page.getByRole("button", { name: "Reset preview" }).click();
+  await expect(page.getByRole("heading", { name: "Nothing on your list yet" })).toBeVisible();
+});

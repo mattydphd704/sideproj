@@ -7,7 +7,7 @@ import { lastGroup, navigate, parse, query, usePath } from "./lib/router";
 import { Home } from "./screens/Home";
 import { Join } from "./screens/Join";
 import { NewGroup } from "./screens/NewGroup";
-import { GroupPlaceholder } from "./screens/GroupPlaceholder";
+import { Group } from "./screens/Group";
 import { ReviewTool } from "./review/ReviewTool";
 
 export function App() {
@@ -18,7 +18,7 @@ export function App() {
       {route.name === "home" && <HomeGate key={path} forceHome={query(path).has("add")} />}
       {route.name === "join" && <Join key={route.code} code={route.code} />}
       {route.name === "new" && <NewGroup />}
-      {route.name === "group" && <GroupPlaceholder key={route.groupId} groupId={route.groupId} />}
+      {route.name === "group" && <Group key={route.groupId} groupId={route.groupId} tab={route.tab} sheet={route.sheet} itemId={route.itemId} />}
       <Toaster />
       <ReviewTool />
     </>

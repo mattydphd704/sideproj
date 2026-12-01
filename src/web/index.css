@@ -130,3 +130,9 @@ body.review-picking #root * { cursor: crosshair !important; }
 .review-pill.is-bug { border-color: var(--destructive); color: var(--destructive); }
 .review-pill.is-recheck { background: var(--brand); border-color: var(--brand); color: white; }
 .review-pill.is-done { color: var(--muted-foreground); }
+
+/* Sections 2–4 preview screens (src/web/screens/Group.tsx). */
+.preview-banner { background: color-mix(in oklch, var(--brand) 12%, transparent); border: 1px dashed var(--brand); }
+.preview-nudge { background: color-mix(in oklch, var(--brand) 12%, transparent); border-left: 3px solid var(--brand); }
+body.has-tabbar.review-on .review-fab { bottom: 4.5rem; }
+body.has-tabbar .review-banner { top: 0; }

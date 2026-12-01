@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added: Sections 2–4 as preview screens on dev (2026-12-01)
+- At the TPM's request, the rest of the mapped workflow is walkable for comments: group switcher, Invite (real link), People (real members), tabs Everyone / My list / My claims; My list (empty state, add/edit with "this exact item" or "something like this", up to 5 links, notes, **who can see it**, Really want, Remove → Removed for 90 days → Restore or Delete forever, Last season → Re-add); Everyone (item details, I'll get this, fair-share warning, someone faster); My claims (Bought, I'm not getting this, Updated, removed by owner, note for deleted items, fair-share nudge).
+- Items and claims are **preview data in the browser only** (`src/web/preview/store.ts`), seeded with *Sample:* items for real members; nothing goes to the server. Reset preview starts again.
+- New `GET /api/groups/:id/members` (G19) for signed-in members, with the invite link (ID-26). The temporary inside-the-group placeholder is replaced (C-TMP IDs retired).
+- Wording C-GRP, C-NAV, C-PREV, C-SHEET, C-INV, C-PPL, C-LIST, C-ITEM, C-ALL, C-CLM in UI_INTERACTION_MAPS §2.1 (L-labels), synced by UI-13. Comments name each sheet and screen.
+- Tests GRP-01 to GRP-03 (browser), ID-26. Screenshot 12 is now My list.
+
 ### Added: add test/beta people already joined, with field mapping enforced (2026-12-01)
 - `member.add` keeps both options: `"as": "pending"` (default, "Not joined yet") and new `"as": "joined"` (admin protocol 1.1): joined with no PIN, so they can be chosen for items and count for fair share at once; the first PIN entered becomes theirs (G42). Workaround **PR-007**.
 - Migration **0005**: `members.joined_via` (`pin` or `admin`) records how someone became joined, so `joined_at` keeps one meaning. Triggers refuse a joined member without it, a pending member with it, and any change to it.

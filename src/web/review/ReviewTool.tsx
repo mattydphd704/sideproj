@@ -7,12 +7,17 @@ import { Check, Globe, MessageSquarePlus, MousePointerClick, RotateCcw, Trash2, 
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
 import { reviewApi, type ReviewComment, type ReviewKind, type ReviewScope } from "../lib/api";
-import { currentPath, parse } from "../lib/router";
+import { currentPath, screenKey } from "../lib/router";
 import { identify, screenName } from "./identify";
 
 const KIND_LABEL: Record<ReviewKind, string> = { change: "Change", question: "Question", bug: "Doesn't work" };
 const STATE_LABEL = { open: "Open", recheck: "Please re-check", confirmed: "Confirmed" } as const;
-const SCREEN_LABEL: Record<string, string> = { home: "Home", join: "Join", new: "Start a group", group: "Inside the group" };
+const SCREEN_LABEL: Record<string, string> = {
+  home: "Home", join: "Join", new: "Start a group", group: "Inside the group",
+  list: "My list", "list-add": "Add item", "list-edit": "Edit item", everyone: "Everyone", "everyone-item": "Item details",
+  claims: "My claims", "list-invite": "Invite", "everyone-invite": "Invite", "claims-invite": "Invite",
+  "list-people": "People", "everyone-people": "People", "claims-people": "People",
+};
 const TOOL = "[data-review-tool]";
 
 type Selected = { element: string; copyId: string | null; screen: string; screenKey: string; path: string };
@@ -49,8 +54,9 @@ function ReviewPanel() {
   const recheck = comments.filter((c) => c.state === "recheck").length;
 
   const where = (): Omit<Selected, "element" | "copyId"> => {
-    const key = parse(currentPath()).name;
-    return { screen: screenName(appRoot()), screenKey: key, path: currentPath() };
+    // A sheet or dialog open over the screen names it; otherwise the screen's own title does.
+    const sheet = document.querySelector<HTMLElement>("[data-screen-sheet] h2");
+    return { screen: sheet?.innerText.trim() || screenName(appRoot()), screenKey: screenKey(), path: currentPath() };
   };
   const wholeScreen = () => { setSelected({ ...where(), element: "(whole screen)", copyId: null }); setMode("form"); };
 

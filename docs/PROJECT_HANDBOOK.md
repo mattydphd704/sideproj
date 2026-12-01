@@ -150,7 +150,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 | `src/worker/admin/protocol.ts` | Admin protocol: change set checks, plan, apply (guarded single batch) |
 | `src/worker/routes/admin.ts` | `/api/admin/*`: admin key check (fail closed, rate-limited), read endpoints, plan, apply |
 | `src/worker/routes/review.ts`, `src/web/review/` | Dev comment tool: endpoints (off unless `REVIEW_TOOL=on`, never prod) and the Comment button, picking, form and My comments. `identify.ts` is shared with the prototype's flags. |
-| `src/web/` | React + shadcn/ui app. `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, GroupPlaceholder. Shared `PinBlock` and `NativeSelect`. |
+| `src/web/` | React + shadcn/ui app. `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, Group (Sections 2–4 preview: tabs, sheets; preview data in `src/web/preview/store.ts`). Shared `PinBlock` and `NativeSelect`. |
 | `src/shared/limits.ts` | Field limits (G1–G17, 4-digit PIN, hint 40 characters) |
 | `src/prototype/` | Clickable prototype: scenarios, mock server (reuses real validation), flags |
 | `test/schema`, `test/api`, `test/ui` | Vitest: database rules, API behaviour (including `admin.test.ts`), doc/code wording sync |
@@ -191,6 +191,8 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - G31: keep the "Already here" line.
 - G32: pre-choose "No, I'm new here" in an empty group.
 - Whether to open a pull request from the work branch.
+
+**Sections 2–4 as preview screens (2026-12-01):** every step of the task map (My list, add/edit item with who can see it, Everyone, item details, fair share, My claims, Invite, People, group switcher) is walkable on dev with browser-only sample data, for TPM comments with the Comment button (UI_INTERACTION_MAPS §2.0). Comments then become the maps and wording each feature is built from.
 
 **Next, as recommended:**
 1. **Section 2, My list:** task and interaction maps, then build. This replaces the placeholder screen (B-016).

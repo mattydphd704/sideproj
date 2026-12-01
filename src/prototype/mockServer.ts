@@ -80,6 +80,18 @@ async function handle(method: string, path: string, body: Record<string, unknown
     return json(200, { groups: groups.sort((a, b) => a.name.localeCompare(b.name)) });
   }
 
+  const membersPath = method === "GET" ? path.match(/^\/api\/groups\/([^/]+)\/members$/) : null;
+  if (membersPath) {
+    const g = state.groups.find((x) => x.id === decodeURIComponent(membersPath[1]!));
+    const me = g?.members.find((m) => state.browser.memberIds.includes(m.id) && m.status === "joined");
+    if (!g || !me) return json(404, { error: "not_found", message: "Not found." });
+    return json(200, {
+      group: { id: g.id, name: g.name, inviteUrl: `${location.origin}/j/${g.code.slice(0, 4)}-${g.code.slice(4)}` },
+      me: me.id,
+      members: [...g.members].sort((a, b) => a.name.localeCompare(b.name)).map((m) => ({ id: m.id, displayName: m.name, joined: m.status === "joined", me: m.id === me.id })),
+    });
+  }
+
   if (method === "POST" && path === "/api/groups/lookup") {
     const g = groupFromCode(body.code);
     return json(200, {

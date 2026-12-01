@@ -78,6 +78,8 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | T-08 | Find out a request was declined | FR-1.2 | Rare | Waiting screen | A clear message, with a way to ask again |
 
 ### 3.2 Moving around (Member)
+> **Update 2026-12-01:** §3.2–§3.4 are now walkable as **preview screens** on dev (UI_INTERACTION_MAPS §2.0), for TPM comments before each feature is built for real.
+
 | ID | Task | Requirement | How often | Starts from | Done when |
 |---|---|---|---|---|---|
 | T-10 | Switch to another group | FR-1.9 | Occasional | Group name at the top | The other group's screens are shown |

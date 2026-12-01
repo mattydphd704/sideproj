@@ -7,7 +7,13 @@ export type Route =
   | { name: "home"; prefillCode?: string }
   | { name: "join"; code: string; mode: "join" | "recover" }
   | { name: "new" }
-  | { name: "group"; groupId: string };
+  | { name: "group"; groupId: string; tab: GroupTab; sheet: GroupSheet | null; itemId: string | null };
+
+/** Inside a group (Sections 2–4, UI_TASK_MAP §5): three tabs, and sheets opened over them. */
+export type GroupTab = "list" | "everyone" | "claims";
+export type GroupSheet = "add" | "edit" | "item" | "invite" | "people";
+const TABS: GroupTab[] = ["list", "everyone", "claims"];
+const SHEETS: GroupSheet[] = ["add", "edit", "item", "invite", "people"];
 
 let memoryPath: string | null = null;
 const EVENT = "gl:navigate";
@@ -31,8 +37,15 @@ export function parse(fullPath: string): Route {
   if (j) return { name: "join", code: decodeURIComponent(j[1]!), mode: "join" };
   const r = path.match(/^\/j\/([^/]+)\/back\/?$/);
   if (r) return { name: "join", code: decodeURIComponent(r[1]!), mode: "recover" };
-  const g = path.match(/^\/g\/([^/]+)\/?$/);
-  if (g) return { name: "group", groupId: decodeURIComponent(g[1]!) };
+  const g = path.match(/^\/g\/([^/]+)(?:\/(list|everyone|claims))?\/?$/);
+  if (g) {
+    const q = query(fullPath);
+    const sheet = q.get("sheet") as GroupSheet | null;
+    return {
+      name: "group", groupId: decodeURIComponent(g[1]!), tab: (g[2] as GroupTab | undefined) ?? "list",
+      sheet: sheet && SHEETS.includes(sheet) ? sheet : null, itemId: q.get("item"),
+    };
+  }
   if (path === "/new") return { name: "new" };
   return { name: "home" };
 }
@@ -61,3 +74,20 @@ export const lastGroup = {
   set: (id: string) => { try { localStorage.setItem("lastGroup", id); } catch {} },
   clear: () => { try { localStorage.removeItem("lastGroup"); } catch {} },
 };
+
+/** Address of a group tab, optionally with a sheet open over it. */
+export function groupPath(groupId: string, tab: GroupTab, sheet?: GroupSheet, itemId?: string) {
+  const q = new URLSearchParams();
+  if (sheet) q.set("sheet", sheet);
+  if (itemId) q.set("item", itemId);
+  const qs = q.toString();
+  return `/g/${encodeURIComponent(groupId)}${tab === "list" ? "" : `/${tab}`}${qs ? `?${qs}` : ""}`;
+}
+
+/** A name for the screen on view, for review comments: e.g. "home", "list", "list-add", "everyone-item". */
+export function screenKey(path = currentPath()): string {
+  const r = parse(path);
+  if (r.name !== "group") return r.name;
+  return r.sheet ? `${r.tab}-${r.sheet}` : r.tab;
+}
+export const isGroupTab = (x: string): x is GroupTab => (TABS as string[]).includes(x);

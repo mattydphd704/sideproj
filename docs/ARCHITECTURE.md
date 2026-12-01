@@ -224,6 +224,7 @@ Every endpoint returns JSON. "M" means a member token is required for the group,
 | `POST /api/groups/hint` | — | Group code and display name → that joined member's PIN hint, or none. Same rate limits as lookup (G29). | 1.7 |
 | `POST /api/recover` | — | Group code, display name and PIN → new token | 1.7 |
 | `GET /api/me` | cookies | List my groups (for the group switcher) | 1.9 |
+| `GET /api/groups/:id/members` | M | Who's in the group (names, joined or not, which is me) and its invite link (G19) | 1.8, 1.2 |
 | `POST /api/group-requests` / `GET /api/group-requests/current` | — / request cookie | Submit a group request / check its status | 1.2 |
 | `GET /api/groups/:id/version` | M | Lightweight "has anything changed?" check | 4.3 |
 | `GET /api/groups/:id/dashboard` | M | Other members' items I'm allowed to see | 4.1 |

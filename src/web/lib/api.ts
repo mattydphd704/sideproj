@@ -41,6 +41,11 @@ export const api = {
   requestGroup: (b: { groupName: string; currency: string; displayName: string; pin: string; pinHint?: string }) =>
     request<{ request: { id: string; status: string; groupName: string } }>("POST", "/api/group-requests", b),
   currentRequest: () => request<RequestStatus>("GET", "/api/group-requests/current"),
+  members: (groupId: string) => request<Members>("GET", `/api/groups/${encodeURIComponent(groupId)}/members`),
+};
+export type Members = {
+  group: { id: string; name: string; inviteUrl: string }; me: string;
+  members: { id: string; displayName: string; joined: boolean; me: boolean }[];
 };
 
 // Dev comment tool (docs/DEV_REVIEW.md). These endpoints exist only where the tool is switched on.

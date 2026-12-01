@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { num, type Env } from "../env";
-import { normalizeGroupCode } from "../lib/codes";
+import { formatGroupCode, normalizeGroupCode } from "../lib/codes";
 import { ApiError, Errors } from "../lib/errors";
 import * as v from "../lib/validate";
 import { findGroupByCode, bumpGroupVersion } from "../services/groups";
@@ -126,6 +126,26 @@ identity.post("/api/groups/hint", async (c) => {
     "SELECT pin_hint FROM members WHERE group_id = ? AND display_name_norm = ? AND status = 'joined'",
   ).bind(group.id, v.normName(name)).first<{ pin_hint: string | null }>();
   return c.json({ hint: row?.pin_hint ?? null });
+});
+
+/**
+ * Who's in a group, for members of that group only (T-12, G19): names, joined or not, and which one is
+ * "me". Also the group's invite link, which every member may share (FR-1.2 step 5, T-11).
+ * Nothing else about other members is sent (NFR-5, NFR-6).
+ */
+identity.get("/api/groups/:id/members", async (c) => {
+  const groupId = c.req.param("id");
+  const mine = (await membershipsFromCookies(c, c.env.DB)).find((m) => m.groupId === groupId);
+  if (!mine) throw new ApiError(404, "not_found", "Not found."); // same answer whether or not the group exists
+  const g = await c.env.DB.prepare("SELECT name, group_code FROM groups WHERE id = ?").bind(groupId).first<{ name: string; group_code: string }>();
+  const { results } = await c.env.DB.prepare(
+    "SELECT id, display_name, status FROM members WHERE group_id = ? AND status IN ('pending','joined') ORDER BY display_name_norm",
+  ).bind(groupId).all<{ id: string; display_name: string; status: string }>();
+  return c.json({
+    group: { id: groupId, name: g!.name, inviteUrl: `${new URL(c.req.url).origin}/j/${formatGroupCode(g!.group_code)}` },
+    me: mine.memberId,
+    members: results.map((m) => ({ id: m.id, displayName: m.display_name, joined: m.status === "joined", me: m.id === mine.memberId })),
+  });
 });
 
 /** Every group this browser belongs to, for the group switcher (FR-1.9). */

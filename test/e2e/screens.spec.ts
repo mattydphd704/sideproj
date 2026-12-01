@@ -83,7 +83,7 @@ test("Section 1 screens", async ({ page, browser }) => {
   await expect(page.getByText("Is that you?", { exact: false })).toBeVisible();
   await shot(page, "05b-join-is-that-you");
 
-  // Inside the group (temporary placeholder) with the welcome toast.
+  // Inside the group: My list (Sections 2–4 preview screens, §2.0) with the welcome toast.
   // (The steps above use up the 30-per-hour attempts on this one code, so reset the counters.)
   await seed.clearRateLimits();
   const ctx = await browser.newContext({ ...test.info().project.use });
@@ -94,7 +94,7 @@ test("Section 1 screens", async ({ page, browser }) => {
   await typePin(fresh, "pin", "2468"); await typePin(fresh, "pin2", "2468");
   await fresh.getByRole("button", { name: "Join Smith Family" }).click();
   await expect(fresh.getByText("Welcome to Smith Family!")).toBeVisible();
-  await shot(fresh, "12-inside-group-placeholder");
+  await shot(fresh, "12-inside-group-my-list");
   await ctx.close();
 
   // §1.4 Start a group

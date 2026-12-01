@@ -1,0 +1,126 @@
+// Preview data for the Sections 2–4 screens (UI_INTERACTION_MAPS §2.0). Until the item and claim
+// APIs are built, these screens run on sample data kept in THIS BROWSER only, so every step of the
+// mapped workflow can be walked and commented on. Nothing here goes to the server.
+//
+// The people are the group's real members (from /api/groups/:id/members); the items are samples.
+// The rules shown follow the brief: the owner never sees claims on their own items (FR-3.4), hidden
+// items aren't shown to people they're hidden from (FR-3.2), fair share (FR-6.3 rule a), 90-day removal.
+import * as React from "react";
+
+export type Person = { id: string; displayName: string; joined: boolean; me: boolean };
+export type Mode = "exact" | "choice";
+export type PItem = {
+  id: string; ownerId: string; title: string; mode: Mode; links: string[]; description: string; notes: string;
+  visibility: "everyone" | "some"; visibleTo: string[]; starred: boolean;
+  status: "active" | "removed" | "lastseason"; removedAt: number | null; updatedAt: number; sample: boolean;
+  /** Preview only: the next "I'll get this" finds someone was faster (T-34). */
+  race?: boolean;
+};
+export type PClaim = { itemId: string; claimerId: string; bought: boolean; seenUpdateAt: number };
+export type Tombstone = { id: string; claimerId: string; recipientName: string; title: string };
+export type PreviewState = { v: 1; items: PItem[]; claims: PClaim[]; tombstones: Tombstone[] };
+
+const KEY = (groupId: string) => `gl-preview-${groupId}`;
+const DAY = 86_400_000;
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function load(groupId: string): PreviewState | null {
+  try { const v = JSON.parse(localStorage.getItem(KEY(groupId)) ?? "null"); return v?.v === 1 ? v : null; } catch { return null; }
+}
+function save(groupId: string, s: PreviewState) {
+  try { localStorage.setItem(KEY(groupId), JSON.stringify(s)); } catch { /* private mode: keep in memory */ }
+}
+
+const SAMPLE_TITLES = [
+  ["Sample: Wireless headphones", "Sample: Cookbook", "Sample: Wool scarf"],
+  ["Sample: Board game", "Sample: Coffee grinder"],
+  ["Sample: Running shoes", "Sample: Novel", "Sample: Plant pot"],
+  ["Sample: Camera bag", "Sample: Puzzle"],
+];
+
+/** A fresh preview: sample items for up to four other people, with a few claims to show every state. */
+export function seed(people: Person[], now = Date.now()): PreviewState {
+  const me = people.find((p) => p.me)!;
+  const others = people.filter((p) => !p.me && p.joined);
+  const items: PItem[] = [];
+  const claims: PClaim[] = [];
+  const mk = (ownerId: string, title: string, over: Partial<PItem> = {}): PItem => {
+    const it: PItem = {
+      id: uid(), ownerId, title, mode: "exact", links: ["https://example.com/product"], description: "", notes: "",
+      visibility: "everyone", visibleTo: [], starred: false, status: "active", removedAt: null, updatedAt: now - 3 * DAY, sample: true, ...over,
+    };
+    items.push(it);
+    return it;
+  };
+  others.slice(0, 4).forEach((p, i) => {
+    SAMPLE_TITLES[i]!.forEach((title, j) => {
+      const it = mk(p.id, title, {
+        starred: j === 0,
+        mode: j === 1 ? "choice" : "exact",
+        links: j === 1 ? ["https://example.com/a", "https://example.com/b"] : ["https://example.com/product"],
+        notes: j === 0 ? "Sample note: any colour" : "",
+      });
+      const someoneElse = others.find((o) => o.id !== p.id);
+      if (i === 0 && j === 1 && someoneElse) claims.push({ itemId: it.id, claimerId: someoneElse.id, bought: false, seenUpdateAt: now });
+      if (i === 1 && j === 0) claims.push({ itemId: it.id, claimerId: me.id, bought: true, seenUpdateAt: now });
+      if (i === 2 && j === 0) { claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now - 2 * DAY }); it.updatedAt = now - DAY; }
+      if (i === 2 && j === 2) it.race = true;
+      if (i === 3 && j === 1) { it.status = "removed"; it.removedAt = now - 5 * DAY; claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now }); }
+    });
+  });
+  // One of my own items from last year, to show "Last season" (T-29).
+  mk(me.id, "Sample: last year's wish", { status: "lastseason" });
+  const tombstones: Tombstone[] = others[1] ? [{ id: uid(), claimerId: me.id, recipientName: others[1].displayName, title: "Sample: Old item, deleted for good" }] : [];
+  return { v: 1, items, claims, tombstones };
+}
+
+/** Days left before a removed item is deleted for good (FR-7.1). */
+export const daysLeft = (it: PItem, now = Date.now()) => Math.max(0, 90 - Math.floor((now - (it.removedAt ?? now)) / DAY));
+
+/** Can this person see this item? Owners always; otherwise everyone, or only the people chosen (FR-3.2). */
+export const canSee = (it: PItem, viewerId: string) =>
+  it.ownerId === viewerId || it.visibility === "everyone" || it.visibleTo.includes(viewerId);
+
+/**
+ * Fair share, rule (a) of FR-6.3, buffer 1.0: after this claim, would the recipient have fewer available
+ * items than people still waiting to pick something for them? Waiting = joined members other than the
+ * recipient and the claimer who haven't claimed anything of the recipient's.
+ */
+export function fairShare(s: PreviewState, people: Person[], item: PItem, claimerId: string) {
+  const recipientItems = s.items.filter((i) => i.ownerId === item.ownerId && i.status === "active");
+  const claimedIds = new Set(s.claims.map((c) => c.itemId));
+  const available = recipientItems.filter((i) => !claimedIds.has(i.id) && i.id !== item.id).length;
+  const claimersOfRecipient = new Set(s.claims.filter((c) => recipientItems.some((i) => i.id === c.itemId)).map((c) => c.claimerId));
+  const waiting = people.filter((p) => p.joined && p.id !== item.ownerId && p.id !== claimerId && !claimersOfRecipient.has(p.id)).length;
+  const mine = s.claims.filter((c) => c.claimerId === claimerId && recipientItems.some((i) => i.id === c.itemId)).length + 1;
+  return { breach: available < waiting, available, waiting, mine, total: recipientItems.length };
+}
+
+/** The preview store for one group, as a React hook. */
+export function usePreview(groupId: string, people: Person[] | null) {
+  const [state, setState] = React.useState<PreviewState | null>(null);
+  React.useEffect(() => {
+    if (!people) return;
+    const existing = load(groupId);
+    const s = existing ?? seed(people);
+    if (!existing) save(groupId, s);
+    setState(s);
+  }, [groupId, people]);
+  const update = React.useCallback((fn: (s: PreviewState) => PreviewState) => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const next = fn(structuredClone(prev));
+      save(groupId, next);
+      return next;
+    });
+  }, [groupId]);
+  const reset = React.useCallback(() => {
+    if (!people) return;
+    const s = seed(people);
+    save(groupId, s);
+    setState(s);
+  }, [groupId, people]);
+  return { state, update, reset };
+}
+
+export const newId = uid;

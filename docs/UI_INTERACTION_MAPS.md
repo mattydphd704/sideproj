@@ -475,11 +475,7 @@ After joining, people land on a simple placeholder until "My list" (Section 2) i
 
 **TPM note (review round 3):** this screen is a placeholder and will be **replaced by each person's own home screen** once the next workflows are built. Everywhere this section says "inside the group", the final design lands the person on their home screen ("My list" for a first visit, per UI_TASK_MAP §5). Tracked as backlog B-016.
 
-| ID | Element | Text |
-|---|---|---|
-| C-TMP-GROUP-01 | Under the group name | Signed in as {name} |
-| C-TMP-GROUP-02 | Body | Your list, everyone's lists and your claims will appear here. These screens come in the next sections of the interaction maps. |
-| C-TMP-GROUP-03 | Button | Join another group |
+*Replaced on 2026-12-01 by the Sections 2–4 preview screens (§2.0). Its wording IDs C-TMP-GROUP-01 to 03 are retired; "Signed in as {name}" lives on as C-GRP-01 and "Join another group" as C-GRP-03.*
 
 ## 1.6b TPM review round 1 (2026-11-21): changes made
 
@@ -556,3 +552,160 @@ These are added to TEST_PLAN.md when the section is approved.
 | UI-12 | Phone width 360 px: no sideways scrolling on any screen in this section | E2E (NFR-1) |
 | UI-13 | Every visible text in this section comes from `copy.ts` and matches the IDs above | Unit |
 | UI-14 | Keyboard only: every screen can be completed with Tab and Enter; errors are announced | E2E (accessibility) |
+
+---
+
+# Sections 2–4: Inside a group, as PREVIEW screens (T-10 to T-40)
+
+## 2.0 What these are *(TPM, 2026-12-01)*
+The TPM chose to review the rest of the workflow **on the real dev app** first: walkable placeholder screens for every step of the task map (UI_TASK_MAP §3.2–§3.4 and §5), commented on with the **Comment** button (DEV_REVIEW.md). Comments then drive these maps and the wording below, the same way prototype flags did for Section 1. The full loop still applies to each feature when it's built for real: these maps, TPM approval, build with tests, prototype scenarios, dev.
+
+**What's real and what's preview:**
+| Part | State |
+|---|---|
+| Group switcher, Invite (with the group's real invite link), People (the group's real members), the three tabs | **Real** (`GET /api/groups/:id/members`, G19) |
+| Items, claims, "bought", removals, Last season, notes for removed items | **Preview data in this browser only** (`src/web/preview/store.ts`), seeded with *Sample:* items for up to four of the real members. Nothing is sent to the server. **Reset preview** starts again. |
+| Rules shown | Follow the brief: owners never see claims on their own items (FR-3.4); "only these people" items aren't shown to anyone else (FR-3.2); only joined people can be chosen (FR-5.8); fair share rule (a) with buffer 1.0 (FR-6.3); Removed keeps items for 90 days (FR-7.1); deleting forever leaves claimers a note (FR-7.2). |
+
+**Screens and addresses** (each is a separate screen for comments):
+| Screen | Address | Tasks |
+|---|---|---|
+| My list (default tab; empty state, items, Removed, Last season) | `/g/<id>` | T-20 to T-29 |
+| Add item / Edit item (sheet) | `/g/<id>?sheet=add`, `?sheet=edit&item=…` | T-20 to T-25 |
+| Remove and Delete forever (confirmations) | over My list | T-26, T-28 |
+| Everyone (one card per joined person) | `/g/<id>/everyone` | T-30, T-12 |
+| Item details (sheet) | `/g/<id>/everyone?sheet=item&item=…` | T-31 |
+| "Leave some for others?" (confirmation) | over Everyone | T-33 |
+| Someone was faster (message) | on Everyone | T-34 |
+| My claims (by person: bought, updated, removed by owner, note for deleted items, nudge) | `/g/<id>/claims` | T-35 to T-40 |
+| Invite (sheet) | `?sheet=invite` on any tab | T-11 |
+| People (sheet) | `?sheet=people` on any tab | T-12 |
+| Group switcher (phone's own picker, GR-4), with "Join another group" | top of every tab | T-10, T-13 |
+
+**Sample states seeded** so every step can be seen: a starred item; a "something like this" item with two links; an item someone else is getting; an item you're getting and have bought; an item you're getting that its owner changed ("Updated"); an item whose owner removed it; a note for an item deleted for good; an item where someone is faster than you (T-34); one of your own items under Last season. Fair-share warnings and the My claims nudge appear wherever the real rule says so.
+
+## 2.1 Wording (placeholder, for comments)
+Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in Section 1; UI-13 keeps this table and `copy.ts` identical.
+
+### Group screen frame (T-10 to T-13)
+| ID | Element | Text |
+|---|---|---|
+| C-GRP-01 | Under the group switcher | Signed in as {name} |
+| C-GRP-02 | Group switcher label (phone's own picker, GR-4) | Your groups |
+| C-GRP-03 | Switcher option / button | Join another group |
+| C-GRP-04 | Top bar button | Invite |
+| C-GRP-05 | Top bar button: who's in the group ({n} people) | People ({n}) |
+| C-NAV-01 | Tab (L5) | Everyone |
+| C-NAV-02 | Tab (L6) | My list |
+| C-NAV-03 | Tab (L4) | My claims |
+| C-PREV-01 | Preview banner | Preview: sample screens. Nothing here is saved to the server. Use Comment to say what should change. |
+| C-PREV-02 | Preview banner button | Reset preview |
+| C-PREV-03 | Toast after reset | Preview reset |
+| C-SHEET-01 | Close button on every sheet | Close |
+
+### Invite and people (T-11, T-12)
+| ID | Element | Text |
+|---|---|---|
+| C-INV-01 | Sheet title | Invite people |
+| C-INV-02 | Body | Share this link. Anyone who opens it can join {groupName}. |
+| C-INV-03 | Button (phone's share menu) | Share link |
+| C-INV-04 | Button | Copy link |
+| C-INV-05 | Toast | Link copied |
+| C-PPL-01 | Sheet title | Who's in {groupName} |
+| C-PPL-02 | After your own name | (you) |
+| C-PPL-03 | Badge for someone added who hasn't joined (L17) | Not joined yet |
+
+### My list (T-20 to T-29)
+| ID | Element | Text |
+|---|---|---|
+| C-LIST-01 | Tab title | My list |
+| C-LIST-02 | Button | Add item |
+| C-LIST-03 | Empty state title | Nothing on your list yet |
+| C-LIST-04 | Empty state body | Add the first thing you'd like. You choose who can see each item. |
+| C-LIST-05 | Star label (L10) | Really want |
+| C-LIST-06 | Who can see it: everyone | Everyone can see this |
+| C-LIST-07 | Who can see it: some people | Only {names} can see this |
+| C-LIST-08 | Button | Edit |
+| C-LIST-09 | Button (L11) | Remove |
+| C-LIST-10 | Section (L11) | Removed (can be restored for 90 days) |
+| C-LIST-11 | Button | Restore |
+| C-LIST-12 | Button (L12) | Delete forever |
+| C-LIST-13 | Section (L13) | Last season |
+| C-LIST-14 | Button | Re-add to my list |
+| C-LIST-15 | Confirm title | Remove "{title}"? |
+| C-LIST-16 | Confirm body | It moves to Removed, where you can restore it for 90 days. If someone is already getting it, they'll see it was removed. |
+| C-LIST-17 | Confirm title | Delete "{title}" forever? |
+| C-LIST-18 | Confirm body | This can't be undone. Anyone who was getting it keeps a note that it's no longer on your list. |
+| C-LIST-19 | Confirm button | Cancel |
+| C-LIST-20 | Toast | Item removed |
+| C-LIST-21 | Toast | Item restored |
+| C-LIST-22 | Toast | Deleted forever |
+| C-LIST-23 | Toast | Added back to your list |
+| C-LIST-24 | Days left in Removed | {n} days left |
+
+### Add or edit an item (T-20 to T-25)
+| ID | Element | Text |
+|---|---|---|
+| C-ITEM-01 | Sheet title | Add item |
+| C-ITEM-02 | Sheet title | Edit item |
+| C-ITEM-03 | Title label | What is it? |
+| C-ITEM-04 | Title placeholder | e.g. Camera |
+| C-ITEM-05 | Mode (L7) | This exact item |
+| C-ITEM-06 | Mode (L8) | Something like this |
+| C-ITEM-07 | Mode helper | Get me this specific product. |
+| C-ITEM-08 | Mode helper | Pick one you like. Here are some examples. |
+| C-ITEM-09 | Link label (exact item) | Link to the product |
+| C-ITEM-10 | Links label (something like this) | Example links (up to 5) |
+| C-ITEM-11 | Button | Add another link |
+| C-ITEM-12 | Description label | Or describe it |
+| C-ITEM-13 | Notes label | Notes (optional) |
+| C-ITEM-14 | Notes placeholder | e.g. size M, any colour but pink |
+| C-ITEM-15 | Visibility label | Who can see this? |
+| C-ITEM-16 | Visibility option | Everyone in the group |
+| C-ITEM-17 | Visibility option | Only these people |
+| C-ITEM-18 | Star checkbox | Mark as Really want |
+| C-ITEM-19 | Button | Save |
+| C-ITEM-20 | Toast | Item added |
+| C-ITEM-21 | Toast | Changes saved |
+| C-ITEM-22 | Auto-fill note (PR-002) | Details like the name, price and picture will be filled in from the link after you save. |
+| C-ITEM-23 | Error: no title | Enter what it is. |
+| C-ITEM-24 | Error: nobody chosen | Choose at least one person. |
+| C-ITEM-25 | Edit note (FR-5.7) | People who are getting this will see that you changed it. |
+| C-ITEM-26 | Error: no link or description | Add a link or describe it. |
+
+### Everyone (T-30 to T-34)
+| ID | Element | Text |
+|---|---|---|
+| C-ALL-01 | Tab title | Everyone |
+| C-ALL-02 | A person with no visible items | Nothing on {name}'s list yet. |
+| C-ALL-03 | Button (L1) | I'll get this |
+| C-ALL-04 | Someone else is getting it (L2) | {name} is getting this |
+| C-ALL-05 | You're getting it | You're getting this |
+| C-ALL-06 | Item the owner removed (greyed) | Removed by {name} |
+| C-ALL-07 | Button in item details | Open link |
+| C-ALL-08 | Fair-share warning title (L18) | Leave some for others? |
+| C-ALL-09 | Fair-share warning body (FR-6.4) | You'd be getting {mine} of {name}'s {total} items. {waiting} other people haven't picked anything for {name} yet. Consider leaving more for them. |
+| C-ALL-10 | Fair-share button | Get it anyway |
+| C-ALL-11 | Fair-share button | Cancel |
+| C-ALL-12 | Someone was faster (T-34) | Someone just said they'll get this. The list has been updated. |
+| C-ALL-13 | Toast | Added to My claims |
+| C-ALL-14 | Sheet: who it's for | On {name}'s list |
+
+### My claims (T-35 to T-40)
+| ID | Element | Text |
+|---|---|---|
+| C-CLM-01 | Tab title | My claims |
+| C-CLM-02 | Empty state | You're not getting anything yet. Find something on Everyone. |
+| C-CLM-03 | Group heading | For {name} |
+| C-CLM-04 | Switch (L9; only you see it) | Bought |
+| C-CLM-05 | Button (L3) | I'm not getting this |
+| C-CLM-06 | Badge | Updated |
+| C-CLM-07 | Updated note | {name} changed this since you picked it. |
+| C-CLM-08 | Button: seen the change | Got it |
+| C-CLM-09 | Badge | Removed by {name} |
+| C-CLM-10 | Removed note | {name} removed this from their list. Keep it if you've already bought it. |
+| C-CLM-11 | Tombstone (FR-7.2) | No longer on {name}'s list |
+| C-CLM-12 | Button | Dismiss |
+| C-CLM-13 | Nudge title (FR-6.5) | Leave some for others? |
+| C-CLM-14 | Nudge body | You're getting most of what's left for {name}. {waiting} other people haven't picked anything for {name} yet. |
+| C-CLM-15 | Toast | You're not getting this any more |
