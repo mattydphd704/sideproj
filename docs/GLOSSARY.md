@@ -48,7 +48,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Admin key** | The admin credential in v1: a secret of at least 32 characters, one per environment, held by the Worker as the secret `ADMIN_KEY` and sent in the `X-Admin-Key` header. Never in the repo, the chat, a command line or the database. Without it, admin endpoints are off. | NFR-7, ADR-17 |
 | **Admin protocol** | `giftlist-admin/1`: how the admin reads and changes groups and members without screens. Every change goes plan → review → apply. See `ADMIN_PROTOCOL.md`. | FR-2, ADR-17 |
 | **Change set** | One batch of admin operations (e.g. approve a request, create a group, add people), with a `changeId` used once and an optional note. Groups are named by ID, never by code. | ADR-17 |
-| **Operation** | One step in a change set: `request.approve`, `request.decline`, `group.create`, `member.add`, `member.remove`, `member.resetPin` or `group.setFairShare`. | ADR-17 |
+| **Operation** | One step in a change set: `request.approve`, `request.decline`, `group.create`, `member.add`, `member.remove`, `member.resetPin`, `group.setFairShare`, or (1.1) `comment.resolve`. | ADR-17 |
 | **Plan** | The server's check of a change set: what each operation would do, in plain words, plus warnings or errors. Writes nothing except the stored plan. Valid for 24 hours. | ADR-17 |
 | **Plan basis** | The state a plan was made against: the version of each group it touches and the status of each request it decides. If either changes, the plan is stale. | ADR-17 |
 | **Apply** | Running a reviewed plan: exactly what was reviewed, all or nothing, once only. Refused if the plan is stale, superseded or expired. | ADR-17 |
@@ -129,7 +129,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Prod** | The live environment. Deploying to it requires a full review and TPM sign-off. |
 | **Spike** | A short, time-boxed experiment to answer a technical question before we commit to a design. |
 | **AP-n** | A rule of the admin protocol (`ADMIN_PROTOCOL.md` §1). |
-| **Review comment** | A change request, question or bug the TPM leaves on the dev app, tied to a screen (and element, where there is one). Open → Done or Won't fix → confirmed. |
+| **Review comment** | A change request, question or bug the TPM leaves on the dev app with the Comment button, tied to a screen (and element, where there is one). Open → Done or Won't fix → re-check → confirmed. See B12, C7. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
 
@@ -311,6 +311,24 @@ One row per change set (`admin_changes`, migration 0003).
 
 ---
 
+## B12. Review comment (dev only)
+One row per comment left with the dev comment tool (`review_comments`, migration 0004).
+
+| Field | Type | Req'd | Set by | Visible to | Rules and notes | Ref |
+|---|---|---|---|---|---|---|
+| `kind` | enum | Yes | TPM | TPM, Admin | `change`, `question` or `bug` (shown as "Doesn't work"). | G40 |
+| `scope` | enum | Yes | TPM | TPM, Admin | `here` (this screen, this situation), `screen` (everywhere this screen appears) or `all` (whole app). | G40 |
+| `screen_key` / `screen_label` | text | Yes | System | TPM, Admin | Which screen, as the router names it and as its title reads. | |
+| `path` | text | Yes | System | TPM, Admin | The address, with any group code replaced by `<code>`. | NFR-3 |
+| `element` / `copy_id` | text | Yes / No | System | TPM, Admin | The tapped element's text (or "(whole screen)") and its C- wording ID, if it has one. | |
+| `note` | text | Yes | TPM | TPM, Admin | Up to 1,000 characters; re-open notes are appended (up to 4,000 in all). | |
+| `status` / `resolution` | enum / text | Yes / when resolved | Admin | TPM, Admin | `open`, `done` or `wontfix`; resolution up to 1,000 characters. Set only by `comment.resolve`. | AP-2 |
+| `confirmed_at` | timestamp | No | TPM | TPM, Admin | Set when the TPM taps Confirmed. | DR-3 |
+| `author_name` | text | No | System | TPM, Admin | The member signed in when it was sent. | |
+| `viewport` / `app_version` | text | No | System | Admin | Screen size and the commit the app was built from. | |
+
+---
+
 # Part C: Status lifecycles
 
 ### C1. Item status
@@ -344,6 +362,10 @@ A member who joins with a code or invite link is created directly as `joined`.
 
 ### C6. Admin change status
 `planned` (stored for review; replaced if planned again; expires after 24 hours) → `applied` (final; applying again returns the same result).
+
+
+### C7. Review comment state
+`open` → engineer resolves (`done` or `wontfix`) → **re-check** → TPM taps Confirmed (**confirmed**) or Still not right (back to `open`, history kept).
 
 ---
 
@@ -394,5 +416,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G36 | Range of the fair-share buffer | 0.5 to 3, set per group with `group.setFairShare` (or when creating the group). |
 | G38 | Real data on dev | **Allowed for the TPM's own group and list** (TPM, 2026-12-01). Real data stays only in the dev database, never in the repo, tests, screenshots or logs; nothing wipes dev data without the TPM's go-ahead. Rules in DEV_ENVIRONMENT.md. |
 | G39 | Move the dev data to prod? | **Checkpoint REL-07, decided later** (TPM, 2026-12-01): start prod empty, or promote the dev data through a reviewed promotion plan. If promoted, PINs are set again (each environment's PIN key is secret and different), groups get new codes, and test stand-ins and review comments stay behind. DEV_REVIEW.md §2. |
-| G40 | How changes are asked for on dev | **Comments left in dev**, resolved Done or Won't fix and confirmed by the TPM; **nothing goes to prod with any comment open** (REL-08). In-app comment tool proposed in DEV_REVIEW.md §3. |
+| G40 | How changes are asked for on dev | **Comments left in dev**, resolved Done or Won't fix and confirmed by the TPM; **nothing goes to prod with any comment open** (REL-08). In-app comment tool built (DEV_REVIEW.md §3). |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

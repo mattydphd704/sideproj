@@ -7,6 +7,7 @@
 //     plan <changeset.json>                      check a change set; writes nothing
 //     apply <changeId> <planId>                  run a reviewed plan, all or nothing
 //     changes                                    the audit log
+//     comments [open|recheck|all]                review comments left on dev (DEV_REVIEW.md)
 //
 // The key: on dev, this session's network proxy adds the X-Admin-Key header itself, so the key
 // is never on this machine. Locally, it comes from ADMIN_KEY or .dev.vars. Never pass it as an argument.
@@ -110,6 +111,18 @@ switch (cmd) {
       }
     });
     break;
+  case "comments":
+    show(await call("GET", `/api/admin/comments?status=${a1 ?? "open"}`), ({ comments }) => {
+      if (!comments.length) return console.log("No comments.");
+      for (const c of comments) {
+        const scope = c.scope === "here" ? "" : c.scope === "all" ? " [whole app]" : ` [every ${c.screenKey} screen]`;
+        console.log(`${c.state.padEnd(9)} ${c.id}  ${c.kind}${scope}  ${c.screen} (${c.path})  ${c.copyId ?? ""}  by ${c.author ?? "unknown"}, ${when(c.createdAt)}, v${c.appVersion ?? "?"}`);
+        console.log(`    element: "${c.element}"`);
+        for (const line of c.note.split("\n")) console.log(`    ${line}`);
+        if (c.resolution) console.log(`    → ${c.status}: ${c.resolution}`);
+      }
+    });
+    break;
   default:
-    die("Usage: npm run admin -- [--env dev|local] [--json] requests [status] | groups | group <id> | plan <file> | apply <changeId> <planId> | changes");
+    die("Usage: npm run admin -- [--env dev|local] [--json] requests [status] | groups | group <id> | plan <file> | apply <changeId> <planId> | changes | comments [open|recheck|all]");
 }

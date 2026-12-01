@@ -19,6 +19,7 @@
   ],
   "vars": {
     "APP_ENV": "dev",
+    "REVIEW_TOOL": "on",
     "SOFT_DELETE_DAYS": "90",
     "PIN_MAX_ATTEMPTS": "5",
     "PIN_LOCKOUT_MINUTES": "15",

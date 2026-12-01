@@ -114,3 +114,19 @@
   body { @apply bg-background text-foreground antialiased; }
   html { -webkit-text-size-adjust: 100%; }
 }
+
+/* Dev comment tool (src/web/review, docs/DEV_REVIEW.md). Only present where the tool is switched on. */
+body.review-on { padding-bottom: 5rem; }
+body.review-picking #root * { cursor: crosshair !important; }
+.review-hover { outline: 2px dashed var(--brand) !important; outline-offset: 2px; }
+.review-picked { outline: 3px solid var(--brand) !important; outline-offset: 2px; }
+.review-banner { background: var(--brand); color: white; }
+.review-count { margin-left: 0.25rem; min-width: 1.25rem; border-radius: 9999px; background: var(--brand); color: white; font-size: 0.75rem; padding: 0 0.35rem; }
+.review-dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; }
+.review-dl dt { color: var(--muted-foreground); }
+.review-item.is-recheck { border-color: var(--brand); }
+.review-pill { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 9999px; border: 1px solid var(--border); padding: 0 0.5rem; line-height: 1.25rem; }
+.review-pill.is-change { border-color: var(--brand); }
+.review-pill.is-bug { border-color: var(--destructive); color: var(--destructive); }
+.review-pill.is-recheck { background: var(--brand); border-color: var(--brand); color: white; }
+.review-pill.is-done { color: var(--muted-foreground); }

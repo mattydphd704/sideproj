@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint) and 0003 (admin audit log, ADR-17) since |
+| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17) and 0004 (dev review comments) since |
 | **Last updated** | 2026-11-21 |
 | **Database** | Cloudflare D1 (SQLite), one database per environment |
 | **Based on** | `GLOSSARY.md` rev 3 (Part B field catalogue, Part C lifecycles, Part D visibility), `ARCHITECTURE.md` v1.0 |
@@ -40,6 +40,7 @@ This document is the design. The SQL below becomes the first migration file (`ap
 
  rate_limits     (standalone: join, recovery and request throttling)
  admin_changes   (standalone: admin protocol audit log, ADR-17)
+ review_comments (dev review comments; author → members, DEV_REVIEW.md)
 ```
 
 `──<` means "one to many".
@@ -59,6 +60,7 @@ This document is the design. The SQL below becomes the first migration file (`ap
 | `archive_batch_items` | B9 | Each item's state before archiving, used by Restore archive |
 | `rate_limits` | NFR-3, NFR-4 | Attempt counters by IP address and by group code (also wrong admin keys, ADR-17) |
 | `admin_changes` | B11 | Admin protocol audit log: one row per change set, planned and applied (migration 0003) |
+| `review_comments` | B12 | Comments the TPM leaves on the dev app: what was tapped, the note, and its resolution (migration 0004) |
 
 ---
 
@@ -307,12 +309,21 @@ CREATE INDEX idx_admin_changes_planned ON admin_changes(planned_at);
 - The `id` is the admin's `changeId`, not a random ID, so applying the same change set twice finds the first result.
 - Never stores group codes, PINs, hints or the admin key (test ADM-14).
 
+### 3.14 `review_comments` *(migration 0004, DEV_REVIEW.md)*
+The SQL is in `migrations/0004_review_comments.sql`. Key points:
+- `kind` (`change`, `question`, `bug`) and `scope` (`here`, `screen`, `all`) mirror the prototype's flags.
+- `path` has any group code replaced by `<code>`; query strings are dropped.
+- `status` `open` → `done` / `wontfix` (with `resolution` and `resolved_at`, set only through the admin protocol's `comment.resolve`) → `confirmed_at` set by the TPM, or back to `open` on re-open (`reopened_count` + 1, history appended to `note`, up to 4,000 characters).
+- `author_token_hash` is the SHA-256 of the browser's `rv` cookie; `author_member_id` and `author_name` are the group member signed in when it was sent, if any.
+- Written only where the tool is switched on (dev). Comments can quote the TPM's real data (G38), so they never leave the database.
+
 ## 3.12 Migration history
 | Migration | Change | Why |
 |---|---|---|
 | `0001_init.sql` | All 12 tables | Schema v1.0 |
 | `0002_pin_hint.sql` | Adds `members.pin_hint` and `group_requests.requester_pin_hint` | TPM UI review round 1: optional PIN hint (G29). PINs are now exactly 4 digits, enforced by the API, since only hashes are stored. |
 | `0003_admin_changes.sql` | Adds `admin_changes` | Admin protocol audit log (ADR-17) |
+| `0004_review_comments.sql` | Adds `review_comments` | Dev review comments (DEV_REVIEW.md, G40) |
 
 ## 4. Key queries
 

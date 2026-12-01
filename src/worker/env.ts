@@ -4,6 +4,8 @@ export type Env = {
   PIN_PEPPER: string;
   /** Secret key for the admin protocol (ADR-17). Admin endpoints are off unless it's set (32+ characters). */
   ADMIN_KEY?: string;
+  /** "on" switches on the dev comment tool (DEV_REVIEW.md). Ignored on prod. Only wrangler.dev.jsonc sets it. */
+  REVIEW_TOOL?: string;
   APP_ENV: string;
   SOFT_DELETE_DAYS: string;
   PIN_MAX_ATTEMPTS: string;

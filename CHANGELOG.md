@@ -4,6 +4,14 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added: dev comment tool (2026-12-01)
+- **Comment button on the dev app** (TPM approved): the prototype's flagging inside the real app. Tap an element (its C- ID is captured) or the whole screen; Change / Question / Doesn't work; this screen, every place the screen appears, or the whole app. My comments shows each one's state; resolved ones ask the TPM to re-check (Confirmed / Still not right, which re-opens with history).
+- Off everywhere except dev (`REVIEW_TOOL = "on"` in `wrangler.dev.jsonc`); never on prod (404, no button).
+- Migration **0004** `review_comments`; endpoints `/api/review/*`; admin read `/api/admin/comments`; admin protocol **1.1** adds `comment.resolve`; `npm run admin -- comments`.
+- The prototype's element identification moved to `src/web/review/identify.ts` and is shared.
+- Tests REV-01 to REV-10 (API and browser); SMK-01 now expects 14 tables.
+- Handbook: every feature section follows the full loop, prototype included, then dev with the Comment button.
+
 ### Dev as the testbed (2026-12-01)
 - `docs/DEV_REVIEW.md`: the TPM tests on dev with real data and leaves comments; each is resolved Done or Won't fix and confirmed (DR-1 to DR-5). Nothing goes to prod with a comment open (REL-08, G40).
 - Checkpoint REL-07 (G39): before prod, decide whether to start empty or promote the dev data through a reviewed plan (PINs set again, new codes).

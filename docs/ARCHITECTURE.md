@@ -237,6 +237,8 @@ Every endpoint returns JSON. "M" means a member token is required for the group,
 | `GET /api/admin/requests`, `/groups`, `/groups/:id`, `/changes` | A | Read: request queue, groups (with codes and invite links), one group's people and their states, audit log | 2 |
 | `POST /api/admin/plan` | A | Check a change set and store the plan; writes nothing else | 2 |
 | `POST /api/admin/apply` | A | Apply a reviewed plan, all or nothing, once only | 2 |
+| `GET /api/admin/comments` | A | Dev review comments (DEV_REVIEW.md); resolved with protocol 1.1 `comment.resolve` | — |
+| `GET /api/review/config`, `GET/POST /api/review/comments`, `POST …/:id/confirm`, `POST …/:id/reopen`, `DELETE …/:id` | reviewer cookie | **Dev only** (`REVIEW_TOOL=on`, never prod; otherwise 404): leave, list, confirm, re-open and delete review comments | — |
 
 ---
 

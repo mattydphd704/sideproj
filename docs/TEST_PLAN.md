@@ -85,7 +85,7 @@ npm run verify
 ### 2.2 Database schema (SMK, SCH, CLM): ✅ `test/schema/`
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| SMK-01 | All 13 tables exist (12 + `admin_changes`, migration 0003) | DATA_SCHEMA §2 | ✅ |
+| SMK-01 | All 14 tables exist (12 + `admin_changes`, migration 0003, + `review_comments`, migration 0004) | DATA_SCHEMA §2 | ✅ |
 | SCH-01 | Foreign keys enforced | DATA_SCHEMA §1 | ✅ |
 | SCH-02 | Group code is exactly 8 characters | G2 | ✅ |
 | SCH-03 | Group codes are unique | NFR-3 | ✅ |
@@ -243,6 +243,20 @@ One test for each cell of glossary Part D, for each viewer role.
 | ADM-17 | Plans expire after 24 hours; applying an unknown plan is 404 | AP-6 | ✅ |
 | ADM-18 | An unexpected error shows its detail only to a caller who passed the admin key, never in prod (BUG-008 diagnostics) | NFR-7 | ✅ |
 
+### 2.10a Dev review comments (REV): ✅ `test/api/review.test.ts`, `test/e2e/review.spec.ts` (DEV_REVIEW.md §3)
+| ID | Test | Requirement | Status |
+|---|---|---|---|
+| REV-01 | The tool is off (404, like an unknown path) unless `REVIEW_TOOL` is `on`, and always off on prod | G40, DR rules | ✅ (checked against a deliberate break) |
+| REV-02 | A comment saves what was tapped; the group code is removed from the address; fields are validated; the CSRF rule applies | G40, NFR-3 | ✅ |
+| REV-03 | My comments shows only mine; a signed-in member sees theirs from any browser, with their name | G40 | ✅ |
+| REV-04 | The engineer resolves through admin protocol 1.1 (1.0 refused); the reviewer sees Re-check, then confirms; nobody else can confirm | DR-1, DR-3, AP-2 | ✅ |
+| REV-05 | Still not right re-opens with the history kept; a plan made before a change to the comment is stale | DR-3, AP-3 | ✅ |
+| REV-06 | Only my open comments can be deleted | DR-1 | ✅ |
+| REV-07 | Comments are rate-limited per network | — | ✅ |
+| REV-08 | In the browser: tap an element, the tapped button isn't pressed, its C- ID is captured, a global comment is sent (phone and desktop) | G40 | ✅ |
+| REV-09 | Whole-screen comments; the re-check count and Confirmed; no sideways scroll with the panel open | G40, NFR-1 | ✅ |
+| REV-10 | No Comment button where the tool is off | G40 | ✅ |
+
 ### 2.11 Dashboard (DSH): 🟡
 | ID | Test | Requirement | Status |
 |---|---|---|---|
@@ -347,7 +361,7 @@ A checklist will be published before the dev deploy. It covers each success crit
 | REL-05 | Database export taken; restore procedure tested on dev |
 | REL-06 | Prod deploy go-ahead from TPM (AR-07) |
 | REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). See DEV_REVIEW.md §2. |
-| REL-08 | **Dev review comments (G40):** no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
+| REL-08 | **Dev review comments (G40)** (`npm run admin -- comments open` and `… recheck` both empty): no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
 
 ---
 
@@ -403,10 +417,11 @@ Every requirement must map to at least one test before v1 ships.
 | UI, Section 1 | 24 | 24 | 0 | 0 |
 | PROTO (prototype walkthroughs) | 15 | 15 | 0 | 0 |
 | ADM (admin protocol) | 18 | 17 | 1 | 0 |
+| REV (dev review comments) | 10 | 10 | 0 | 0 |
 | ITM / VIS / CLM-API / FS / LIF / DSH | 49 | 0 | 49 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
 | DEV | 7 | 1 | 0 | 6 |
-| **Total automated** | **198** | **127** | **64** | **7** |
+| **Total automated** | **208** | **137** | **64** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

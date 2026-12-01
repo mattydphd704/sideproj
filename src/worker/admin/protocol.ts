@@ -12,6 +12,9 @@ import * as v from "../lib/validate";
 import { revokeAllTokens } from "../auth/session";
 
 export const PROTOCOL = "giftlist-admin/1";
+/** 1.1 adds comment.resolve (DEV_REVIEW.md). 1.1 change sets may use every 1.0 operation. */
+export const PROTOCOL_1_1 = "giftlist-admin/1.1";
+export const RESOLUTION_MAX = 1000;
 export const MAX_OPS = 50;
 export const MAX_NAMES_PER_ADD = 50;
 export const PLAN_TTL_MS = 24 * 60 * 60_000;
@@ -29,7 +32,8 @@ export type Op =
   | { op: "member.add"; group: string; names: string[] }
   | { op: "member.remove"; group: string; name: string }
   | { op: "member.resetPin"; group: string; name: string }
-  | { op: "group.setFairShare"; group: string; buffer: number };
+  | { op: "group.setFairShare"; group: string; buffer: number }
+  | { op: "comment.resolve"; commentId: string; status: "done" | "wontfix"; resolution: string };
 export type ChangeSet = { protocol: string; changeId: string; note: string | null; ops: Op[] };
 
 const FIELDS: Record<Op["op"], { required: string[]; optional: string[] }> = {
@@ -40,6 +44,7 @@ const FIELDS: Record<Op["op"], { required: string[]; optional: string[] }> = {
   "member.remove": { required: ["group", "name"], optional: [] },
   "member.resetPin": { required: ["group", "name"], optional: [] },
   "group.setFairShare": { required: ["group", "buffer"], optional: [] },
+  "comment.resolve": { required: ["commentId", "status", "resolution"], optional: [] },
 };
 
 const bad = (where: string, msg: string) => Errors.validation(`${where}: ${msg}`);
@@ -70,7 +75,7 @@ function nameOf(x: unknown, where: string) {
 export function parseChangeSet(body: unknown): ChangeSet {
   if (!isObj(body)) throw Errors.validation("The change set must be a JSON object.");
   for (const k of Object.keys(body)) if (!["protocol", "changeId", "note", "ops"].includes(k)) throw bad(k, "unknown field");
-  if (body.protocol !== PROTOCOL) throw bad("protocol", `must be "${PROTOCOL}"`);
+  if (body.protocol !== PROTOCOL && body.protocol !== PROTOCOL_1_1) throw bad("protocol", `must be "${PROTOCOL}" or "${PROTOCOL_1_1}"`);
   if (typeof body.changeId !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(body.changeId)) {
     throw bad("changeId", "must be 1–64 letters, numbers, dots, dashes or underscores");
   }
@@ -85,7 +90,10 @@ export function parseChangeSet(body: unknown): ChangeSet {
     throw bad("ops", `must be a list of 1 to ${MAX_OPS} operations`);
   }
   const ops = body.ops.map((raw, i) => parseOp(raw, `ops[${i}]`));
-  return { protocol: PROTOCOL, changeId: body.changeId, note, ops };
+  ops.forEach((o, i) => {
+    if (o.op === "comment.resolve" && body.protocol !== PROTOCOL_1_1) throw bad(`ops[${i}]`, `comment.resolve needs "protocol": "${PROTOCOL_1_1}"`);
+  });
+  return { protocol: body.protocol as string, changeId: body.changeId, note, ops };
 }
 
 function parseOp(raw: unknown, w: string): Op {
@@ -137,6 +145,12 @@ function parseOp(raw: unknown, w: string): Op {
       return { op: kind, group: group(), name: nameOf(raw.name, `${w}.name`) };
     case "group.setFairShare":
       return { op: kind, group: group(), buffer: bufferOf(raw.buffer, `${w}.buffer`) };
+    case "comment.resolve": {
+      if (raw.status !== "done" && raw.status !== "wontfix") throw bad(`${w}.status`, 'must be "done" or "wontfix"');
+      const resolution = str(raw.resolution, `${w}.resolution`);
+      if (resolution.length > RESOLUTION_MAX) throw bad(`${w}.resolution`, `can be up to ${RESOLUTION_MAX} characters`);
+      return { op: kind, commentId: str(raw.commentId, `${w}.commentId`), status: raw.status, resolution };
+    }
   }
 }
 
@@ -152,7 +166,7 @@ type SimGroup = {
 };
 export type Step = { index: number; op: Op["op"]; summary: string };
 export type Problem = { index: number; message: string };
-export type Basis = { groups: Record<string, number>; requests: Record<string, "pending"> };
+export type Basis = { groups: Record<string, number>; requests: Record<string, "pending">; comments: Record<string, string> };
 export type Evaluation = {
   steps: Step[]; warnings: Problem[]; errors: Problem[]; basis: Basis;
   statements: D1PreparedStatement[]; newGroups: { id: string; name: string; ref?: string; via: "admin" | "request" }[];
@@ -163,7 +177,7 @@ const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1
 
 export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<Evaluation> {
   const steps: Step[] = [], warnings: Problem[] = [], errors: Problem[] = [];
-  const basis: Basis = { groups: {}, requests: {} };
+  const basis: Basis = { groups: {}, requests: {}, comments: {} };
   const statements: D1PreparedStatement[] = [];
   const newGroups: Evaluation["newGroups"] = [];
   const groups = new Map<string, SimGroup>(); // by group ID
@@ -365,6 +379,21 @@ export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<
           steps.push({ index, op: o.op, summary: `⚖ Fair-share setting for ${g.label}: ${before} → ${o.buffer}` });
           break;
         }
+        case "comment.resolve": {
+          const r = await db.prepare("SELECT id, status, note, updated_at, screen_label FROM review_comments WHERE id = ?")
+            .bind(o.commentId).first<{ id: string; status: string; note: string; updated_at: number; screen_label: string }>();
+          if (!r) throw new Error(`no comment has the ID "${o.commentId}"`);
+          if (r.status !== "open") throw new Error("this comment is already resolved; it can be resolved again only after it's re-opened");
+          if (o.commentId in basis.comments) throw new Error("this comment is already resolved earlier in this change set");
+          // Basis: the comment as it was when planned. A re-open or edit in between makes the plan stale.
+          basis.comments[r.id] = `open@${r.updated_at}`;
+          statements.push(db.prepare(
+            "UPDATE review_comments SET status = ?, resolution = ?, resolved_at = ?, confirmed_at = NULL, updated_at = ? WHERE id = ? AND status = 'open'",
+          ).bind(o.status, o.resolution, now, now, r.id));
+          const quote = r.note.split("\n")[0]!.slice(0, 60);
+          steps.push({ index, op: o.op, summary: `✎ Resolve comment on ${r.screen_label} ("${quote}${r.note.length > 60 ? "…" : ""}") as ${o.status === "done" ? "Done" : "Won't fix"}: ${o.resolution}. The TPM is asked to re-check it.` });
+          break;
+        }
       }
     } catch (e) {
       if (e instanceof ApiError) throw e;
@@ -429,6 +458,9 @@ export async function apply(db: D1Database, changeId: string, planId: string, no
   const conds = ["status = 'planned'", "plan_id = ?"], args: unknown[] = [planId];
   for (const [id, ver] of Object.entries(basis.groups)) { conds.push("(SELECT version FROM groups WHERE id = ?) = ?"); args.push(id, ver); }
   for (const id of Object.keys(basis.requests)) { conds.push("(SELECT status FROM group_requests WHERE id = ?) = 'pending'"); args.push(id); }
+  for (const [id, state] of Object.entries(basis.comments ?? {})) {
+    conds.push("(SELECT 'open@' || updated_at FROM review_comments WHERE id = ? AND status = 'open') = ?"); args.push(id, state);
+  }
   const guard = db.prepare(
     `UPDATE admin_changes SET status = CASE WHEN ${conds.join(" AND ")} THEN 'applied' ELSE NULL END,
        applied_at = ?, result_json = ? WHERE id = ?`,

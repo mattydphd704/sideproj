@@ -8,6 +8,7 @@ import { Home } from "./screens/Home";
 import { Join } from "./screens/Join";
 import { NewGroup } from "./screens/NewGroup";
 import { GroupPlaceholder } from "./screens/GroupPlaceholder";
+import { ReviewTool } from "./review/ReviewTool";
 
 export function App() {
   const path = usePath();
@@ -19,6 +20,7 @@ export function App() {
       {route.name === "new" && <NewGroup />}
       {route.name === "group" && <GroupPlaceholder key={route.groupId} groupId={route.groupId} />}
       <Toaster />
+      <ReviewTool />
     </>
   );
 }

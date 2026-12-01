@@ -42,3 +42,24 @@ export const api = {
     request<{ request: { id: string; status: string; groupName: string } }>("POST", "/api/group-requests", b),
   currentRequest: () => request<RequestStatus>("GET", "/api/group-requests/current"),
 };
+
+// Dev comment tool (docs/DEV_REVIEW.md). These endpoints exist only where the tool is switched on.
+export type ReviewKind = "change" | "question" | "bug";
+export type ReviewScope = "here" | "screen" | "all";
+export type ReviewComment = {
+  id: string; kind: ReviewKind; scope: ReviewScope; screenKey: string; screen: string; path: string; element: string;
+  copyId: string | null; note: string; status: "open" | "done" | "wontfix"; state: "open" | "recheck" | "confirmed";
+  resolution: string | null; author: string | null; reopened: number; createdAt: string; updatedAt: string;
+};
+export type NewReviewComment = {
+  kind: ReviewKind; scope: ReviewScope; screenKey: string; screenLabel: string; path: string; element: string;
+  copyId: string | null; note: string; viewport: string; appVersion: string;
+};
+export const reviewApi = {
+  config: () => request<{ enabled: boolean; noteMax: number }>("GET", "/api/review/config"),
+  list: () => request<{ comments: ReviewComment[] }>("GET", "/api/review/comments"),
+  add: (c: NewReviewComment) => request<{ comment: ReviewComment }>("POST", "/api/review/comments", c),
+  confirm: (id: string) => request<{ comment: ReviewComment }>("POST", `/api/review/comments/${encodeURIComponent(id)}/confirm`, {}),
+  reopen: (id: string, note: string) => request<{ comment: ReviewComment }>("POST", `/api/review/comments/${encodeURIComponent(id)}/reopen`, { note }),
+  remove: (id: string) => request<{ deleted: boolean }>("DELETE", `/api/review/comments/${encodeURIComponent(id)}`),
+};

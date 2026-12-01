@@ -59,6 +59,7 @@ This is how the admin (the TPM) **reviews, approves and builds groups and the pe
 | `groups` | `GET /api/admin/groups` | Every group: ID, name, **code**, **invite link**, currency, how it was created, joined and not-joined-yet counts. |
 | `group <groupId>` | `GET /api/admin/groups/:id` | One group (code, invite link, currency, fair-share setting) and everyone in it with their **state**: `joined`, `not_joined_yet`, `locked` (with the time it ends), or `pin_reset_waiting`, plus who added them, whether they have a hint, how many devices are signed in, and when they joined and were last seen. |
 | `changes` | `GET /api/admin/changes` | The audit log: the last 50 change sets, their status and step summaries. |
+| `comments [open\|recheck\|all]` | `GET /api/admin/comments?status=` | Review comments left on dev (DEV_REVIEW.md): kind, scope, screen, address (codes removed), element and C- ID, note, author, app version, state. |
 
 ---
 
@@ -83,7 +84,7 @@ This is how the admin (the TPM) **reviews, approves and builds groups and the pe
 
 | Field | Rule |
 |---|---|
-| `protocol` | Must be `giftlist-admin/1`. |
+| `protocol` | `giftlist-admin/1`, or `giftlist-admin/1.1` (adds `comment.resolve`; accepts every 1.0 operation). |
 | `changeId` | 1–64 letters, numbers, dots, dashes or underscores. Chosen by the engineer, e.g. `2026-11-21-jones`. Used once. |
 | `note` | Optional, up to 200 characters. Shown in the audit log. |
 | `ops` | 1 to 50 operations, run in order. |
@@ -101,7 +102,8 @@ This is how the admin (the TPM) **reviews, approves and builds groups and the pe
 | `member.remove` | `group`, `name` | FR-2.3, schema §4.5: deletes their items (with links and visibility), gives everyone who had claimed one of those items a "no longer on the list" note (tombstone), releases their own claims (`claimer_removed`), signs them out everywhere, and marks them `removed` with PIN and hint cleared. Their name can be used again (G12 interim). | Nobody with that name; the group was created in this change set. *Warns if nobody who has joined would be left.* |
 | `member.resetPin` | `group`, `name` | FR-2.6, G5: clears the PIN and hint, **lifts any lock**, signs them out on every device. The next PIN they enter on the Join screen becomes the new one (G25). | The person hasn't joined yet (no PIN to reset). *Warns if the PIN was already reset.* |
 | `group.setFairShare` | `group`, `buffer` | Sets the group's fair-share buffer (FR-6.3, G3). | Not a number from **0.5 to 3** (G36) |
-| *`group.archive`, `group.restore`* | | *Planned for when items exist (Sections 2–4), as protocol version 1.1.* | |
+| `comment.resolve` *(1.1)* | `commentId`, `status` (`done` or `wontfix`), `resolution` (up to 1,000 characters) | Resolves a dev review comment. The TPM then sees **Please re-check** and confirms or re-opens it (DEV_REVIEW.md). The plan's basis records the comment as it was; if it's re-opened or changed before apply, the plan is stale. | Comment not found, not open, or resolved twice in one change set; used in a `giftlist-admin/1` change set |
+| *`group.archive`, `group.restore`* | | *Planned for when items exist (Sections 2–4), as protocol version 1.2.* | |
 
 Every change to an existing group increases its `version` once, so members' screens refresh (ADR-07).
 
@@ -128,7 +130,7 @@ Every change to an existing group increases its `version` once, so members' scre
 
 **Step symbols:** `+` adds, `−` removes, `✓` approves, `✗` declines, `↺` resets, `⚖` changes a setting. Warnings start with `!`.
 
-**What the plan records (its basis):** the `version` of every existing group it touches, and the status of every request it decides. Apply compares against these.
+**What the plan records (its basis):** the `version` of every existing group it touches, the status of every request it decides, and the state of every review comment it resolves. Apply compares against these.
 
 ---
 
@@ -210,4 +212,4 @@ npm run admin -- changes
 ---
 
 ## 9. Versioning
-The `protocol` field names the version. Additive changes (new operations, such as `group.archive` and `group.restore`) become `giftlist-admin/1.1` and keep accepting `/1` change sets. Anything that changes the meaning of an existing operation needs a new major version and an ADR.
+The `protocol` field names the version. Additive changes are minor versions and keep accepting older change sets: **1.1** (2026-12-01) added `comment.resolve`; `group.archive` and `group.restore` are planned as 1.2. Anything that changes the meaning of an existing operation needs a new major version and an ADR.

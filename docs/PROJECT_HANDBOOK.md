@@ -69,10 +69,15 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 - **Global rules GR-1 to GR-8** ([UI_INTERACTION_MAPS.md](UI_INTERACTION_MAPS.md) §1.00) keep every screen and scenario consistent: one flow, same layout for the same screen, consistent timing for problems, the phone's own picker for dropdowns, shared test data.
 - **Feedback rounds so far** (logged in UI_INTERACTION_MAPS; the sections are in this order in the file): R1 Home, PINs, hint, dropdown (§1.6b) · R3 dark mode, one way in, PIN help, "Is that you?" (§1.6e) · R2 global workflow logic (§1.6d). §1.6c describes the prototype itself.
 
+### 3.1a The same loop on dev: the Comment button
+Once a section is on dev, the TPM uses it with real data and leaves comments with the **Comment** button, exactly like prototype flags (tap an element or the whole screen; Change / Question / Doesn't work; this screen or global). Engineer's loop: `npm run admin -- comments` → fix docs and code together → tests → deploy → resolve each with `comment.resolve` (plan → TPM review → apply) → the TPM re-checks and confirms. See [DEV_REVIEW.md](DEV_REVIEW.md).
+
+**Every feature section follows the full loop (TPM, 2026-12-01):** task and interaction maps → TPM approval → build with tests → **clickable prototype with scenarios and flags** → dev with the Comment button → prod only after the release gate.
+
 ### 3.2 Admin work (no screens): the admin protocol
 - The TPM asks in plain words ("approve Pat's request", "make a Jones Family group with Grandma and Ray"). The engineer writes a **change set**, runs **plan**, shows the steps and warnings, and runs **apply** only after the TPM says so. New groups' codes and invite links come back in the chat.
 - Plan writes nothing. Apply runs exactly what was reviewed, all or nothing, once only, and is refused if anything changed since the plan. Every change set is kept in the `admin_changes` audit log.
-- Command line: `npm run admin -- requests | groups | group <id> | plan <file> | apply <changeId> <planId> | changes`. Change set files stay in the session's scratchpad and are never committed (G37).
+- Command line: `npm run admin -- requests | groups | group <id> | plan <file> | apply <changeId> <planId> | changes | comments [open|recheck|all]`. Change set files stay in the session's scratchpad and are never committed (G37).
 - Details: [ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md). Admin screens are backlog B-017.
 
 ### 3.3 Testing rules
@@ -106,8 +111,8 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | Problem, goals, roles, functional and non-functional requirements (FR-1–FR-7, NFR-1–NFR-11), success criteria, decision log Q1–Q31 | v1.3, approved |
 | [GLOSSARY.md](GLOSSARY.md) | Every term (Part A), field catalogue for every table (Part B), status lifecycles (Part C), **what each viewer sees** (Part D), field decisions (Part E). G-numbers are shared across documents: G1–G17 and G34–G37 are logged here, G18–G23 in UI_TASK_MAP, G24–G33 in UI_INTERACTION_MAPS. | Rev 5 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cloudflare Workers + D1 design, plan compatibility, key designs (identity, PINs, response shaping, claims, archive, admin), API outline, capacity and cost, **access requests AR-01–AR-09** | v1.1 |
-| [DATA_SCHEMA.md](DATA_SCHEMA.md) | 13 tables as SQL, key queries, lifecycle mapping, migration history | v1.0 + migrations 0002, 0003 |
-| [DEV_REVIEW.md](DEV_REVIEW.md) | Dev as the testbed: the comment loop (DR-1–DR-5), the prod data checkpoint (REL-07, G39), and the proposed in-app comment tool | §1–2 decided; §3 proposed |
+| [DATA_SCHEMA.md](DATA_SCHEMA.md) | 14 tables as SQL, key queries, lifecycle mapping, migration history | v1.0 + migrations 0002–0004 |
+| [DEV_REVIEW.md](DEV_REVIEW.md) | Dev as the testbed: the comment loop (DR-1–DR-5), the prod data checkpoint (REL-07, G39), and **how to use the Comment button** on dev | Decided; comment tool built |
 | [ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md) | How the admin reviews, approves and builds groups and people without screens: rules AP-1–AP-10, admin key, operations, plan, apply, audit log | v1.0 |
 | [DECISIONS/](DECISIONS/README.md) | ADR-01 to ADR-17: platform, plans, stack, admin sign-in (superseded for now by ADR-17), PIN hashing, advisory fair share, refresh, auto-fill, view builder, URLs, ownership, schema conventions, dependency policy, branching, shadcn/ui, dev deploy, admin protocol | All accepted |
 
@@ -140,10 +145,11 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 
 | Path | What it is |
 |---|---|
-| `migrations/` | D1 SQL: `0001_init.sql` (12 tables), `0002_pin_hint.sql`, `0003_admin_changes.sql` (audit log) |
+| `migrations/` | D1 SQL: `0001_init.sql` (12 tables), `0002_pin_hint.sql`, `0003_admin_changes.sql` (audit log), `0004_review_comments.sql` (dev review comments) |
 | `src/worker/` | Hono API: identity (join, recover, lookup, hint, me), group requests, rate limits, CSRF, fail-closed pepper check. `embedded.ts` is the dev-deploy entry (ADR-16). |
 | `src/worker/admin/protocol.ts` | Admin protocol: change set checks, plan, apply (guarded single batch) |
 | `src/worker/routes/admin.ts` | `/api/admin/*`: admin key check (fail closed, rate-limited), read endpoints, plan, apply |
+| `src/worker/routes/review.ts`, `src/web/review/` | Dev comment tool: endpoints (off unless `REVIEW_TOOL=on`, never prod) and the Comment button, picking, form and My comments. `identify.ts` is shared with the prototype's flags. |
 | `src/web/` | React + shadcn/ui app. `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, GroupPlaceholder. Shared `PinBlock` and `NativeSelect`. |
 | `src/shared/limits.ts` | Field limits (G1–G17, 4-digit PIN, hint 40 characters) |
 | `src/prototype/` | Clickable prototype: scenarios, mock server (reuses real validation), flags |
@@ -182,7 +188,6 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 - G30: extra protection for 4-digit PINs.
 - G31: keep the "Already here" line.
 - G32: pre-choose "No, I'm new here" in an empty group.
-- Approve (or skip) the in-app comment tool for dev (DEV_REVIEW.md §3).
 - Whether to open a pull request from the work branch.
 
 **Next, as recommended:**

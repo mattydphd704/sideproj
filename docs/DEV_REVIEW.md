@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | §1–§2 decided by TPM (2026-12-01). §3 (comment tool) **proposed, awaiting TPM approval** before it's built. |
+| **Status** | §1–§2 decided by TPM (2026-12-01). §3 comment tool **approved and built** (2026-12-01), modelled on the prototype's flags. |
 | **Last updated** | 2026-12-01 |
 | **Decisions** | G38 (real data on dev), G39 (prod data checkpoint), G40 (comments on dev before prod) |
 
@@ -61,12 +61,23 @@ At the checkpoint the TPM chooses one:
 
 ---
 
-## 3. Leaving comments in dev *(proposed: needs TPM approval to build)*
+## 3. Leaving comments in dev *(built)*
 
-A small review tool, **only on dev** (and local), modelled on the prototype's flags so it works the same way.
+A small review tool, **only on dev**, that works the same way as the prototype's flags: tap an element (its C- wording ID is captured) or the whole screen; Change, Question or Doesn't work; this screen only, or a global change for every place the screen appears or the whole app; resolved Done or Won't fix; Re-check; confirm.
+
+**How to use it (TPM):**
+1. Open the dev app and use it as normal. A round **Comment** button sits at the bottom right of every screen.
+2. Tap **Comment** → **Tap something** → tap the part you mean. (While picking, taps don't press anything.) Or tap **Whole screen**.
+3. Choose **Change**, **Question** or **Doesn't work**, choose what it **applies to**, write what should change, and tap **Send**.
+4. When the engineer has dealt with it, the Comment button shows a number. Open it: each resolved comment says **Please re-check**, with what was done. Tap **Confirmed**, or **Still not right** and say why (it re-opens, keeping the history).
+5. Open comments can be deleted (for example a duplicate). Resolved ones can't.
+
+**Code:** `src/web/review/` (the button, picking, form, My comments), `src/worker/routes/review.ts` (endpoints), migration `0004_review_comments.sql`, admin protocol 1.1 `comment.resolve`. **Switched on** by the dev config only (`REVIEW_TOOL = "on"` in `wrangler.dev.jsonc`); everywhere else, and always on prod, the endpoints answer 404 like any unknown path and the button never appears.
+
+### Design (as approved)
 
 **In the app:**
-- A small round **"Comment"** button in a bottom corner of every screen, only on dev. On prod the button and its server route don't exist (fail closed: the server refuses unless `APP_ENV` is `dev` or `local`).
+- A small round **"Comment"** button in a bottom corner of every screen, only on dev. On prod the server refuses (404) and the button isn't shown (fail closed: off unless `REVIEW_TOOL` is `on`, and never when `APP_ENV` is `prod`).
 - Tap **Comment** → tap anything on the screen (a button, a label, an item) → a sheet opens with:
   - what you tapped (its text and, where there is one, its **C- wording ID**), and the screen;
   - **Type:** Change · Question · Bug;
@@ -78,10 +89,10 @@ A small review tool, **only on dev** (and local), modelled on the prototype's fl
 
 **What's recorded:** screen and address (with any group code replaced by `<code>`), element text, C- ID, type, scope, comment, screen size, app version, time, and who sent it (their display name in that group, if signed in). Nothing else.
 
-**Server:** a `review_comments` table (migration 0004), `POST /api/review/comments` and `GET /api/review/comments/mine` for the app, and for the engineer an admin read endpoint plus a protocol operation `comment.resolve` (planned, reviewed and applied like every other admin change). Rate-limited.
+**Server:** a `review_comments` table (migration 0004), `GET /api/review/config`, `POST`/`GET /api/review/comments`, and `POST …/:id/confirm`, `POST …/:id/reopen`, `DELETE …/:id` for the app, and for the engineer an admin read endpoint plus a protocol operation `comment.resolve` (planned, reviewed and applied like every other admin change). Rate-limited.
 
-**Tests:** comments save and list; refused on prod; code redacted from the address; only the sender sees theirs; resolve through the protocol; the button isn't in the prod build.
+**Tests:** REV-01 to REV-10 (TEST_PLAN §2.10a): off unless switched on and never on prod; saved with what was tapped and the code removed from the address; only the sender (or the same member on another browser) sees theirs; resolve through the protocol, Re-check, confirm; re-open keeps history and makes an earlier plan stale; delete only open ones; rate limit; in the browser, picking doesn't press the tapped button, whole-screen comments, re-check, no button where it's off.
 
 **Engineer's loop:** read open comments (`npm run admin -- comments`) → fix → deploy → resolve with notes → the TPM sees the status in **My comments** and confirms.
 
-**Alternative, if you'd rather not build it:** keep leaving comments here in the chat. That's simpler, but comments aren't tied to the exact screen and element, and there's no shared open/done list.
+**"Mine":** a comment belongs to the browser it was sent from (a reviewer cookie, stored hashed) and to the group member signed in when it was sent, so the TPM sees theirs on phone and laptop once signed in to the same group.

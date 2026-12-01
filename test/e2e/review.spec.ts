@@ -1,0 +1,79 @@
+// Dev comment tool in the browser (TEST_PLAN §2.10a, docs/DEV_REVIEW.md §3).
+// The local server has the tool switched off (as every non-dev environment does), so these tests
+// stand in for its four endpoints. The endpoints themselves are covered by test/api/review.test.ts.
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoSideScroll } from "./helpers";
+
+type Sent = Record<string, unknown>;
+async function enableTool(page: Page, existing: Sent[] = []) {
+  const sent: Sent[] = [];
+  const actions: string[] = [];
+  await page.route("**/api/review/config", (r) => r.fulfill({ json: { enabled: true, noteMax: 1000 } }));
+  await page.route("**/api/review/comments", async (r) => {
+    if (r.request().method() === "POST") {
+      const body = r.request().postDataJSON() as Sent;
+      sent.push(body);
+      return r.fulfill({ status: 201, json: { comment: { ...body, id: `c${sent.length}`, state: "open", status: "open", screen: body.screenLabel } } });
+    }
+    return r.fulfill({ json: { comments: existing } });
+  });
+  await page.route("**/api/review/comments/*/*", async (r) => {
+    actions.push(new URL(r.request().url()).pathname);
+    return r.fulfill({ json: { comment: { ...existing[0], state: "confirmed" } } });
+  });
+  return { sent, actions };
+}
+
+test("[REV-08] tap an element, comment on it; the tapped button isn't pressed @desktop", async ({ page }) => {
+  const { sent } = await enableTool(page);
+  let lookups = 0;
+  page.on("request", (q) => { if (q.url().includes("/api/groups/lookup")) lookups++; });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Comments" }).click();
+  await page.getByRole("button", { name: "Tap something" }).click();
+  await expect(page.getByText("Tap the part you want to comment on")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  expect(lookups).toBe(0); // picking, not pressing
+  const dialog = page.getByRole("dialog", { name: "Review comments" });
+  await expect(dialog.getByText('"Continue"')).toBeVisible();
+  await expect(dialog.getByText("C-HOME-08")).toBeVisible();
+  await dialog.getByRole("button", { name: "Question" }).click();
+  await dialog.getByLabel("Global: every screen in the app").check();
+  await dialog.getByLabel("What should change?").fill("Should this say Next?");
+  await dialog.getByRole("button", { name: "Send global comment" }).click();
+  await expect(page.getByText("Comment sent")).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ kind: "question", scope: "all", screenKey: "home", path: "/", element: "Continue", copyId: "C-HOME-08", note: "Should this say Next?" });
+  expect(String(sent[0]!.appVersion)).not.toBe("");
+});
+
+test("[REV-09] whole-screen comments, and re-checking a resolved comment", async ({ page }) => {
+  const resolved = {
+    id: "r1", kind: "change", scope: "here", screenKey: "home", screen: "Home", path: "/", element: "Continue", copyId: "C-HOME-08",
+    note: "Make it bigger", status: "done", state: "recheck", resolution: "Button is now full width", author: "Pat", reopened: 0,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+  };
+  const { sent, actions } = await enableTool(page, [resolved]);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Comments, 1 to re-check" })).toBeVisible();
+  await page.getByRole("button", { name: "Comments, 1 to re-check" }).click();
+  const dialog = page.getByRole("dialog", { name: "Review comments" });
+  await expect(dialog.getByText("Please re-check")).toBeVisible();
+  await expect(dialog.getByText("Button is now full width")).toBeVisible();
+  await expectNoSideScroll(page); // NFR-1 with the panel open
+  await dialog.getByRole("button", { name: "Confirmed" }).click();
+  await expect.poll(() => actions).toEqual(["/api/review/comments/r1/confirm"]);
+
+  await dialog.getByRole("button", { name: "Whole screen" }).click();
+  await expect(dialog.getByText('"(whole screen)"')).toBeVisible();
+  await dialog.getByLabel("What should change?").fill("Too much empty space at the top");
+  await dialog.getByRole("button", { name: "Send global comment" }).click(); // whole screen defaults to "everywhere this screen appears"
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ scope: "screen", element: "(whole screen)", copyId: null });
+});
+
+test("[REV-10] no Comment button where the tool is off", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Comments/ })).toHaveCount(0);
+});

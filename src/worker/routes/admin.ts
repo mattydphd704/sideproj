@@ -8,6 +8,7 @@ import { ApiError, Errors } from "../lib/errors";
 import * as v from "../lib/validate";
 import { bucketKey, hit, peek } from "../services/rateLimit";
 import * as protocol from "../admin/protocol";
+import { commentView, reviewState, type CommentRow } from "./review";
 
 export const ADMIN_KEY_HEADER = "x-admin-key";
 /** Set on the request once the admin key has been checked (used for admin-only error details outside prod). */
@@ -104,6 +105,15 @@ admin.get("/api/admin/groups/:id", async (c) => {
       hasHint: !!m.has_hint, devices: m.devices, joinedAt: iso(m.joined_at), lastSeenAt: iso(m.last_seen_at),
     })),
   });
+});
+
+/** comments.list: review comments left on dev (DEV_REVIEW.md). open · recheck (resolved, waiting for the TPM) · all */
+admin.get("/api/admin/comments", async (c) => {
+  const status = c.req.query("status") ?? "open";
+  if (!["open", "recheck", "all"].includes(status)) throw Errors.validation("status must be open, recheck or all.");
+  const { results } = await c.env.DB.prepare("SELECT * FROM review_comments ORDER BY created_at DESC LIMIT 500").all<CommentRow>();
+  const rows = results.filter((r) => status === "all" || reviewState(r) === status);
+  return c.json({ comments: rows.map(commentView) });
 });
 
 /** The audit log: recent change sets, planned and applied. */

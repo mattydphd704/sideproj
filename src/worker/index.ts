@@ -5,6 +5,7 @@ import { csrf } from "./middleware/csrf";
 import { identity } from "./routes/identity";
 import { groupRequests } from "./routes/groupRequests";
 import { admin, ADMIN_VERIFIED } from "./routes/admin";
+import { review } from "./routes/review";
 
 export type { Env };
 
@@ -32,6 +33,7 @@ export function createApp() {
   app.route("/", identity);
   app.route("/", groupRequests);
   app.route("/", admin);
+  app.route("/", review);
 
   app.notFound((c) => c.json({ error: "not_found", message: "Not found." }, 404));
 
