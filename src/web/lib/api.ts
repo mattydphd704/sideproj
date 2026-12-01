@@ -44,7 +44,7 @@ export const api = {
   members: (groupId: string) => request<Members>("GET", `/api/groups/${encodeURIComponent(groupId)}/members`),
 };
 export type Members = {
-  group: { id: string; name: string; inviteUrl: string }; me: string;
+  group: { id: string; name: string; currency: string; inviteUrl: string }; me: string;
   members: { id: string; displayName: string; joined: boolean; me: boolean }[];
 };
 

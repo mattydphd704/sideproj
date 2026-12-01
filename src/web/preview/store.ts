@@ -15,8 +15,15 @@ export type PItem = {
   status: "active" | "removed" | "lastseason"; removedAt: number | null; updatedAt: number; sample: boolean;
   /** Preview only: the next "I'll get this" finds someone was faster (T-34). */
   race?: boolean;
+  /**
+   * Off-list gift (TPM comment, PR-008): something a giver tracks for a person that isn't on that
+   * person's list. Only `privateFor` (the giver) ever sees it; the person it's for never does.
+   */
+  privateFor?: string | null;
 };
-export type PClaim = { itemId: string; claimerId: string; bought: boolean; seenUpdateAt: number };
+/** What the giver bought (TPM comment, PR-009). Only the claimer sees it, like "Bought" (FR-5.5). */
+export type PurchaseDetails = { url: string; store: string; order: string; amount: string };
+export type PClaim = { itemId: string; claimerId: string; bought: boolean; seenUpdateAt: number; details?: PurchaseDetails };
 export type Tombstone = { id: string; claimerId: string; recipientName: string; title: string };
 export type PreviewState = { v: 1; items: PItem[]; claims: PClaim[]; tombstones: Tombstone[] };
 
@@ -79,7 +86,11 @@ export const daysLeft = (it: PItem, now = Date.now()) => Math.max(0, 90 - Math.f
 
 /** Can this person see this item? Owners always; otherwise everyone, or only the people chosen (FR-3.2). */
 export const canSee = (it: PItem, viewerId: string) =>
-  it.ownerId === viewerId || it.visibility === "everyone" || it.visibleTo.includes(viewerId);
+  it.privateFor ? it.privateFor === viewerId
+    : it.ownerId === viewerId || it.visibility === "everyone" || it.visibleTo.includes(viewerId);
+
+/** "Adam's", "Christina & Kids'": the possessive used in "{whose} list". */
+export const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
 /**
  * Fair share, rule (a) of FR-6.3, buffer 1.0: after this claim, would the recipient have fewer available
@@ -87,7 +98,8 @@ export const canSee = (it: PItem, viewerId: string) =>
  * recipient and the claimer who haven't claimed anything of the recipient's.
  */
 export function fairShare(s: PreviewState, people: Person[], item: PItem, claimerId: string) {
-  const recipientItems = s.items.filter((i) => i.ownerId === item.ownerId && i.status === "active");
+  // Off-list gifts aren't on the person's list, so they don't count either way (PR-008).
+  const recipientItems = s.items.filter((i) => i.ownerId === item.ownerId && i.status === "active" && !i.privateFor);
   const claimedIds = new Set(s.claims.map((c) => c.itemId));
   const available = recipientItems.filter((i) => !claimedIds.has(i.id) && i.id !== item.id).length;
   const claimersOfRecipient = new Set(s.claims.filter((c) => recipientItems.some((i) => i.id === c.itemId)).map((c) => c.claimerId));

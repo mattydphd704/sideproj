@@ -4,6 +4,15 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed: TPM review round P1, 8 comments on the dev preview (2026-12-01)
+- Picture spot on items (real pictures with auto-fill, PR-002); item details as a centred pop-up with more details.
+- New candidates in the preview: **PR-008** off-list gifts (only the giver sees them) and **PR-009** purchase details after Bought (only the claimer sees them).
+- My claims: count by each name ("2 items · 1 bought"), the fair-share reminder below the items, a confirmation before un-getting something bought.
+- Possessive names fixed ("Christina & Kids' list"). Answered: the "No longer on … list" note is correct (FR-7.2).
+- Members lookup returns the group's currency (for amounts). Test GRP-04; a bug in the amount check was caught by it and fixed before release.
+- Log: UI_INTERACTION_MAPS §2.0a.
+- BUG-010: new `ws` security advisory (dev tooling only); pinned `ws` 8.23.0 via `overrides` under ADR-13. Audit clean.
+
 ### Added: Sections 2–4 as preview screens on dev (2026-12-01)
 - At the TPM's request, the rest of the mapped workflow is walkable for comments: group switcher, Invite (real link), People (real members), tabs Everyone / My list / My claims; My list (empty state, add/edit with "this exact item" or "something like this", up to 5 links, notes, **who can see it**, Really want, Remove → Removed for 90 days → Restore or Delete forever, Last season → Re-add); Everyone (item details, I'll get this, fair-share warning, someone faster); My claims (Bought, I'm not getting this, Updated, removed by owner, note for deleted items, fair-share nudge).
 - Items and claims are **preview data in the browser only** (`src/web/preview/store.ts`), seeded with *Sample:* items for real members; nothing goes to the server. Reset preview starts again.

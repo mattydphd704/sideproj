@@ -3,7 +3,7 @@
 // this browser (src/web/preview/store.ts) so the TPM can walk every mapped step and comment on it.
 import * as React from "react";
 import { toast } from "sonner";
-import { Gift, Link2, Plus, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
+import { Gift, ImageIcon, Link2, Plus, Receipt, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent } from "../components/ui/card";
@@ -15,16 +15,18 @@ import { t, type CopyId } from "../copy";
 import { api, type Me, type Members } from "../lib/api";
 import { groupPath, lastGroup, navigate, type GroupSheet, type GroupTab } from "../lib/router";
 import { cn } from "../lib/utils";
-import { canSee, daysLeft, fairShare, newId, usePreview, type Person, type PItem, type PreviewState } from "../preview/store";
+import { canSee, daysLeft, fairShare, newId, possessive, usePreview, type Person, type PItem, type PreviewState, type PurchaseDetails } from "../preview/store";
 
 type Ctx = {
-  groupId: string; tab: GroupTab; people: Person[]; me: Person; byId: Map<string, Person>;
+  groupId: string; tab: GroupTab; people: Person[]; me: Person; byId: Map<string, Person>; currency: string;
   s: PreviewState; update: (fn: (s: PreviewState) => PreviewState) => void;
   open: (sheet: GroupSheet, itemId?: string) => void; close: () => void;
 };
 const C = React.createContext<Ctx | null>(null);
 const useG = () => React.useContext(C)!;
 const nameOf = (ctx: Ctx, id: string) => ctx.byId.get(id)?.displayName ?? "?";
+const whoseOf = (ctx: Ctx, id: string) => possessive(nameOf(ctx, id));
+const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const listNames = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
 export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: GroupTab; sheet: GroupSheet | null; itemId: string | null }) {
@@ -58,7 +60,7 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
     return <main className="mx-auto w-full max-w-[560px] px-4 py-6"><Card aria-busy="true"><CardContent><div className="bg-muted h-24 animate-pulse rounded-md" /></CardContent></Card></main>;
   }
   const ctx: Ctx = {
-    groupId, tab, people, me: mePerson, byId: new Map(people.map((p) => [p.id, p])), s: state, update,
+    groupId, tab, people, me: mePerson, byId: new Map(people.map((p) => [p.id, p])), currency: members.group.currency, s: state, update,
     open: (sh, id) => navigate(groupPath(groupId, tab, sh, id)),
     close: () => navigate(groupPath(groupId, tab)),
   };
@@ -127,16 +129,17 @@ function TabBar() {
 }
 
 /** A panel that slides up from the bottom (shadcn Sheet stand-in). Its h2 names the screen for comments. */
-function Sheet({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+function Sheet({ title, children, onClose, centered }: { title: string; children: React.ReactNode; onClose: () => void; centered?: boolean }) {
   React.useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className={cn("fixed inset-0 z-50 flex justify-center bg-black/40", centered ? "items-center p-4" : "items-end")} onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-label={title} data-screen-sheet=""
-        className="bg-card text-card-foreground flex max-h-[90vh] w-full max-w-[560px] flex-col gap-4 overflow-y-auto rounded-t-xl p-4 pb-8 shadow-2xl"
+        className={cn("bg-card text-card-foreground flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto p-4 shadow-2xl",
+          centered ? "max-w-[440px] rounded-xl" : "max-w-[560px] rounded-t-xl pb-8")}
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -161,6 +164,18 @@ function Confirm({ title, body, action, destructive, onConfirm, onCancel }: {
           <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm} autoFocus>{action}</Button>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Picture spot (TPM comment): a real picture comes from the link once auto-fill is built (PR-002). */
+function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
+  return (
+    <div role="img" aria-label={t("C-ITEM-27")} title={t("C-ITEM-27")}
+      className={cn("bg-muted text-muted-foreground flex shrink-0 flex-col items-center justify-center rounded-md border",
+        size === "lg" ? "h-40 w-full gap-1 text-xs" : "size-14")}>
+      <ImageIcon className={size === "lg" ? "size-8" : "size-5"} aria-hidden />
+      {size === "lg" && <span>{t("C-ITEM-27")}{it.links[0] && hostOf(it.links[0]) ? ` · ${hostOf(it.links[0])}` : ""}</span>}
     </div>
   );
 }
@@ -201,7 +216,7 @@ function PeopleSheet({ groupName }: { groupName: string }) {
 
 function ListTab() {
   const ctx = useG();
-  const mine = ctx.s.items.filter((i) => i.ownerId === ctx.me.id);
+  const mine = ctx.s.items.filter((i) => i.ownerId === ctx.me.id && !i.privateFor);
   const active = mine.filter((i) => i.status === "active");
   const removed = mine.filter((i) => i.status === "removed");
   const lastSeason = mine.filter((i) => i.status === "lastseason");
@@ -225,7 +240,8 @@ function ListTab() {
           {active.map((it) => (
             <li key={it.id}><Card><CardContent className="flex flex-col gap-2">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <Thumb it={it} />
+                <div className="min-w-0 flex-1">
                   <h3 className="font-medium break-words">{it.title}</h3>
                   <p className="text-muted-foreground text-xs">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")} · {it.visibility === "everyone" ? t("C-LIST-06") : t("C-LIST-07", { names: listNames(it.visibleTo.map((id) => nameOf(ctx, id))) })}</p>
                 </div>
@@ -413,7 +429,7 @@ function ClaimLine({ it }: { it: PItem }) {
     <>
       <Button size="sm" onClick={tryClaim}>{t("C-ALL-03")}</Button>
       {warn && (
-        <Confirm title={t("C-ALL-08")} body={t("C-ALL-09", { mine: warn.mine, name: owner, total: warn.total, waiting: warn.waiting })}
+        <Confirm title={t("C-ALL-08")} body={t("C-ALL-09", { mine: warn.mine, whose: possessive(owner), name: owner, total: warn.total, waiting: warn.waiting })}
           action={t("C-ALL-10")} onCancel={() => setWarn(null)} onConfirm={doClaim} />
       )}
     </>
@@ -422,6 +438,7 @@ function ClaimLine({ it }: { it: PItem }) {
 
 function EveryoneTab() {
   const ctx = useG();
+  const [offFor, setOffFor] = React.useState<string | null>(null);
   const others = ctx.people.filter((p) => !p.me && p.joined);
   return (
     <section className="flex flex-col gap-3">
@@ -433,7 +450,7 @@ function EveryoneTab() {
         return (
           <Card key={p.id}><CardContent className="flex flex-col gap-2">
             <h2 className="font-semibold">{p.displayName}</h2>
-            {items.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-ALL-02", { name: p.displayName })}</p> : (
+            {items.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-ALL-02", { whose: possessive(p.displayName) })}</p> : (
               <ul className="flex flex-col divide-y">
                 {items.map((it) => {
                   const taken = it.status === "removed" || ctx.s.claims.some((c) => c.itemId === it.id && c.claimerId !== ctx.me.id);
@@ -441,6 +458,7 @@ function EveryoneTab() {
                     <li key={it.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-2", taken && "opacity-60")}>
                       <button type="button" className="min-w-0 text-left text-sm underline-offset-2 hover:underline" onClick={() => ctx.open("item", it.id)}>
                         {it.starred && <Star className="mr-1 inline size-3.5 fill-[var(--brand)] text-[var(--brand)]" aria-label={t("C-LIST-05")} />}{it.title}
+                        {it.privateFor && <Badge variant="outline" className="ml-2">{t("C-ALL-16")}</Badge>}
                       </button>
                       <ClaimLine it={it} />
                     </li>
@@ -448,10 +466,54 @@ function EveryoneTab() {
                 })}
               </ul>
             )}
+            <Button size="sm" variant="ghost" className="self-start" onClick={() => setOffFor(p.id)}><Plus />{t("C-ALL-15")}</Button>
           </CardContent></Card>
         );
       })}
+      {offFor && <OffListForm recipientId={offFor} onClose={() => setOffFor(null)} />}
     </section>
+  );
+}
+
+/** Off-list gift (PR-008): tracked by the giver only; the person it's for never sees it. */
+function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: () => void }) {
+  const ctx = useG();
+  const name = nameOf(ctx, recipientId);
+  const [title, setTitle] = React.useState("");
+  const [link, setLink] = React.useState("");
+  const [notes, setNotes] = React.useState("");
+  const [err, setErr] = React.useState("");
+  const save = () => {
+    if (!title.trim()) { setErr(t("C-ITEM-23")); document.getElementById("off-title")?.focus(); return; }
+    const id = newId();
+    ctx.update((s) => ({
+      ...s,
+      items: [...s.items, {
+        id, ownerId: recipientId, title: title.trim(), mode: "exact", links: link.trim() ? [link.trim()] : [], description: "", notes: notes.trim(),
+        visibility: "some", visibleTo: [], starred: false, status: "active", removedAt: null, updatedAt: Date.now(), sample: false, privateFor: ctx.me.id,
+      }],
+      claims: [...s.claims, { itemId: id, claimerId: ctx.me.id, bought: false, seenUpdateAt: Date.now() }],
+    }));
+    toast(t("C-OFF-03")); onClose();
+  };
+  return (
+    <Sheet centered title={t("C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
+      <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name })}</p>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="off-title">{t("C-ITEM-03")}</Label>
+        <Input id="off-title" value={title} maxLength={100} placeholder={t("C-ITEM-04")} aria-invalid={!!err} aria-describedby="off-title-err" onChange={(e) => { setTitle(e.target.value); setErr(""); }} />
+        <FieldError id="off-title-err">{err}</FieldError>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="off-link">{t("C-ITEM-09")}</Label>
+        <Input id="off-link" type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="off-notes">{t("C-ITEM-13")}</Label>
+        <textarea id="off-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className="border-input w-full rounded-md border bg-transparent px-3 py-2 text-base" />
+      </div>
+      <Button onClick={save}>{t("C-ITEM-19")}</Button>
+    </Sheet>
   );
 }
 
@@ -462,13 +524,18 @@ function ItemDetails({ itemId }: { itemId: string }) {
   React.useEffect(() => { if (!it) close(); }, [it, close]);
   if (!it) return null;
   return (
-    <Sheet title={it.title} onClose={ctx.close}>
-      <p className="text-muted-foreground text-sm">{t("C-ALL-14", { name: nameOf(ctx, it.ownerId) })} · {t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")}{it.starred ? ` · ★ ${t("C-LIST-05")}` : ""}</p>
+    <Sheet centered title={it.title} onClose={ctx.close}>
+      <Thumb it={it} size="lg" />
+      <p className="text-muted-foreground text-sm">{t("C-ALL-14", { whose: whoseOf(ctx, it.ownerId) })}{it.starred ? ` · ★ ${t("C-LIST-05")}` : ""}</p>
+      {it.privateFor
+        ? <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name: nameOf(ctx, it.ownerId) })}</p>
+        : <p className="text-sm"><span className="font-medium">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")}</span> · {t(it.mode === "exact" ? "C-ITEM-07" : "C-ITEM-08")}</p>}
       {it.description && <p className="text-sm">{it.description}</p>}
-      {it.notes && <p className="text-sm">{it.notes}</p>}
+      {it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}
       <div className="flex flex-col gap-2">
-        {it.links.map((l, i) => <Button key={i} variant="outline" asChild><a href={l} target="_blank" rel="noopener noreferrer"><Link2 />{t("C-ALL-07")}{it.links.length > 1 ? ` ${i + 1}` : ""}</a></Button>)}
+        {it.links.map((l, i) => <Button key={i} variant="outline" asChild><a href={l} target="_blank" rel="noopener noreferrer"><Link2 />{t("C-ALL-07")}{hostOf(l) ? ` · ${hostOf(l)}` : ""}</a></Button>)}
       </div>
+      <p className="text-muted-foreground text-xs">{t("C-ALL-17")}</p>
       {it.ownerId !== ctx.me.id && <div className="flex items-center gap-2"><ClaimLine it={it} /></div>}
     </Sheet>
   );
@@ -484,59 +551,124 @@ function ClaimsTab() {
   for (const x of mine) byOwner.set(x.it.ownerId, [...(byOwner.get(x.it.ownerId) ?? []), x]);
   const owners = [...byOwner.keys()].sort((a, b) => nameOf(ctx, a).localeCompare(nameOf(ctx, b))); // sorted by recipient (FR-5.3)
   const tombs = ctx.s.tombstones.filter((tb) => tb.claimerId === ctx.me.id);
-  const setClaim = (itemId: string, patch: Partial<{ bought: boolean; seenUpdateAt: number }>) =>
+  const setClaim = (itemId: string, patch: Partial<{ bought: boolean; seenUpdateAt: number; details: PurchaseDetails }>) =>
     ctx.update((s) => ({ ...s, claims: s.claims.map((c) => (c.itemId === itemId && c.claimerId === ctx.me.id ? { ...c, ...patch } : c)) }));
-  const release = (itemId: string) => { ctx.update((s) => ({ ...s, claims: s.claims.filter((c) => !(c.itemId === itemId && c.claimerId === ctx.me.id)) })); toast(t("C-CLM-15")); };
+  /** Stop getting it. An off-list gift exists only as my claim, so it's deleted with it (PR-008). */
+  const release = (it: PItem) => {
+    ctx.update((s) => ({
+      ...s,
+      claims: s.claims.filter((c) => !(c.itemId === it.id && c.claimerId === ctx.me.id)),
+      items: it.privateFor ? s.items.filter((i) => i.id !== it.id) : s.items,
+    }));
+    toast(t("C-CLM-15"));
+  };
+  const [confirmRelease, setConfirmRelease] = React.useState<{ it: PItem; bought: boolean } | null>(null);
+  const [detailsFor, setDetailsFor] = React.useState<PItem | null>(null);
+  const money = (amount: string) => {
+    try { return new Intl.NumberFormat(undefined, { style: "currency", currency: ctx.currency }).format(Number(amount)); } catch { return amount; }
+  };
   return (
     <section className="flex flex-col gap-3">
       <h1 className="text-xl font-semibold">{t("C-CLM-01")}</h1>
       {!mine.length && !tombs.length && <p className="text-muted-foreground text-sm">{t("C-CLM-02")}</p>}
       {owners.map((ownerId) => {
         const name = nameOf(ctx, ownerId);
-        const sample = byOwner.get(ownerId)![0]!.it;
-        const recipientItems = ctx.s.items.filter((i) => i.ownerId === ownerId && i.status === "active");
+        const entries = byOwner.get(ownerId)!;
+        const sample = entries[0]!.it;
+        const recipientItems = ctx.s.items.filter((i) => i.ownerId === ownerId && i.status === "active" && !i.privateFor);
         const claimed = new Set(ctx.s.claims.map((c) => c.itemId));
         const available = recipientItems.filter((i) => !claimed.has(i.id)).length;
         const nudge = fairShare(ctx.s, ctx.people, sample, ctx.me.id);
         const showNudge = available < nudge.waiting && nudge.waiting > 0;
+        const bought = entries.filter((x) => x.c.bought).length;
         return (
           <Card key={ownerId}><CardContent className="flex flex-col gap-2">
-            <h2 className="font-semibold">{t("C-CLM-03", { name })}</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-semibold">{t("C-CLM-03", { name })}</h2>
+              <p className="text-muted-foreground text-sm">{t(entries.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: entries.length })} · {t("C-CLM-18", { n: bought })}</p>
+            </div>
+            <ul className="flex flex-col divide-y">
+              {entries.map(({ c, it }) => {
+                const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
+                const d = c.details;
+                return (
+                  <li key={it.id} className="flex flex-col gap-1.5 py-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={cn("text-sm font-medium", it.status === "removed" && "opacity-60")}>{it.title}</span>
+                      {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
+                      {updated && <Badge>{t("C-CLM-06")}</Badge>}
+                      {it.status === "removed" && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
+                    </div>
+                    {updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => setClaim(it.id, { seenUpdateAt: Date.now() })}>{t("C-CLM-08")}</Button></p>}
+                    {it.status === "removed" && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
+                    {c.bought && d && (d.store || d.amount || d.order || d.url) && (
+                      <p className="text-muted-foreground text-sm">
+                        {[d.store && t("C-BUY-12", { store: d.store }), d.amount && money(d.amount), d.order && t("C-BUY-13", { order: d.order })].filter(Boolean).join(" · ")}
+                        {d.url && <> · <a className="underline" href={d.url} target="_blank" rel="noopener noreferrer">{hostOf(d.url) || d.url}</a></>}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setClaim(it.id, { bought: e.target.checked })} />{t("C-CLM-04")}</label>
+                      {c.bought && <Button size="sm" variant="outline" onClick={() => setDetailsFor(it)}><Receipt />{t(d ? "C-BUY-02" : "C-BUY-01")}</Button>}
+                      <Button size="sm" variant="ghost" onClick={() => (c.bought || it.privateFor ? setConfirmRelease({ it, bought: c.bought }) : release(it))}>{t("C-CLM-05")}</Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
             {showNudge && (
               <div role="status" className="preview-nudge rounded-md p-3 text-sm">
                 <p className="font-semibold">{t("C-CLM-13")}</p>
                 <p>{t("C-CLM-14", { name, waiting: nudge.waiting })}</p>
               </div>
             )}
-            <ul className="flex flex-col divide-y">
-              {byOwner.get(ownerId)!.map(({ c, it }) => {
-                const updated = it.updatedAt > c.seenUpdateAt && it.status === "active";
-                return (
-                  <li key={it.id} className="flex flex-col gap-1.5 py-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={cn("text-sm font-medium", it.status === "removed" && "opacity-60")}>{it.title}</span>
-                      {updated && <Badge>{t("C-CLM-06")}</Badge>}
-                      {it.status === "removed" && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
-                    </div>
-                    {updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => setClaim(it.id, { seenUpdateAt: Date.now() })}>{t("C-CLM-08")}</Button></p>}
-                    {it.status === "removed" && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setClaim(it.id, { bought: e.target.checked })} />{t("C-CLM-04")}</label>
-                      <Button size="sm" variant="ghost" onClick={() => release(it.id)}>{t("C-CLM-05")}</Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
           </CardContent></Card>
         );
       })}
+      {confirmRelease && (
+        <Confirm title={t("C-CLM-19", { title: confirmRelease.it.title })}
+          body={t(confirmRelease.it.privateFor ? "C-CLM-21" : "C-CLM-20", { whose: whoseOf(ctx, confirmRelease.it.ownerId) })}
+          action={t("C-CLM-05")} destructive onCancel={() => setConfirmRelease(null)}
+          onConfirm={() => { release(confirmRelease.it); setConfirmRelease(null); }} />
+      )}
+      {detailsFor && (
+        <PurchaseForm it={detailsFor} initial={ctx.s.claims.find((c) => c.itemId === detailsFor.id && c.claimerId === ctx.me.id)?.details}
+          onClose={() => setDetailsFor(null)} onSave={(details) => { setClaim(detailsFor.id, { details }); setDetailsFor(null); toast(t("C-BUY-10")); }} />
+      )}
       {tombs.map((tb) => (
         <Card key={tb.id}><CardContent className="flex flex-wrap items-center justify-between gap-2 opacity-70">
-          <span className="text-sm"><span className="font-medium">{tb.title}</span> · {t("C-CLM-11", { name: tb.recipientName })}</span>
+          <span className="text-sm"><span className="font-medium">{tb.title}</span> · {t("C-CLM-11", { whose: possessive(tb.recipientName) })}</span>
           <Button size="sm" variant="ghost" onClick={() => ctx.update((s) => ({ ...s, tombstones: s.tombstones.filter((x) => x.id !== tb.id) }))}>{t("C-CLM-12")}</Button>
         </CardContent></Card>
       ))}
     </section>
+  );
+}
+
+/** What I bought, where, for how much (PR-009). Only the claimer ever sees it. */
+function PurchaseForm({ it, initial, onClose, onSave }: { it: PItem; initial?: PurchaseDetails; onClose: () => void; onSave: (d: PurchaseDetails) => void }) {
+  const ctx = useG();
+  const [d, setD] = React.useState<PurchaseDetails>(initial ?? { url: it.links[0] ?? "", store: "", order: "", amount: "" });
+  const [err, setErr] = React.useState("");
+  const field = (k: keyof PurchaseDetails) => ({ value: d[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setD({ ...d, [k]: e.target.value }); if (k === "amount") setErr(""); } });
+  const save = () => {
+    const amount = d.amount.trim().replace(/^[\s$£€¥]+/, ""); // a typed currency sign is fine; anything else isn't
+    if (amount && !/^\d+(\.\d{1,2})?$/.test(amount)) { setErr(t("C-BUY-11")); document.getElementById("buy-amount")?.focus(); return; }
+    onSave({ url: d.url.trim(), store: d.store.trim(), order: d.order.trim(), amount });
+  };
+  return (
+    <Sheet centered title={t("C-BUY-03")} onClose={onClose}>
+      <p className="text-sm font-medium">{it.title}</p>
+      <p className="text-muted-foreground text-xs">{t("C-BUY-09")}</p>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-url">{t("C-BUY-04")}</Label><Input id="buy-url" type="url" inputMode="url" placeholder="https://" {...field("url")} /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-store">{t("C-BUY-05")}</Label><Input id="buy-store" maxLength={80} placeholder={t("C-BUY-06")} {...field("store")} /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-order">{t("C-BUY-07")}</Label><Input id="buy-order" maxLength={80} {...field("order")} /></div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="buy-amount">{t("C-BUY-08", { currency: ctx.currency })}</Label>
+        <Input id="buy-amount" inputMode="decimal" placeholder="24.99" aria-invalid={!!err} aria-describedby="buy-amount-err" {...field("amount")} />
+        <FieldError id="buy-amount-err">{err}</FieldError>
+      </div>
+      <Button onClick={save}>{t("C-ITEM-19")}</Button>
+    </Sheet>
   );
 }

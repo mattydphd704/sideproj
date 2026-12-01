@@ -584,8 +584,20 @@ The TPM chose to review the rest of the workflow **on the real dev app** first: 
 
 **Sample states seeded** so every step can be seen: a starred item; a "something like this" item with two links; an item someone else is getting; an item you're getting and have bought; an item you're getting that its owner changed ("Updated"); an item whose owner removed it; a note for an item deleted for good; an item where someone is faster than you (T-34); one of your own items under Last season. Fair-share warnings and the My claims nudge appear wherever the real rule says so.
 
+## 2.0a TPM review round P1 (comments on dev, 2026-12-01): changes made
+| # | Comment (screen) | Change |
+|---|---|---|
+| P1-1 | My list: "This should pull in a reference picture/thumbnail from at least one of the items." | A picture spot on every item in My list and in item details. The real picture comes from the link once auto-fill is built (PR-002); until then it shows "Picture from the link" (C-ITEM-27). |
+| P1-2 | Item details (global): show a centred pop-up with more details | Item details is now a **centred dialog**: picture, whose list, the item type with its explanation, description, notes, each link with its site name, and a note that price and picture come with auto-fill (C-ALL-17). |
+| P1-3 | Everyone: "add an item not in their list" to track purchases for someone, with "[Name] will not see this item in their list. Only you can see it." | **New candidate feature PR-008, off-list gifts:** "Add something not on their list" on each person's card. Only the giver sees it (on that person's card, marked "Not on their list", and in My claims). It never counts for fair share. Wording kept as given, with "on their list". |
+| P1-4 | My claims: after Bought, "add details": URL, where bought, order number, amount spent | **New candidate feature PR-009, purchase details:** "Add details" / "Edit details" after Bought opens a centred form; only the claimer sees it; a summary line shows under the item ("Bought at … · $24.99 · Order …"). |
+| P1-5 | My claims: "No longer on Christina & Kids's list" — is this correct? | **Yes, the behaviour is correct:** when an owner deletes an item for good that you were getting, you keep this note (FR-7.2) so you know, in case you'd already bought it; Dismiss clears it. It's sample data here. **The grammar wasn't:** names ending in "s" now read "Christina & Kids' list" everywhere (`{whose}`). |
+| P1-6 | My claims: show a total count by each person's name | "For Adam · 2 items · 1 bought" (C-CLM-16 to 18). |
+| P1-7 | My claims: move the "Leave some for others?" warning below the person's last item | Moved below the items. |
+| P1-8 | My claims: confirm before "I'm not getting this" on something marked Bought | Asks first: "Stop getting "…"?" (C-CLM-19, 20). Off-list gifts always ask, because stopping deletes them (C-CLM-21). |
+
 ## 2.1 Wording (placeholder, for comments)
-Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in Section 1; UI-13 keeps this table and `copy.ts` identical.
+Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in Section 1; UI-13 keeps this table and `copy.ts` identical. `{whose}` is a name in its possessive form ("Adam's", "Christina & Kids'").
 
 ### Group screen frame (T-10 to T-13)
 | ID | Element | Text |
@@ -672,24 +684,28 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-ITEM-24 | Error: nobody chosen | Choose at least one person. |
 | C-ITEM-25 | Edit note (FR-5.7) | People who are getting this will see that you changed it. |
 | C-ITEM-26 | Error: no link or description | Add a link or describe it. |
+| C-ITEM-27 | Picture placeholder (until auto-fill, PR-002) | Picture from the link |
 
 ### Everyone (T-30 to T-34)
 | ID | Element | Text |
 |---|---|---|
 | C-ALL-01 | Tab title | Everyone |
-| C-ALL-02 | A person with no visible items | Nothing on {name}'s list yet. |
+| C-ALL-02 | A person with no visible items ({whose} = possessive, e.g. "Christina & Kids'") | Nothing on {whose} list yet. |
 | C-ALL-03 | Button (L1) | I'll get this |
 | C-ALL-04 | Someone else is getting it (L2) | {name} is getting this |
 | C-ALL-05 | You're getting it | You're getting this |
 | C-ALL-06 | Item the owner removed (greyed) | Removed by {name} |
 | C-ALL-07 | Button in item details | Open link |
 | C-ALL-08 | Fair-share warning title (L18) | Leave some for others? |
-| C-ALL-09 | Fair-share warning body (FR-6.4) | You'd be getting {mine} of {name}'s {total} items. {waiting} other people haven't picked anything for {name} yet. Consider leaving more for them. |
+| C-ALL-09 | Fair-share warning body (FR-6.4) | You'd be getting {mine} of {whose} {total} items. {waiting} other people haven't picked anything for {name} yet. Consider leaving more for them. |
 | C-ALL-10 | Fair-share button | Get it anyway |
 | C-ALL-11 | Fair-share button | Cancel |
 | C-ALL-12 | Someone was faster (T-34) | Someone just said they'll get this. The list has been updated. |
 | C-ALL-13 | Toast | Added to My claims |
-| C-ALL-14 | Sheet: who it's for | On {name}'s list |
+| C-ALL-14 | Details: whose list | On {whose} list |
+| C-ALL-15 | Button on each person's card (PR-008) | Add something not on their list |
+| C-ALL-16 | Badge on an off-list gift | Not on their list |
+| C-ALL-17 | Item details: picture placeholder caption (PR-002) | Price, picture and details will come from the link once auto-fill is built. |
 
 ### My claims (T-35 to T-40)
 | ID | Element | Text |
@@ -704,8 +720,38 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-CLM-08 | Button: seen the change | Got it |
 | C-CLM-09 | Badge | Removed by {name} |
 | C-CLM-10 | Removed note | {name} removed this from their list. Keep it if you've already bought it. |
-| C-CLM-11 | Tombstone (FR-7.2) | No longer on {name}'s list |
+| C-CLM-11 | Tombstone (FR-7.2) | No longer on {whose} list |
 | C-CLM-12 | Button | Dismiss |
 | C-CLM-13 | Nudge title (FR-6.5) | Leave some for others? |
 | C-CLM-14 | Nudge body | You're getting most of what's left for {name}. {waiting} other people haven't picked anything for {name} yet. |
 | C-CLM-15 | Toast | You're not getting this any more |
+| C-CLM-16 | Count next to the name (one) | {n} item |
+| C-CLM-17 | Count next to the name (several) | {n} items |
+| C-CLM-18 | Count next to the name | {n} bought |
+| C-CLM-19 | Confirm title when it's marked Bought | Stop getting "{title}"? |
+| C-CLM-20 | Confirm body (on their list) | You've marked this as bought. If you stop getting it, it goes back on {whose} list for someone else to pick. |
+| C-CLM-21 | Confirm body (off-list gift) | This isn't on {whose} list, so it will be deleted. |
+
+### Off-list gifts (PR-008, TPM comment)
+| ID | Element | Text |
+|---|---|---|
+| C-OFF-01 | Dialog title | Something not on {whose} list |
+| C-OFF-02 | Note (TPM wording) | {name} will not see this item on their list. Only you can see it. |
+| C-OFF-03 | Toast | Added. Only you can see it. |
+
+### Purchase details (PR-009, TPM comment)
+| ID | Element | Text |
+|---|---|---|
+| C-BUY-01 | Button after Bought | Add details |
+| C-BUY-02 | Button when details exist | Edit details |
+| C-BUY-03 | Dialog title | Purchase details |
+| C-BUY-04 | Field | Link to what you bought |
+| C-BUY-05 | Field | Where you bought it |
+| C-BUY-06 | Placeholder | e.g. a store or website |
+| C-BUY-07 | Field | Order or confirmation number |
+| C-BUY-08 | Field ({currency} = the group's currency) | Amount spent ({currency}) |
+| C-BUY-09 | Note | Only you can see these details. |
+| C-BUY-10 | Toast | Details saved |
+| C-BUY-11 | Error: amount | Enter an amount like 24.99. |
+| C-BUY-12 | Summary under the item | Bought at {store} |
+| C-BUY-13 | Summary under the item | Order {order} |

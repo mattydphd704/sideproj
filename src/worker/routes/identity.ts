@@ -137,12 +137,12 @@ identity.get("/api/groups/:id/members", async (c) => {
   const groupId = c.req.param("id");
   const mine = (await membershipsFromCookies(c, c.env.DB)).find((m) => m.groupId === groupId);
   if (!mine) throw new ApiError(404, "not_found", "Not found."); // same answer whether or not the group exists
-  const g = await c.env.DB.prepare("SELECT name, group_code FROM groups WHERE id = ?").bind(groupId).first<{ name: string; group_code: string }>();
+  const g = await c.env.DB.prepare("SELECT name, group_code, currency FROM groups WHERE id = ?").bind(groupId).first<{ name: string; group_code: string; currency: string }>();
   const { results } = await c.env.DB.prepare(
     "SELECT id, display_name, status FROM members WHERE group_id = ? AND status IN ('pending','joined') ORDER BY display_name_norm",
   ).bind(groupId).all<{ id: string; display_name: string; status: string }>();
   return c.json({
-    group: { id: groupId, name: g!.name, inviteUrl: `${new URL(c.req.url).origin}/j/${formatGroupCode(g!.group_code)}` },
+    group: { id: groupId, name: g!.name, currency: g!.currency, inviteUrl: `${new URL(c.req.url).origin}/j/${formatGroupCode(g!.group_code)}` },
     me: mine.memberId,
     members: results.map((m) => ({ id: m.id, displayName: m.display_name, joined: m.status === "joined", me: m.id === mine.memberId })),
   });

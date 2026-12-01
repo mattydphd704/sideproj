@@ -132,6 +132,8 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Review comment** | A change request, question or bug the TPM leaves on the dev app with the Comment button, tied to a screen (and element, where there is one). Open → Done or Won't fix → re-check → confirmed. See B12, C7. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
 | **Joined via** | How a member became joined: `pin` or `admin` (G42). Recorded once and never changed (B2, C2). |
+| **Off-list gift** | *(Candidate, PR-008)* Something a giver tracks for a person that isn't on that person's list. Only the giver can see it; it doesn't count for fair share. |
+| **Purchase details** | *(Candidate, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
 | **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. Not allowed on prod. |
 | **Beta** | The phase where the TPM's family use the dev app with real data (TEST_PLAN §2.16a). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
@@ -448,4 +450,6 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G40 | How changes are asked for on dev | **Comments left in dev**, resolved Done or Won't fix and confirmed by the TPM; **nothing goes to prod with any comment open** (REL-08). In-app comment tool built (DEV_REVIEW.md §3). |
 | G41 | How test and beta work with real people | **Test:** the TPM alone; family are added as not joined yet; the TPM checks other people's views by signing in as them in separate private windows with a **default PIN**. **Beta:** family get the invite link, choose their name and enter the default PIN. Workarounds W1–W3 are PR-004 to PR-006, to resolve before prod (REL-09). TEST_PLAN §2.16a. |
 | G42 | Add test/beta people already joined? | **Yes, as an explicit option** (TPM, 2026-12-01): `member.add` keeps both values, `"as": "pending"` (default, "Not joined yet") and `"as": "joined"` (protocol 1.1). The bypass is recorded in the new field `joined_via = admin`, so `joined_at` keeps one meaning and the bypass can be found and undone later. Workaround **PR-007**. |
+| G43 | Off-list gifts (TPM comment P1-3) | **In preview as candidate PR-008**; private to the giver, never counted for fair share. Brief updated if accepted. |
+| G44 | Purchase details (TPM comment P1-4) | **In preview as candidate PR-009**; private to the claimer like Bought. Brief updated if accepted. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

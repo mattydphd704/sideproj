@@ -16,6 +16,8 @@ Candidate features that are built and tested as their own scenario, with a test 
 | PR-004 | Personal PINs instead of the beta's shared default PIN | proposed | TPM, 2026-12-01 (beta workaround W1, G41) | — | Must be resolved before prod (REL-09) |
 | PR-005 | Testing as other people without using their real names | proposed | TPM, 2026-12-01 (test workaround W2, G41) | — | Resolve before prod (REL-09) |
 | PR-006 | Switch person or sign out on a shared browser | proposed | TPM, 2026-12-01 (test workaround W3, G41) | — | Resolve before prod (REL-09) |
+| PR-008 | Off-list gifts: track something for a person that isn't on their list, visible only to you | in-test (preview) | TPM comment P1-3, 2026-12-01 | — | Shown on dev preview; decide after review |
+| PR-009 | Purchase details after Bought: link, store, order number, amount | in-test (preview) | TPM comment P1-4, 2026-12-01 | — | Shown on dev preview; decide after review |
 | PR-007 | Adding people already joined (no PIN) instead of letting them join | proposed | TPM, 2026-12-01 (test/beta workaround W4, G42) | — | Resolve or accept before prod (REL-09) |
 
 ---
@@ -119,3 +121,21 @@ Candidate features that are built and tested as their own scenario, with a test 
 - FR-5.8's rule (only people who have visited take part) is relaxed for them.
 
 **To resolve (choose at scoping):** keep the option for organisers with accurate wording (a first-sign-in message, "Added by the organiser" instead of "Already here"), or remove it once real invitations and PR-004's personal PINs are in place, and convert any remaining `joined_via = admin` members who never signed in back to "not joined yet".
+
+## PR-008: Off-list gifts *(TPM comment P1-3)*
+
+**Idea.** On Everyone, each person's card has **Add something not on their list**. A giver records a gift idea or purchase for that person that isn't on their list: title, optional link, notes. **Only the giver sees it**: on that person's card (marked "Not on their list") and in My claims, where it has Bought and purchase details like any claim. The person it's for never sees it, and neither does anyone else.
+
+**Relation to backlog B-008 (group ideas):** B-008 is ideas shared with the other givers and claimable by them; this is private to one giver. Both can exist.
+
+**Rules to confirm:** it never counts for fair share (it isn't on the list); stopping it deletes it; when the real build comes, the server must never send it to anyone but its creator (NFR-5), and removing the creator removes it.
+
+**Scenarios to test:** add one; only the creator sees it (owner and other givers don't, checked at the API); Bought and details work; stopping deletes it after confirming; fair share unaffected.
+
+## PR-009: Purchase details after Bought *(TPM comment P1-4)*
+
+**Idea.** When a claim is marked **Bought**, the giver can **Add details**: a link to what they bought, where they bought it, an order or confirmation number, and the amount spent (in the group's currency). A summary shows under the item. **Only the claimer sees it**, like the Bought flag (FR-5.5); the recipient and other givers never do.
+
+**Rules to confirm:** amounts are stored like prices (whole number of the smallest unit plus currency, G16); details stay with the claim when an item is changed, removed or archived, and go with it when the claim is released (after the confirmation, P1-8); possibly a per-person total spent later.
+
+**Scenarios to test:** add and edit details; amount checks; only the claimer receives them (API); releasing asks first and removes them.
