@@ -129,7 +129,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Prod** | The live environment. Deploying to it requires a full review and TPM sign-off. |
 | **Spike** | A short, time-boxed experiment to answer a technical question before we commit to a design. |
 | **AP-n** | A rule of the admin protocol (`ADMIN_PROTOCOL.md` §1). |
-| **Review comment** | A change request, question or bug the TPM leaves on the dev app, tied to a screen (and element, where there is one). Open → Done or Won't fix → confirmed. | 
+| **Review comment** | A change request, question or bug the TPM leaves on the dev app, tied to a screen (and element, where there is one). Open → Done or Won't fix → confirmed. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
 
