@@ -4,6 +4,12 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Test and beta approach (2026-12-01)
+- The TPM's real group "Christmas List BETA" was approved on dev through the admin protocol (approval card in the chat).
+- **G41, TEST_PLAN §2.16a:** test = the TPM alone, playing other people in private windows with a default PIN; beta = family open the invite link, choose their name and enter the default PIN. Beta readiness checklist BETA-01 to BETA-05. No code needed: it uses the existing added-person and PIN-reset flows.
+- Workarounds logged as **PR-004** (personal PINs instead of a shared default), **PR-005** (testing as others without using real names), **PR-006** (switch person / sign out). New release item **REL-09**: resolved or explicitly accepted before prod.
+- G38 rule 5 updated to match.
+
 ### Added: dev comment tool (2026-12-01)
 - **Comment button on the dev app** (TPM approved): the prototype's flagging inside the real app. Tap an element (its C- ID is captured) or the whole screen; Change / Question / Doesn't work; this screen, every place the screen appears, or the whole app. My comments shows each one's state; resolved ones ask the TPM to re-check (Confirmed / Still not right, which re-opens with history).
 - Off everywhere except dev (`REVIEW_TOOL = "on"` in `wrangler.dev.jsonc`); never on prod (404, no button).

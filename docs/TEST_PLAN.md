@@ -351,6 +351,34 @@ Each test builds the clickable prototype and walks one scenario **exactly as its
 ### 2.16 User acceptance (UAT): TPM, on dev
 A checklist will be published before the dev deploy. It covers each success criterion (brief §9) step by step, on your own phone and laptop.
 
+### 2.16a Test and beta with real data (G41)
+How we test the app with the TPM's real group ("Christmas List BETA" on dev), first alone, then with family. Each workaround is logged as a PR to resolve properly before prod (REL-09).
+
+**Phase T: test (now; the TPM only, nobody invited)**
+1. The TPM tells the engineer who's in the group. The engineer plans adding them as **not joined yet** (`member.add`), and the TPM approves it on an approval card.
+2. The TPM uses the app as themself and leaves feedback with the **Comment** button (DEV_REVIEW.md).
+3. **To see what someone else sees** (for example "only these people" items, claims, fair share), the TPM opens a **separate private window or browser profile** (W3, PR-006), opens the invite link, chooses that person's name and creates the **default PIN** (typed twice: the normal flow for someone the organiser added). After that, that name signs in with the default PIN. *(W2, PR-005: test activity under a real person's name.)*
+4. The default PIN is agreed between the TPM and the family. **It's never written in the repo, the docs or the chat.**
+
+**Before beta: readiness checklist**
+| ID | Check |
+|---|---|
+| BETA-01 | Everything the TPM did while signed in as someone else is undone in the app as that person: test claims released, test items removed, "bought" marks cleared. *(Until PR-005, there's no bulk clean-up.)* |
+| BETA-02 | Every person the TPM signed in as has their PIN **reset** through the admin protocol (`member.resetPin`, approval card). This signs the TPM's test windows out, and the next PIN that person enters becomes theirs. |
+| BETA-03 | The admin `group` view shows each person as *Not joined yet* or *PIN reset, waiting*, with no devices signed in, except the TPM's own. |
+| BETA-04 | Open review comments are triaged: anything that would confuse family is fixed or knowingly deferred. |
+| BETA-05 | The TPM has sent family the instructions below. |
+
+**Phase B: beta (family on dev)**
+1. The TPM sends each person the group's invite link and the default PIN, outside the app. *(W1, PR-004: a shared default PIN.)*
+2. Each person opens the link, chooses their name under "Have you already been added?", and enters the default PIN:
+   - if the TPM signed in as them in test (now reset): **Enter your PIN** once, then **Sign in**. The app says the PIN they entered is now their PIN;
+   - if not: **Create a PIN** and **Enter your PIN again**, using the default PIN both times, then **Join**.
+3. Feedback from family comes to the TPM, who records it with the Comment button. Family don't need to use it.
+4. **Known beta risks, accepted for now:** anyone in the group who knows the default PIN can sign in as anyone who hasn't changed it, see what they see and act in their name, and nobody can change their PIN yet (PR-004). Dev also has the 4-digit PIN limit (G30) and open BUG-008. Beta data is real (G38): never in the repo, never wiped without the TPM's go-ahead.
+
+**Exit:** prod needs PR-004, PR-005 and PR-006 resolved, or each explicitly accepted by the TPM (REL-09).
+
 ### 2.17 Release gate (REL): before prod
 | ID | Item |
 |---|---|
@@ -362,6 +390,7 @@ A checklist will be published before the dev deploy. It covers each success crit
 | REL-06 | Prod deploy go-ahead from TPM (AR-07) |
 | REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). See DEV_REVIEW.md §2. |
 | REL-08 | **Dev review comments (G40)** (`npm run admin -- comments open` and `… recheck` both empty): no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
+| REL-09 | **Workarounds resolved (G41):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
 
 ---
 

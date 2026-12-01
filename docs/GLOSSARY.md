@@ -131,6 +131,8 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **AP-n** | A rule of the admin protocol (`ADMIN_PROTOCOL.md` §1). |
 | **Review comment** | A change request, question or bug the TPM leaves on the dev app with the Comment button, tied to a screen (and element, where there is one). Open → Done or Won't fix → re-check → confirmed. See B12, C7. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
+| **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. Not allowed on prod. |
+| **Beta** | The phase where the TPM's family use the dev app with real data (TEST_PLAN §2.16a). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
 
 ---
@@ -417,4 +419,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G38 | Real data on dev | **Allowed for the TPM's own group and list** (TPM, 2026-12-01). Real data stays only in the dev database, never in the repo, tests, screenshots or logs; nothing wipes dev data without the TPM's go-ahead. Rules in DEV_ENVIRONMENT.md. |
 | G39 | Move the dev data to prod? | **Checkpoint REL-07, decided later** (TPM, 2026-12-01): start prod empty, or promote the dev data through a reviewed promotion plan. If promoted, PINs are set again (each environment's PIN key is secret and different), groups get new codes, and test stand-ins and review comments stay behind. DEV_REVIEW.md §2. |
 | G40 | How changes are asked for on dev | **Comments left in dev**, resolved Done or Won't fix and confirmed by the TPM; **nothing goes to prod with any comment open** (REL-08). In-app comment tool built (DEV_REVIEW.md §3). |
+| G41 | How test and beta work with real people | **Test:** the TPM alone; family are added as not joined yet; the TPM checks other people's views by signing in as them in separate private windows with a **default PIN**. **Beta:** family get the invite link, choose their name and enter the default PIN. Workarounds W1–W3 are PR-004 to PR-006, to resolve before prod (REL-09). TEST_PLAN §2.16a. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

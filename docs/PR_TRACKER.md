@@ -4,7 +4,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 
 | | |
 |---|---|
-| **Last updated** | 2026-11-21 |
+| **Last updated** | 2026-12-01 |
 
 **Status values:** `proposed` → `scoped` → `in-dev` → `in-test` → `accepted` / `rejected`
 
@@ -13,6 +13,9 @@ Candidate features that are built and tested as their own scenario, with a test 
 | PR-001 | Partial claims on items with a quantity | proposed | Brief Q9 | — | — |
 | PR-002 | Auto-fill product details from links | proposed | Brief Q8 | — | — |
 | PR-003 | Fair-share alert tuning | proposed | Brief FR-6 | — | Ships in v1 with initial logic; tune in test |
+| PR-004 | Personal PINs instead of the beta's shared default PIN | proposed | TPM, 2026-12-01 (beta workaround W1, G41) | — | Must be resolved before prod (REL-09) |
+| PR-005 | Testing as other people without using their real names | proposed | TPM, 2026-12-01 (test workaround W2, G41) | — | Resolve before prod (REL-09) |
+| PR-006 | Switch person or sign out on a shared browser | proposed | TPM, 2026-12-01 (test workaround W3, G41) | — | Resolve before prod (REL-09) |
 
 ---
 
@@ -68,3 +71,38 @@ Candidate features that are built and tested as their own scenario, with a test 
 8. **Near-simultaneous claims:** two members claim different items for the same recipient at the same instant. Record how often a warning is skipped or misfires (NFR-9). If it matters, promote B-012.
 
 **Output:** The tuned threshold rule and default settings, written back into brief FR-6.
+
+---
+
+## PR-004: Personal PINs instead of a shared default PIN *(workaround W1)*
+
+**Workaround in use (G41, TEST_PLAN §2.18):** for beta, everyone in the group gets the invite link from the TPM, chooses their name, and enters the **default PIN** the TPM gives them. Nothing new was built for this; it uses the existing "added by the organiser" and PIN-reset flows.
+
+**Why it's a workaround:** a PIN that everyone knows protects nobody. Anyone in the group can sign in as anyone who hasn't changed it, then see what that person sees (including items hidden from themselves) and claim or unclaim in their name. There's also no way to change your PIN in the app today.
+
+**To resolve:**
+1. **Change my PIN** inside the group (current PIN → new PIN twice; hint optional).
+2. When someone signs in with a starting PIN, ask them to choose their own straight away (can be skipped once in beta, required for prod).
+3. Optionally, an admin operation to set a starting PIN for a person, so the TPM doesn't have to sign in as them (see PR-005).
+4. Report in the admin `group` view who is still on the starting PIN.
+
+**Scenarios to test:** change PIN (right and wrong current PIN, lockout still applies); prompted change after a starting PIN; nobody can still sign in with the old default after changing; the surprise rule is unaffected.
+
+## PR-005: Testing as other people without using their real names *(workaround W2)*
+
+**Workaround in use (G41):** during test, the TPM checks what other people see (item visibility, claims, fair share) by signing in **as family members' real names** in separate private windows, using the default PIN. Before beta, the TPM undoes anything done in their names and resets their PINs (BETA-01 to BETA-04).
+
+**Why it's a workaround:** test activity happens under real people's names and has to be cleaned up by hand. Nothing in the app can undo test claims or items in bulk.
+
+**To resolve (choose at scoping):**
+- **Test personas:** clearly marked test-only members ("Test: Mum") the TPM can use freely, hidden from everyone else and removed in one step before beta; or
+- **"View as" preview for the organiser:** see a group exactly as one member would, read-only, without signing in as them.
+- Plus admin operations to clean up test activity (release claims, remove test items) through the protocol, with a plan to review.
+
+## PR-006: Switch person or sign out on a shared browser *(workaround W3)*
+
+**Workaround in use (G41):** a browser holds one person per group. Signing in as someone else in the same group replaces who that browser is, so the TPM uses a **separate private window or browser profile for each person** played in test.
+
+**Why it's a workaround:** there's no Sign out and no "switch person", so a shared family tablet or a tester juggling roles has no clean way to change who's signed in, and test sign-ins stay signed in until a PIN reset revokes them.
+
+**To resolve:** **Sign out of this group** (revokes this browser's token) and a **"Not you? Switch person"** link that signs out and opens the Join screen. Decide whether one browser may hold several people in the same group (probably not).
