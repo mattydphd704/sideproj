@@ -7,7 +7,7 @@
 | **Project** | Gift Lists: a web app for families and friends to share wish lists and coordinate gifts, with no accounts |
 | **Repo** | `mattydphd704/sideproj` |
 | **Current work branch** | `claude/beautiful-brown-z7s8tq` (see [BRANCHES.md](BRANCHES.md) and "Resuming in a new session" below) |
-| **Dev app** | https://giftlist-dev.mcjdonovan.workers.dev (test data currently cleared; see [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md)) |
+| **Dev app** | https://giftlist-dev.mcjdonovan.workers.dev, holding the **TPM's real group and list** (G38: never copied into the repo, never wiped without the TPM's go-ahead; see [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md)) |
 
 ---
 
@@ -83,7 +83,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
   - Never skip, disable or delete a failing test. Fix it or log it in BUGS.md.
   - Every bug fix gets a test.
   - Security-critical tests are checked against deliberate breaks (TEST_PLAN §1.2 rule 6; done for ID-09, ID-19, UI-07, ADM-01/02, ADM-11/13).
-  - Tests use no real data and no internet.
+  - Tests use no real data and no internet. The TPM's real data on dev (G38) never goes into tests, fixtures, screenshots or the repo.
 - **Latest:** see the top of [TEST_RESULTS.md](TEST_RESULTS.md) (the commit it was generated at is listed there).
 - **Dev checks:** DEV-01, 02, 03, 05 (part) and 08 passed on the live app. DEV-04 (admin protocol) passed on 2026-12-01. **Blocked:** DEV-06 (CPU time, needs real load) and DEV-07 (nightly job, not built yet).
 
@@ -127,7 +127,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 ### 4.4 Environments
 | File | What it holds |
 |---|---|
-| [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md) | Dev URL, how it's deployed, **how to set the dev admin key**, **how to re-seed the Smith Family test data** (currently cleared), how to clear it, live check results |
+| [DEV_ENVIRONMENT.md](DEV_ENVIRONMENT.md) | Dev URL, how it's deployed, **how to set the dev admin key**, **rules for the real data on dev (G38)**, synthetic seed and clear steps (only with the TPM's go-ahead), live check results |
 
 ---
 
@@ -170,7 +170,7 @@ Requirement (PROJECT_BRIEF) ─▶ Terms & fields (GLOSSARY) ─▶ Architecture
 - Planning docs.
 - Database, and the identity and group-request APIs.
 - **Section 1 (Getting in)**: mapped, built, reviewed in 3 prototype rounds, and tested complete by the TPM (2026-11-21, after review round 3).
-- Deployed to Cloudflare dev and checked live. Dev test data has since been cleared.
+- Deployed to Cloudflare dev and checked live. From 2026-12-01 dev holds the TPM's real group and list (G38).
 - **Admin protocol** (ADR-17): approve or decline requests, create groups, add, remove and reset people, fair-share setting, with plan → review → apply and an audit log. Built, tested, and live on dev since 2026-12-01 (DEV-04 passed).
 
 **Open for the TPM:**

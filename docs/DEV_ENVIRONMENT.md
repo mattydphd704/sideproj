@@ -7,10 +7,11 @@
 | **Scope** | Section 1, Getting in: Home, Join (one way in: choose your name, PIN, "Is that you?", wrong-PIN help, hint), Start a group, Waiting, Declined, plus the temporary "inside the group" screen |
 | **Cloudflare** | Worker `giftlist-dev`, D1 database `giftlist-dev`, account owned by the TPM, Free plan (ADR-02) |
 | **Branch deployed** | `claude/beautiful-brown-z7s8tq` (Section 1 + admin protocol, ADR-17) |
+| **Real data on dev (G38)** | From 2026-12-01 the dev database holds the **TPM's real list and group**, entered by the TPM as an end user. Rules: (1) real data lives **only in the dev database**: never in the repo, test fixtures, screenshots, the prototype, docs, commit messages or logs; automated tests keep synthetic data; (2) **nothing that wipes or rewrites dev data** (clearing tables, re-seeding, which also rotates `PIN_PEPPER` and breaks every PIN) without the TPM's explicit go-ahead; migrations must be additive and keep existing rows; (3) export the dev database before every migration or risky deploy (D1 Time Travel keeps 7 days on Free as a fallback); (4) the engineer reads real rows only when the task needs it, and every admin change still goes plan → review → apply; (5) only people the TPM chooses are invited, and nobody signs in under another real person's name (that would set their PIN and lock them out of their own name later); stand-ins get clearly test-only names. |
 | **Admin** | Admin protocol on `/api/admin/*` (`ADMIN_PROTOCOL.md`). **On since 2026-12-01:** the TPM set the dev admin key (AR-09). |
 
-## Test data: currently cleared
-The dev database has **no groups or members** right now, so code `SMTH-2345` won't work until the data is re-seeded (steps below). This is the data set to bring back (the same as the prototype, GR-8):
+## Synthetic test data (Smith Family): not used on dev any more
+Since 2026-12-01 dev holds the TPM's real data (G38), so the Smith Family set below is **not** re-seeded there. It stays the data set for the prototype and automated tests (GR-8). Re-seeding dev would also rotate `PIN_PEPPER` and break every real PIN, so the steps below need the TPM's explicit go-ahead.
 
 Group **Smith Family**, code **`SMTH-2345`**. Invite link once seeded: https://giftlist-dev.mcjdonovan.workers.dev/j/SMTH-2345
 
@@ -22,9 +23,9 @@ Group **Smith Family**, code **`SMTH-2345`**. Invite link once seeded: https://g
 | Grandma | Added by the organiser, not signed in yet | (you create it) | |
 | Uncle Ray | Added by the organiser, not signed in yet | (you create it) | |
 
-Anything you create in dev (new members, groups, requests) is test data and can be reset on request.
 
-## How to bring the test data back (engineer)
+
+## How to seed synthetic data (engineer; only with the TPM's go-ahead, never over real data)
 The dev `PIN_PEPPER` secret was never stored outside Cloudflare, so re-seeding **rotates it**. That's fine in dev, but it invalidates any PINs created in dev since the last seed.
 
 ```bash
@@ -49,7 +50,7 @@ rm -f /tmp/dev-pepper /tmp/dev-seed.sql
 
 The Cloudflare commands need `CLOUDFLARE_API_TOKEN` (any placeholder in this cloud environment, where the proxy adds the real token) and `CLOUDFLARE_ACCOUNT_ID`.
 
-**To clear the data again:** delete the rows from every table, leaving the schema. The statement used on 2026-11-21 was: `UPDATE group_requests SET group_id = NULL; UPDATE groups SET request_id = NULL; DELETE FROM tombstones; DELETE FROM claims; DELETE FROM product_links; DELETE FROM item_visibility; DELETE FROM archive_batch_items; DELETE FROM items; DELETE FROM archive_batches; DELETE FROM member_tokens; DELETE FROM members; DELETE FROM groups; DELETE FROM group_requests; DELETE FROM rate_limits;`
+**To clear the data (destroys the TPM's real data; only on the TPM's explicit request, after an export):** delete the rows from every table, leaving the schema. The statement used on 2026-11-21 was: `UPDATE group_requests SET group_id = NULL; UPDATE groups SET request_id = NULL; DELETE FROM tombstones; DELETE FROM claims; DELETE FROM product_links; DELETE FROM item_visibility; DELETE FROM archive_batch_items; DELETE FROM items; DELETE FROM archive_batches; DELETE FROM member_tokens; DELETE FROM members; DELETE FROM groups; DELETE FROM group_requests; DELETE FROM rate_limits;`
 
 **Cloudflare throttling:** after many database calls in a short time, Cloudflare answers with code 971 ("Please wait"). Wait about 30 seconds and retry.
 

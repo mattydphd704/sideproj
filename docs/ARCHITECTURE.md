@@ -82,7 +82,7 @@ At v1 scale (fewer than 100 groups), the $5 plan's included usage covers prod wi
 | Environment | Where | Plan | Data | Who deploys | Purpose |
 |---|---|---|---|---|---|
 | **local** | This container, using `wrangler dev` and Miniflare | None, no account needed | Local SQLite file and seed data | Engineer | Day-to-day development and all automated tests |
-| **dev** | Cloudflare Worker `giftlist-dev` with D1 database `giftlist-dev` | Free, or covered by Paid | Test data only | Engineer, with a scoped API token (AR-01) | Shared test environment for TPM review and PR scenarios |
+| **dev** | Cloudflare Worker `giftlist-dev` with D1 database `giftlist-dev` | Free, or covered by Paid | The TPM's own real list and group, entered through the app (G38); no other real data | Engineer, with a scoped API token (AR-01) | Shared test environment for TPM review and PR scenarios |
 | **prod** | Cloudflare Worker `giftlist-prod` with D1 database `giftlist-prod` | **Workers Paid, $5/mo** | Real data | **TPM approves every deploy.** Engineer deploys only with explicit go-ahead | Live |
 
 - Dev and prod have **separate** databases, secrets and URLs. Nothing is shared between them.

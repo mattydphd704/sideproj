@@ -389,4 +389,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G34 | Admin screens in v1 | **Not now** (TPM, 2026-11-21). Admin work goes through the admin protocol with an admin key (ADR-17). Screens and Cloudflare Access move to backlog B-017. |
 | G35 | Two groups with the same name | Allowed. Codes and IDs keep them apart; planning warns. |
 | G36 | Range of the fair-share buffer | 0.5 to 3, set per group with `group.setFairShare` (or when creating the group). |
+| G38 | Real data on dev | **Allowed for the TPM's own group and list** (TPM, 2026-12-01). Real data stays only in the dev database, never in the repo, tests, screenshots or logs; nothing wipes dev data without the TPM's go-ahead. Rules in DEV_ENVIRONMENT.md. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |
