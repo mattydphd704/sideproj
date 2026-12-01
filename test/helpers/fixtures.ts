@@ -12,7 +12,8 @@ export async function group(db: D1Database, over: Record<string, unknown> = {}) 
 
 export async function member(db: D1Database, groupId: string, name: string, over: Record<string, unknown> = {}) {
   const row = { id: id("m"), group_id: groupId, display_name: name, display_name_norm: name.trim().toLowerCase(),
-    status: "joined", added_by: "self", pin_hash: "h", pin_salt: "s", joined_at: now(), created_at: now(), ...over };
+    status: "joined", added_by: "self", pin_hash: "h", pin_salt: "s", joined_at: now(), created_at: now(),
+    joined_via: (over.status ?? "joined") === "pending" ? null : "pin", ...over };
   await insert(db, "members", row);
   return row.id as string;
 }

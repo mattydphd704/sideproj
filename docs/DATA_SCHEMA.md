@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17) and 0004 (dev review comments) since |
+| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17), 0004 (dev review comments) and 0005 (`members.joined_via`) since |
 | **Last updated** | 2026-11-21 |
 | **Database** | Cloudflare D1 (SQLite), one database per environment |
 | **Based on** | `GLOSSARY.md` rev 3 (Part B field catalogue, Part C lifecycles, Part D visibility), `ARCHITECTURE.md` v1.0 |
@@ -129,6 +129,8 @@ CREATE UNIQUE INDEX uq_members_name ON members(group_id, display_name_norm) WHER
 CREATE INDEX idx_members_group ON members(group_id, status);
 ```
 *A joined member whose PIN the admin reset has `pin_hash` set to NULL until they recover, which is why the check also accepts `joined_at`.*
+
+**Added in migration 0005 (G42):** `joined_via TEXT CHECK (joined_via IS NULL OR joined_via IN ('pin','admin'))`: how the member became joined. Two triggers (`trg_members_joined_via_insert`, `trg_members_joined_via_update`) refuse a joined member without it, a pending member with it, and any change to it once set. Every transition and the fields it writes are listed in glossary C2.
 
 ### 3.4 `member_tokens`
 ```sql
@@ -324,6 +326,7 @@ The SQL is in `migrations/0004_review_comments.sql`. Key points:
 | `0002_pin_hint.sql` | Adds `members.pin_hint` and `group_requests.requester_pin_hint` | TPM UI review round 1: optional PIN hint (G29). PINs are now exactly 4 digits, enforced by the API, since only hashes are stored. |
 | `0003_admin_changes.sql` | Adds `admin_changes` | Admin protocol audit log (ADR-17) |
 | `0004_review_comments.sql` | Adds `review_comments` | Dev review comments (DEV_REVIEW.md, G40) |
+| `0005_member_joined_via.sql` | Adds `members.joined_via` (backfilled `pin` for existing joined members) and two triggers enforcing it | Admin can add test/beta people already joined (G42) without overloading `joined_at` |
 
 ## 4. Key queries
 
@@ -401,7 +404,8 @@ Done by the admin protocol's `member.remove` operation (ADR-17), as part of the 
 | Item: deleted → gone | Purge job (§4.4) |
 | Item: → archived / restored | §4.3 |
 | Item: archived → re-add | New `items` row (+ copied links) with `readded_from_item_id` set |
-| Member: pending → joined | `pin_hash`, `pin_salt`, `joined_at`, new token |
+| Member: pending → joined | `pin_hash`, `pin_salt`, `joined_at`, `joined_via = 'pin'`, new token |
+| Member: (new) → joined, no PIN (G42) | `status = 'joined'`, `added_by = 'admin'`, `joined_via = 'admin'`, `joined_at`; PIN empty until first entered. Full table: glossary C2 |
 | Member: → removed | §4.5 |
 | Claim: active ⇄ frozen | Archive / restore (§4.3) |
 | Claim: → released | Unclaim, member removal or purge |

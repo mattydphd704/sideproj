@@ -45,8 +45,8 @@ export async function approveRequest(db: D1Database, requestId: string, now = Da
   const memberId = newId();
   await db.batch([
     db.prepare(
-      `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, created_at)
-       VALUES (?, ?, ?, ?, 'joined', 'request', ?, ?, ?, ?, ?)`,
+      `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, joined_via, created_at)
+       VALUES (?, ?, ?, ?, 'joined', 'request', ?, ?, ?, ?, 'pin', ?)`,
     ).bind(memberId, group.id, r.requester_display_name, normName(r.requester_display_name), r.requester_pin_hash, r.requester_pin_salt, r.requester_pin_hint, now, now),
     db.prepare("UPDATE group_requests SET status = 'approved', group_id = ?, decided_at = ? WHERE id = ?").bind(group.id, now, r.id),
   ]);

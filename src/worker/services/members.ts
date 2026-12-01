@@ -37,8 +37,8 @@ export async function insertJoinedMember(
   const { salt, hash } = await newPinHash(pepper, pin);
   const id = newId();
   await db.prepare(
-    `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, last_seen_at, created_at)
-     VALUES (?, ?, ?, ?, 'joined', ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, joined_via, last_seen_at, created_at)
+     VALUES (?, ?, ?, ?, 'joined', ?, ?, ?, ?, ?, 'pin', ?, ?)`,
   ).bind(id, groupId, name, normName(name), addedBy, hash, salt, hint, now, now, now).run();
   return id;
 }
@@ -47,7 +47,7 @@ export async function insertJoinedMember(
 export async function activatePendingMember(db: D1Database, pepper: string, memberId: string, pin: string, now = Date.now(), hint: string | null = null) {
   const { salt, hash } = await newPinHash(pepper, pin);
   const r = await db.prepare(
-    `UPDATE members SET status = 'joined', pin_hash = ?, pin_salt = ?, pin_hint = ?, joined_at = ?, last_seen_at = ?
+    `UPDATE members SET status = 'joined', joined_via = 'pin', pin_hash = ?, pin_salt = ?, pin_hint = ?, joined_at = ?, last_seen_at = ?
      WHERE id = ? AND status = 'pending'`,
   ).bind(hash, salt, hint, now, now, memberId).run();
   return r.meta.changes === 1;

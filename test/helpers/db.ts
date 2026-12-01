@@ -21,11 +21,19 @@ export async function freshDb() {
 // Splits a migration into statements. Our migrations have no semicolons inside
 // string literals, and comments are whole-line or trailing "--" comments.
 export function splitSql(sql: string): string[] {
-  return sql
+  const parts = sql
     .split("\n")
     .map((line) => line.replace(/--.*$/, ""))
     .join("\n")
     .split(";")
     .map((s) => s.trim())
     .filter(Boolean);
+  // A trigger body (BEGIN … END) holds its own semicolons: keep it as one statement.
+  const out: string[] = [];
+  for (const p of parts) {
+    const last = out.at(-1);
+    if (last && /\bBEGIN\b/i.test(last) && !/\bEND$/i.test(last)) out[out.length - 1] = `${last};\n${p}`;
+    else out.push(p);
+  }
+  return out;
 }

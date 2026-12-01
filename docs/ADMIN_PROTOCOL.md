@@ -84,7 +84,7 @@ This is how the admin (the TPM) **reviews, approves and builds groups and the pe
 
 | Field | Rule |
 |---|---|
-| `protocol` | `giftlist-admin/1`, or `giftlist-admin/1.1` (adds `comment.resolve`; accepts every 1.0 operation). |
+| `protocol` | `giftlist-admin/1`, or `giftlist-admin/1.1` (adds `comment.resolve` and `member.add` `"as": "joined"`; accepts every 1.0 operation). |
 | `changeId` | 1–64 letters, numbers, dots, dashes or underscores. Chosen by the engineer, e.g. `2026-11-21-jones`. Used once. |
 | `note` | Optional, up to 200 characters. Shown in the audit log. |
 | `ops` | 1 to 50 operations, run in order. |
@@ -98,7 +98,7 @@ This is how the admin (the TPM) **reviews, approves and builds groups and the pe
 | `request.approve` | `requestId`, `expect {groupName, requester}`, `ref?` | Creates the group (`created_via = 'request'`) with the requester as its first **joined** member, using the PIN and hint they chose. Their waiting screen moves them in automatically (FR-1.2). | Request not found, not pending, already used in this change set, or `expect` doesn't match |
 | `request.decline` | `requestId`, `expect` | Marks the request declined; the requester's waiting screen shows "Your request wasn't approved". | Same as approve |
 | `group.create` | `name`, `currency`, `ref?`, `fairShareBuffer?` | Creates a group (`created_via = 'admin'`) with a new code (G2). | Name empty or over 60 characters; currency not 3 letters. *A duplicate name is allowed, with a warning (G35).* |
-| `member.add` | `group`, `names` (1–50) | Adds each person as **not joined yet** (`pending`, FR-2.2). The first person to choose that name on the Join screen sets its PIN. | A name is over 30 characters, is listed twice, or is already used in the group (ignoring case) |
+| `member.add` | `group`, `names` (1–50), `as?` | `"as": "pending"` (default): adds each person as **not joined yet** (FR-2.2); the first person to choose that name sets its PIN. `"as": "joined"` *(1.1, test/beta workaround G42, PR-007)*: adds them **already joined with no PIN** (`joined_via = admin`), so they can be chosen for items and count for fair share at once; the first PIN entered for the name becomes theirs. Plans warn that until then, whoever first picks the name takes it over. | A name is over 30 characters, is listed twice, or is already used in the group (ignoring case) |
 | `member.remove` | `group`, `name` | FR-2.3, schema §4.5: deletes their items (with links and visibility), gives everyone who had claimed one of those items a "no longer on the list" note (tombstone), releases their own claims (`claimer_removed`), signs them out everywhere, and marks them `removed` with PIN and hint cleared. Their name can be used again (G12 interim). | Nobody with that name; the group was created in this change set. *Warns if nobody who has joined would be left.* |
 | `member.resetPin` | `group`, `name` | FR-2.6, G5: clears the PIN and hint, **lifts any lock**, signs them out on every device. The next PIN they enter on the Join screen becomes the new one (G25). | The person hasn't joined yet (no PIN to reset). *Warns if the PIN was already reset.* |
 | `group.setFairShare` | `group`, `buffer` | Sets the group's fair-share buffer (FR-6.3, G3). | Not a number from **0.5 to 3** (G36) |
@@ -212,4 +212,4 @@ npm run admin -- changes
 ---
 
 ## 9. Versioning
-The `protocol` field names the version. Additive changes are minor versions and keep accepting older change sets: **1.1** (2026-12-01) added `comment.resolve`; `group.archive` and `group.restore` are planned as 1.2. Anything that changes the meaning of an existing operation needs a new major version and an ADR.
+The `protocol` field names the version. Additive changes are minor versions and keep accepting older change sets: **1.1** (2026-12-01) added `comment.resolve` and `member.add` `"as": "joined"`; `group.archive` and `group.restore` are planned as 1.2. Anything that changes the meaning of an existing operation needs a new major version and an ADR.

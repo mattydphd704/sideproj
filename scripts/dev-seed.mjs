@@ -33,7 +33,7 @@ const sql = [
 for (const m of members) {
   if (m.pin) {
     const salt = b64u(rnd(16));
-    sql.push(`INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, created_at) VALUES (${q(id())}, ${q(gid)}, ${q(m.name)}, ${q(m.name.toLowerCase())}, 'joined', 'self', ${q(await hashPin(salt, m.pin))}, ${q(salt)}, ${q(m.hint)}, ${now}, ${now});`);
+    sql.push(`INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, joined_via, created_at) VALUES (${q(id())}, ${q(gid)}, ${q(m.name)}, ${q(m.name.toLowerCase())}, 'joined', 'self', ${q(await hashPin(salt, m.pin))}, ${q(salt)}, ${q(m.hint)}, ${now}, 'pin', ${now});`);
   } else {
     sql.push(`INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, created_at) VALUES (${q(id())}, ${q(gid)}, ${q(m.name)}, ${q(m.name.toLowerCase())}, 'pending', 'admin', ${now});`);
   }

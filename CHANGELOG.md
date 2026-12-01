@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added: add test/beta people already joined, with field mapping enforced (2026-12-01)
+- `member.add` keeps both options: `"as": "pending"` (default, "Not joined yet") and new `"as": "joined"` (admin protocol 1.1): joined with no PIN, so they can be chosen for items and count for fair share at once; the first PIN entered becomes theirs (G42). Workaround **PR-007**.
+- Migration **0005**: `members.joined_via` (`pin` or `admin`) records how someone became joined, so `joined_at` keeps one meaning. Triggers refuse a joined member without it, a pending member with it, and any change to it.
+- Glossary: member fields corrected and completed (`status` includes `removed`; `pin_salt`, `joined_via`, `removed_at`; `added_by` and `joined_at` defined precisely), and C2 now lists **every member transition and exactly which fields it writes**, plus how the admin view's states map to fields. Test safety: test and beta change member state only through these transitions.
+- Admin view shows "Joined, no PIN yet". Tests SCH-18, ADM-19, ADM-20.
+- BUG-009 fixed: a flaky audit-log check (timestamps could contain the test PIN's digits).
+
 ### Test and beta approach (2026-12-01)
 - The TPM's real group "Christmas List BETA" was approved on dev through the admin protocol (approval card in the chat).
 - **G41, TEST_PLAN §2.16a:** test = the TPM alone, playing other people in private windows with a default PIN; beta = family open the invite link, choose their name and enter the default PIN. Beta readiness checklist BETA-01 to BETA-05. No code needed: it uses the existing added-person and PIN-reset flows.

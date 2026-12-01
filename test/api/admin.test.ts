@@ -297,7 +297,8 @@ test("[ADM-14] the audit log records each change set, without codes, PINs, hints
   expect(entry).toMatchObject({ status: "applied", actor: "admin-key" });
   expect(entry.steps[0]).toContain('Approve "Audit Family" from Ash');
   const { results } = await db.prepare("SELECT * FROM admin_changes").all();
-  const everything = JSON.stringify(results);
+  // Millisecond timestamps (13 digits) can contain any 4-digit PIN by chance, so they're removed first (BUG-009).
+  const everything = JSON.stringify(results).replace(/\d{13}/g, "<time>");
   const code = applied.newGroups[0].code as string;
   for (const secret of [code, code.replace("-", ""), "8642", "my bike lock", KEY]) expect(everything).not.toContain(secret);
 });
@@ -375,4 +376,53 @@ test("[ADM-18] unexpected errors show a detail only to a verified admin, and nev
   expect(prod.status).toBe(500);
   expect(prod.json.detail).toBeUndefined();
   expect((await admin(dev, null).get("/api/admin/groups")).status).toBe(401); // no key: never reaches the error
+});
+
+test("[ADM-19] member.add as joined (1.1): joined with no PIN; the first PIN entered becomes theirs; 1.0 refuses it", async () => {
+  const gid = await fx.group(db, { name: "Joined Family", group_code: "JNDF2345" });
+  const old = await admin().post("/api/admin/plan", cs(cid("old"), [{ op: "member.add", group: gid, names: ["Ken"], as: "joined" }]));
+  expect(old.status).toBe(400);
+  expect((await admin().post("/api/admin/plan", cs(cid("bad"), [{ op: "member.add", group: gid, names: ["Ken"], as: "maybe" }]))).status).toBe(400);
+  const a = admin();
+  const changeId = cid("joined");
+  const p = await a.post("/api/admin/plan", { protocol: "giftlist-admin/1.1", changeId, ops: [{ op: "member.add", group: gid, names: ["Ken", "Christina & Kids"], as: "joined" }] });
+  expect(p.status, JSON.stringify(p.json)).toBe(200);
+  expect(p.json.steps[0].summary).toContain("as joined, with no PIN yet");
+  expect(p.json.warnings[0].message).toContain("takes it over");
+  expect((await a.post("/api/admin/apply", { changeId, planId: p.json.planId })).status).toBe(200);
+  const show = await admin().get(`/api/admin/groups/${gid}`);
+  expect(show.json.members.map((m: any) => [m.name, m.state, m.joinedVia])).toEqual([["Christina & Kids", "joined_no_pin_yet", "admin"], ["Ken", "joined_no_pin_yet", "admin"]]);
+  // The Join screen lists them as people who have signed in before (Enter your PIN, once).
+  const look = await new Client(env).post("/api/groups/lookup", { code: "JNDF2345" });
+  expect(look.json.members).toEqual([{ displayName: "Christina & Kids", pending: false }, { displayName: "Ken", pending: false }]);
+  const ken = new Client(env);
+  const first = await ken.post("/api/recover", { code: "JNDF2345", displayName: "Ken", pin: "2468" });
+  expect(first.status).toBe(200);
+  expect(first.json.pinWasReset).toBe(true);
+  expect((await new Client(env).post("/api/recover", { code: "JNDF2345", displayName: "Ken", pin: "2468" })).status).toBe(200);
+  expect((await new Client(env).post("/api/recover", { code: "JNDF2345", displayName: "Ken", pin: "1111" })).status).toBe(401);
+  expect((await admin().get(`/api/admin/groups/${gid}`)).json.members.find((m: any) => m.name === "Ken").state).toBe("joined");
+});
+
+test("[ADM-20] joined_via records how each member became joined, and a later sign-in or PIN reset doesn't change it", async () => {
+  const gid = await fx.group(db, { name: "Via Family", group_code: "VXAF2345" });
+  const via = async (name: string) => db.prepare("SELECT status, joined_via FROM members WHERE group_id = ? AND display_name = ?").bind(gid, name).first();
+  await planApply([{ op: "member.add", group: gid, names: ["Added Pending"] }]);
+  const a = admin(); const changeId = cid("via");
+  const p = await a.post("/api/admin/plan", { protocol: "giftlist-admin/1.1", changeId, ops: [{ op: "member.add", group: gid, names: ["Added Joined"], as: "joined" }] });
+  await a.post("/api/admin/apply", { changeId, planId: p.json.planId });
+  expect(await via("Added Pending")).toEqual({ status: "pending", joined_via: null });
+  expect(await via("Added Joined")).toEqual({ status: "joined", joined_via: "admin" });
+  await new Client(env).post("/api/join", { code: "VXAF2345", displayName: "Self Joiner", pin: "1212" });
+  await new Client(env).post("/api/join", { code: "VXAF2345", displayName: "Added Pending", pin: "3434" });
+  await new Client(env).post("/api/recover", { code: "VXAF2345", displayName: "Added Joined", pin: "5656" });
+  expect(await via("Self Joiner")).toEqual({ status: "joined", joined_via: "pin" });
+  expect(await via("Added Pending")).toEqual({ status: "joined", joined_via: "pin" });
+  expect(await via("Added Joined")).toEqual({ status: "joined", joined_via: "admin" }); // setting the first PIN keeps the record of how they joined
+  await planApply([{ op: "member.resetPin", group: gid, name: "Added Joined" }]);
+  expect(await via("Added Joined")).toEqual({ status: "joined", joined_via: "admin" });
+  expect((await admin().get(`/api/admin/groups/${gid}`)).json.members.find((m: any) => m.name === "Added Joined")).toMatchObject({ joinedVia: "admin", state: "pin_reset_waiting" });
+  const req = await new Client(env).post("/api/group-requests", { groupName: "Via Request", currency: "usd", displayName: "Rae", pin: "7878" });
+  const { applied } = await planApply([{ op: "request.approve", requestId: req.json.request.id, expect: { groupName: "Via Request", requester: "Rae" } }]);
+  expect(await db.prepare("SELECT joined_via FROM members WHERE group_id = ?").bind(applied.newGroups[0].id).first("joined_via")).toBe("pin");
 });

@@ -103,6 +103,7 @@ npm run verify
 | SCH-15 | Price needs a currency and isn't negative | G16 | ✅ |
 | SCH-16 | URLs must be http(s), so `javascript:` is rejected | Security | ✅ |
 | SCH-17 | Permanent delete removes links, visibility and all claims | FR-7.2, G14 | ✅ |
+| SCH-18 | `members.joined_via` is required for joined members, empty for pending ones, a known value, and never changed (triggers, migration 0005) | G42, glossary C2 | ✅ (checked against a deliberate break) |
 | CLM-01 | Second live claim on an item is rejected | NFR-2 | ✅ |
 | CLM-02 | A frozen (archived) claim also blocks a second claim | NFR-2, FR-7.3 | ✅ |
 | CLM-03 | After release, someone else can claim | FR-5.4 | ✅ |
@@ -242,6 +243,8 @@ One test for each cell of glossary Part D, for each viewer role.
 | ADM-16 | Strict checking: protocol version, change ID, unknown ops and fields, currency, lengths, missing `expect`, bad or reused `@ref`, unknown group | AP-7 | ✅ |
 | ADM-17 | Plans expire after 24 hours; applying an unknown plan is 404 | AP-6 | ✅ |
 | ADM-18 | An unexpected error shows its detail only to a caller who passed the admin key, never in prod (BUG-008 diagnostics) | NFR-7 | ✅ |
+| ADM-19 | `member.add` `"as": "joined"` (1.1 only): joined with no PIN, listed on the Join screen as signed in before; the first PIN entered becomes theirs; a wrong PIN after that is refused | G42 | ✅ |
+| ADM-20 | `joined_via` is recorded correctly on every path (self-join, added name, approved request, admin bypass) and isn't changed by a first PIN or a reset | G42, glossary C2 | ✅ |
 
 ### 2.10a Dev review comments (REV): ✅ `test/api/review.test.ts`, `test/e2e/review.spec.ts` (DEV_REVIEW.md §3)
 | ID | Test | Requirement | Status |
@@ -355,9 +358,9 @@ A checklist will be published before the dev deploy. It covers each success crit
 How we test the app with the TPM's real group ("Christmas List BETA" on dev), first alone, then with family. Each workaround is logged as a PR to resolve properly before prod (REL-09).
 
 **Phase T: test (now; the TPM only, nobody invited)**
-1. The TPM tells the engineer who's in the group. The engineer plans adding them as **not joined yet** (`member.add`), and the TPM approves it on an approval card.
+1. The TPM tells the engineer who's in the group. The engineer plans adding them **already joined, with no PIN yet** (`member.add` `"as": "joined"`, G42, W4/PR-007), and the TPM approves it on an approval card. They can be chosen for items and count for fair share straight away.
 2. The TPM uses the app as themself and leaves feedback with the **Comment** button (DEV_REVIEW.md).
-3. **To see what someone else sees** (for example "only these people" items, claims, fair share), the TPM opens a **separate private window or browser profile** (W3, PR-006), opens the invite link, chooses that person's name and creates the **default PIN** (typed twice: the normal flow for someone the organiser added). After that, that name signs in with the default PIN. *(W2, PR-005: test activity under a real person's name.)*
+3. **To see what someone else sees** (for example "only these people" items, claims, fair share), the TPM opens a **separate private window or browser profile** (W3, PR-006), opens the invite link, chooses that person's name and enters the **default PIN once**; it becomes their PIN. After that, that name signs in with the default PIN. *(W2, PR-005: test activity under a real person's name.)*
 4. The default PIN is agreed between the TPM and the family. **It's never written in the repo, the docs or the chat.**
 
 **Before beta: readiness checklist**
@@ -365,19 +368,19 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 |---|---|
 | BETA-01 | Everything the TPM did while signed in as someone else is undone in the app as that person: test claims released, test items removed, "bought" marks cleared. *(Until PR-005, there's no bulk clean-up.)* |
 | BETA-02 | Every person the TPM signed in as has their PIN **reset** through the admin protocol (`member.resetPin`, approval card). This signs the TPM's test windows out, and the next PIN that person enters becomes theirs. |
-| BETA-03 | The admin `group` view shows each person as *Not joined yet* or *PIN reset, waiting*, with no devices signed in, except the TPM's own. |
+| BETA-03 | The admin `group` view shows each person as *Joined, no PIN yet* or *PIN reset, waiting* (or *Not joined yet*), with no devices signed in, except the TPM's own. |
 | BETA-04 | Open review comments are triaged: anything that would confuse family is fixed or knowingly deferred. |
 | BETA-05 | The TPM has sent family the instructions below. |
 
 **Phase B: beta (family on dev)**
 1. The TPM sends each person the group's invite link and the default PIN, outside the app. *(W1, PR-004: a shared default PIN.)*
 2. Each person opens the link, chooses their name under "Have you already been added?", and enters the default PIN:
-   - if the TPM signed in as them in test (now reset): **Enter your PIN** once, then **Sign in**. The app says the PIN they entered is now their PIN;
-   - if not: **Create a PIN** and **Enter your PIN again**, using the default PIN both times, then **Join**.
+   - everyone added already joined (G42), whether or not the TPM played them in test (BETA-02 resets those): **Enter your PIN** once, then **Sign in**. The app says the PIN they entered is now their PIN (wording to fix in PR-007);
+   - anyone added later as not joined yet: **Create a PIN** and **Enter your PIN again**, using the default PIN both times, then **Join**.
 3. Feedback from family comes to the TPM, who records it with the Comment button. Family don't need to use it.
 4. **Known beta risks, accepted for now:** anyone in the group who knows the default PIN can sign in as anyone who hasn't changed it, see what they see and act in their name, and nobody can change their PIN yet (PR-004). Dev also has the 4-digit PIN limit (G30) and open BUG-008. Beta data is real (G38): never in the repo, never wiped without the TPM's go-ahead.
 
-**Exit:** prod needs PR-004, PR-005 and PR-006 resolved, or each explicitly accepted by the TPM (REL-09).
+**Exit:** prod needs PR-004 to PR-007 resolved, or each explicitly accepted by the TPM (REL-09).
 
 ### 2.17 Release gate (REL): before prod
 | ID | Item |
@@ -390,7 +393,7 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 | REL-06 | Prod deploy go-ahead from TPM (AR-07) |
 | REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). See DEV_REVIEW.md §2. |
 | REL-08 | **Dev review comments (G40)** (`npm run admin -- comments open` and `… recheck` both empty): no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
-| REL-09 | **Workarounds resolved (G41):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
+| REL-09 | **Workarounds resolved (G41, G42):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out), PR-007 (added already joined) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
 
 ---
 
@@ -440,17 +443,17 @@ Every requirement must map to at least one test before v1 ships.
 | Area | Total | ✅ Passing | 🟡 Planned | 🔒 Blocked |
 |---|---|---|---|---|
 | ENV | 11 | 11 | 0 | 0 |
-| Schema (SMK/SCH/CLM-01–05) | 23 | 23 | 0 | 0 |
+| Schema (SMK/SCH/CLM-01–05) | 24 | 24 | 0 | 0 |
 | ID (identity) + CFG | 28 | 28 | 0 | 0 |
 | REQ (group requests) | 8 | 8 | 0 | 0 |
 | UI, Section 1 | 24 | 24 | 0 | 0 |
 | PROTO (prototype walkthroughs) | 15 | 15 | 0 | 0 |
-| ADM (admin protocol) | 18 | 17 | 1 | 0 |
+| ADM (admin protocol) | 20 | 19 | 1 | 0 |
 | REV (dev review comments) | 10 | 10 | 0 | 0 |
 | ITM / VIS / CLM-API / FS / LIF / DSH | 49 | 0 | 49 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
 | DEV | 7 | 1 | 0 | 6 |
-| **Total automated** | **208** | **137** | **64** | **7** |
+| **Total automated** | **211** | **140** | **64** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

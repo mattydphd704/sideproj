@@ -16,6 +16,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 | PR-004 | Personal PINs instead of the beta's shared default PIN | proposed | TPM, 2026-12-01 (beta workaround W1, G41) | — | Must be resolved before prod (REL-09) |
 | PR-005 | Testing as other people without using their real names | proposed | TPM, 2026-12-01 (test workaround W2, G41) | — | Resolve before prod (REL-09) |
 | PR-006 | Switch person or sign out on a shared browser | proposed | TPM, 2026-12-01 (test workaround W3, G41) | — | Resolve before prod (REL-09) |
+| PR-007 | Adding people already joined (no PIN) instead of letting them join | proposed | TPM, 2026-12-01 (test/beta workaround W4, G42) | — | Resolve or accept before prod (REL-09) |
 
 ---
 
@@ -106,3 +107,15 @@ Candidate features that are built and tested as their own scenario, with a test 
 **Why it's a workaround:** there's no Sign out and no "switch person", so a shared family tablet or a tester juggling roles has no clean way to change who's signed in, and test sign-ins stay signed in until a PIN reset revokes them.
 
 **To resolve:** **Sign out of this group** (revokes this browser's token) and a **"Not you? Switch person"** link that signs out and opens the Join screen. Decide whether one browser may hold several people in the same group (probably not).
+
+## PR-007: Adding people already joined, with no PIN *(workaround W4)*
+
+**Workaround in use (G42):** the admin adds test and beta people with `member.add` `"as": "joined"`. They're joined straight away, so the TPM can choose them for "only these people" items and they count for fair share, before they ever visit. The first PIN entered for each name becomes theirs, through the PIN-reset sign-in path. The bypass is recorded as `joined_via = admin`, so these members can always be found.
+
+**Why it's a workaround:**
+- Until each person signs in, **whoever first picks the name and enters a PIN takes it over**.
+- On first sign-in they see the PIN-reset message (C-REC-11: "Your PIN was reset…"), which isn't quite true for someone who never had a PIN.
+- The Join screen's "Already here" line (C-JOIN-03) lists them although they've never been there.
+- FR-5.8's rule (only people who have visited take part) is relaxed for them.
+
+**To resolve (choose at scoping):** keep the option for organisers with accurate wording (a first-sign-in message, "Added by the organiser" instead of "Already here"), or remove it once real invitations and PR-004's personal PINs are in place, and convert any remaining `joined_via = admin` members who never signed in back to "not joined yet".

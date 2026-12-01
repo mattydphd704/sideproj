@@ -155,3 +155,19 @@ describe("permanent delete (FR-7.2, G14)", () => {
     }
   });
 });
+
+test("[SCH-18] members.joined_via: required when joined, empty when pending, never changed (migration 0005)", async () => {
+  const g = await f.group(db);
+  await rejects(f.member(db, g, "No Via", { joined_via: null }));                          // joined without joined_via
+  await rejects(f.member(db, g, "Pending Via", { status: "pending", pin_hash: null, pin_salt: null, joined_at: null, joined_via: "admin" }));
+  await rejects(f.member(db, g, "Bad Via", { joined_via: "magic" }));                      // not a known value
+  const pin = await f.member(db, g, "Pin Person");
+  await rejects(db.prepare("UPDATE members SET joined_via = 'admin' WHERE id = ?").bind(pin).run()); // can't be rewritten
+  await rejects(db.prepare("UPDATE members SET joined_via = NULL WHERE id = ?").bind(pin).run());
+  const pending = await f.member(db, g, "Later", { status: "pending", pin_hash: null, pin_salt: null, joined_at: null });
+  await rejects(db.prepare("UPDATE members SET status = 'joined', joined_at = 1 WHERE id = ?").bind(pending).run()); // joining must say how
+  await db.prepare("UPDATE members SET status = 'joined', joined_at = 1, joined_via = 'pin', pin_hash = 'h', pin_salt = 's' WHERE id = ?").bind(pending).run();
+  // Removing someone keeps how they joined (history), and other updates don't touch it.
+  await db.prepare("UPDATE members SET status = 'removed', removed_at = 2 WHERE id = ?").bind(pin).run();
+  expect(await db.prepare("SELECT joined_via FROM members WHERE id = ?").bind(pin).first("joined_via")).toBe("pin");
+});

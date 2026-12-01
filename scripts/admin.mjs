@@ -41,7 +41,7 @@ async function call(method, path, body) {
 }
 
 const when = (iso) => (iso ? iso.replace("T", " ").slice(0, 16) + " UTC" : "—");
-const STATE = { joined: "Joined", not_joined_yet: "Not joined yet", locked: "Locked", pin_reset_waiting: "PIN reset, waiting" };
+const STATE = { joined: "Joined", not_joined_yet: "Not joined yet", locked: "Locked", pin_reset_waiting: "PIN reset, waiting", joined_no_pin_yet: "Joined, no PIN yet" };
 
 function show(r, human) {
   if (asJson || r.status >= 400) {

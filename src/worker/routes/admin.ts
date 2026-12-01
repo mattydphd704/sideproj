@@ -85,7 +85,7 @@ admin.get("/api/admin/groups/:id", async (c) => {
   if (!g) throw new ApiError(404, "not_found", "No group has that ID.");
   const now = Date.now();
   const { results } = await db.prepare(
-    `SELECT m.id, m.display_name, m.status, m.added_by, m.pin_hash IS NOT NULL AS has_pin, m.pin_hint IS NOT NULL AS has_hint,
+    `SELECT m.id, m.display_name, m.status, m.added_by, m.joined_via, m.pin_hash IS NOT NULL AS has_pin, m.pin_hint IS NOT NULL AS has_hint,
        m.locked_until, m.joined_at, m.last_seen_at,
        (SELECT COUNT(*) FROM member_tokens t WHERE t.member_id = m.id AND t.revoked_at IS NULL) AS devices
      FROM members m WHERE m.group_id = ? AND m.status <> 'removed' ORDER BY m.display_name_norm`,
@@ -97,10 +97,10 @@ admin.get("/api/admin/groups/:id", async (c) => {
       createdAt: iso(g.created_at), lastArchivedAt: iso(g.last_archived_at),
     },
     members: results.map((m) => ({
-      id: m.id, name: m.display_name, addedBy: m.added_by,
+      id: m.id, name: m.display_name, addedBy: m.added_by, joinedVia: m.joined_via,
       state: m.status === "pending" ? "not_joined_yet"
         : m.locked_until && m.locked_until > now ? "locked"
-        : m.has_pin ? "joined" : "pin_reset_waiting",
+        : m.has_pin ? "joined" : m.joined_via === "admin" && !m.last_seen_at ? "joined_no_pin_yet" : "pin_reset_waiting",
       lockedUntil: m.locked_until && m.locked_until > now ? iso(m.locked_until) : null,
       hasHint: !!m.has_hint, devices: m.devices, joinedAt: iso(m.joined_at), lastSeenAt: iso(m.last_seen_at),
     })),

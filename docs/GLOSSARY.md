@@ -25,7 +25,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Requester** | A visitor who has submitted a group request. Once the request is approved, they become the new group's first joined member. | FR-1.2 |
 | **Member** | A person in a group, identified by their display name. Has exactly one list per group. One person can be a member of several groups. | FR-1 |
 | **Pending member** | A member the admin added by name who hasn't visited yet, so has no PIN. They have no list and can't be a recipient, a giver or a visibility target. The first person to open the group and pick that name sets the PIN. | FR-2.2, FR-5.8 |
-| **Joined member** | A member who has visited and set a PIN. Only joined members take part in lists, claims and fair share. | FR-5.8 |
+| **Joined member** | A member who takes part in lists, claims and fair share (`status = joined`). Usually they've visited and set a PIN; in test and beta the admin can add someone **already joined, with no PIN yet** (`joined_via = admin`, G42), and the first PIN entered for that name becomes theirs. | FR-5.8, G42 |
 | **Owner** | The member whose list an item is on. | FR-3 |
 | **Claimer** | The member who claimed an item. | FR-5 |
 | **Recipient** | The owner of an item, seen from a giver's side: the person receiving the gift. | FR-5 |
@@ -131,6 +131,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **AP-n** | A rule of the admin protocol (`ADMIN_PROTOCOL.md` §1). |
 | **Review comment** | A change request, question or bug the TPM leaves on the dev app with the Comment button, tied to a screen (and element, where there is one). Open → Done or Won't fix → re-check → confirmed. See B12, C7. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
+| **Joined via** | How a member became joined: `pin` or `admin` (G42). Recorded once and never changed (B2, C2). |
 | **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. Not allowed on prod. |
 | **Beta** | The phase where the TPM's family use the dev app with real data (TEST_PLAN §2.16a). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
@@ -165,15 +166,17 @@ These are **logical** fields, meaning the information we need to capture, not th
 | `member_id` | id | Yes | System | Internal | | |
 | `group_id` | ref → Group | Yes | System | Internal | | |
 | `display_name` | text | Yes | User, or Admin when adding | Members, Admin | 1–30 characters (G4). Unique within the group, ignoring upper and lower case. Leading and trailing spaces are removed. | Q12 |
-| `status` | enum | Yes | System | Members, Admin | `pending` or `joined`. See C2. | FR-5.8 |
-| `pin_hash` | hash | Once joined | User (hashed by System) | **Never sent anywhere** | 4 digits before hashing, stored with a salt. Empty while pending, or after a PIN reset. | NFR-4 |
+| `status` | enum | Yes | System | Members, Admin | `pending` (shown as "Not joined yet"), `joined` or `removed`. Changes **only** through the transitions in C2. | FR-5.8 |
+| `pin_hash` / `pin_salt` | hash / text | When a PIN is set | User (hashed by System) | **Never sent anywhere** | 4 digits before hashing, with a per-PIN salt. Empty while pending, after a PIN reset, for someone added already joined until they enter a PIN, and after removal. | NFR-4 |
 | `pin_hint` | text | No | User | **Only to someone who picks that name on Sign back in** (via "Show my hint") | Up to 40 characters; must not contain the PIN; cleared on PIN reset. | G29 |
 | `failed_pin_attempts` | integer | Yes | System | Internal | Goes back to 0 after a successful recovery. | NFR-4 |
 | `locked_until` | timestamp | No | System | Internal | Set after the 5th wrong attempt, to now + 15 minutes. | NFR-4 |
 | `is_admin` | boolean | Yes | System | Internal | True when this membership belongs to the admin. | FR-2.5 |
-| `added_by` | enum | Yes | System | Admin | `self` (joined with a code or link), `admin` (added by hand) or `request` (the requester of an approved group request). | FR-2.2 |
-| `joined_at` | timestamp | No | System | Admin | When the PIN was first set. | |
-| `last_seen_at` | timestamp | No | System | Admin | | |
+| `added_by` | enum | Yes | System | Admin | **Who created the member row:** `self` (joined with a code or link), `admin` (added by the admin, either way) or `request` (the requester of an approved group request). Set once; never changed. | FR-2.2 |
+| `joined_via` | enum | When joined | System | Admin | **How they became joined:** `pin` (set their own PIN: joined with a code or link, claimed a name the admin added, or requester of an approved request) or `admin` (added already joined by the admin with no PIN, G42). Empty while pending. Set once, when they become joined; **never changed**, also not by a later PIN, a PIN reset or removal. The database enforces this (migration 0005). | G42 |
+| `joined_at` | timestamp | When joined | System | Admin | **When they became joined:** when their PIN was first set (`joined_via = pin`), or when the admin added them (`joined_via = admin`). Not changed by later PINs or resets. | G42 |
+| `last_seen_at` | timestamp | No | System | Admin | Their last join or sign-in. Empty for someone who has never signed in (that's how the admin view tells "Joined, no PIN yet" from "PIN reset, waiting"). | |
+| `removed_at` | timestamp | When removed | System | Admin | When the admin removed them (status `removed`). | FR-2.3 |
 | `created_at` | timestamp | Yes | System | Admin | | |
 
 ## B3. Member token (one per browser or device)
@@ -347,8 +350,32 @@ One row per comment left with the dev comment tool (`review_comments`, migration
 ```
 
 ### C2. Member status
-`pending` (added by the admin) → `joined` (PIN set on first visit) → *deleted by the admin* (items deleted, claims released, tokens revoked).
-A member who joins with a code or invite link is created directly as `joined`.
+`pending` (added by the admin) → `joined` (PIN set on first visit) → `removed` (by the admin: items deleted, claims released, tokens revoked).
+A member who joins with a code or invite link, or the requester of an approved request, is created directly as `joined`. **Test/beta bypass (G42):** the admin can create a member directly as `joined` with no PIN.
+
+**Every transition, and exactly which fields it writes.** Nothing else may change a member's `status`, `joined_via`, `joined_at` or `added_by`; the database refuses a joined member without `joined_via`, a pending member with one, and any change to `joined_via` once set.
+
+| Transition | How | `status` | `added_by` | `joined_via` | `joined_at` | PIN fields | Other |
+|---|---|---|---|---|---|---|---|
+| (new) → joined | Join with a code or link | `joined` | `self` | `pin` | now | set | `last_seen_at` now; token issued |
+| (new) → joined | Request approved (`request.approve`) | `joined` | `request` | `pin` | now | from the request | moved in on their next check |
+| (new) → pending | `member.add` (default) | `pending` | `admin` | empty | empty | empty | |
+| (new) → joined, no PIN | `member.add` `"as": "joined"` (G42, test/beta only) | `joined` | `admin` | `admin` | now | empty | `last_seen_at` empty |
+| pending → joined | Someone chooses the added name and creates a PIN | `joined` | unchanged | `pin` | now | set | `last_seen_at` now; token issued |
+| joined, no PIN → PIN set | First PIN entered for the name (sign-in path, G25) | unchanged | unchanged | **unchanged** | **unchanged** | set | `last_seen_at` now; token issued |
+| joined → joined, no PIN | `member.resetPin` | unchanged | unchanged | unchanged | unchanged | cleared; hint cleared; lock lifted | all tokens revoked |
+| pending or joined → removed | `member.remove` | `removed` | unchanged | unchanged | unchanged | cleared | `removed_at` now; items deleted; claims released; tokens revoked |
+
+**What the admin `group` view shows (derived, never stored):**
+| State shown | Fields |
+|---|---|
+| Not joined yet (`not_joined_yet`) | `status = pending` |
+| Joined (`joined`) | `status = joined`, PIN set, not locked |
+| Locked (`locked`) | `status = joined`, `locked_until` in the future |
+| Joined, no PIN yet (`joined_no_pin_yet`) | `status = joined`, no PIN, `joined_via = admin`, never signed in |
+| PIN reset, waiting (`pin_reset_waiting`) | `status = joined`, no PIN, otherwise |
+
+**Test safety:** test and beta use only these transitions, through the app or the admin protocol (plan → review → apply). Nobody edits member rows by hand, and test fixtures follow the same rules because the database enforces them.
 
 ### C3. Claim status
 `active` ⇄ `frozen` (when the item is archived, and back again when the archive is restored)
@@ -420,4 +447,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G39 | Move the dev data to prod? | **Checkpoint REL-07, decided later** (TPM, 2026-12-01): start prod empty, or promote the dev data through a reviewed promotion plan. If promoted, PINs are set again (each environment's PIN key is secret and different), groups get new codes, and test stand-ins and review comments stay behind. DEV_REVIEW.md §2. |
 | G40 | How changes are asked for on dev | **Comments left in dev**, resolved Done or Won't fix and confirmed by the TPM; **nothing goes to prod with any comment open** (REL-08). In-app comment tool built (DEV_REVIEW.md §3). |
 | G41 | How test and beta work with real people | **Test:** the TPM alone; family are added as not joined yet; the TPM checks other people's views by signing in as them in separate private windows with a **default PIN**. **Beta:** family get the invite link, choose their name and enter the default PIN. Workarounds W1–W3 are PR-004 to PR-006, to resolve before prod (REL-09). TEST_PLAN §2.16a. |
+| G42 | Add test/beta people already joined? | **Yes, as an explicit option** (TPM, 2026-12-01): `member.add` keeps both values, `"as": "pending"` (default, "Not joined yet") and `"as": "joined"` (protocol 1.1). The bypass is recorded in the new field `joined_via = admin`, so `joined_at` keeps one meaning and the bypass can be found and undone later. Workaround **PR-007**. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

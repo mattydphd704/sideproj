@@ -29,7 +29,7 @@ export type Op =
   | { op: "request.approve"; requestId: string; expect: Expect; ref?: string }
   | { op: "request.decline"; requestId: string; expect: Expect }
   | { op: "group.create"; name: string; currency: string; ref?: string; fairShareBuffer?: number }
-  | { op: "member.add"; group: string; names: string[] }
+  | { op: "member.add"; group: string; names: string[]; as?: "pending" | "joined" }
   | { op: "member.remove"; group: string; name: string }
   | { op: "member.resetPin"; group: string; name: string }
   | { op: "group.setFairShare"; group: string; buffer: number }
@@ -40,7 +40,7 @@ const FIELDS: Record<Op["op"], { required: string[]; optional: string[] }> = {
   "request.approve": { required: ["requestId", "expect"], optional: ["ref"] },
   "request.decline": { required: ["requestId", "expect"], optional: [] },
   "group.create": { required: ["name", "currency"], optional: ["ref", "fairShareBuffer"] },
-  "member.add": { required: ["group", "names"], optional: [] },
+  "member.add": { required: ["group", "names"], optional: ["as"] },
   "member.remove": { required: ["group", "name"], optional: [] },
   "member.resetPin": { required: ["group", "name"], optional: [] },
   "group.setFairShare": { required: ["group", "buffer"], optional: [] },
@@ -92,6 +92,7 @@ export function parseChangeSet(body: unknown): ChangeSet {
   const ops = body.ops.map((raw, i) => parseOp(raw, `ops[${i}]`));
   ops.forEach((o, i) => {
     if (o.op === "comment.resolve" && body.protocol !== PROTOCOL_1_1) throw bad(`ops[${i}]`, `comment.resolve needs "protocol": "${PROTOCOL_1_1}"`);
+    if (o.op === "member.add" && o.as === "joined" && body.protocol !== PROTOCOL_1_1) throw bad(`ops[${i}].as`, `"joined" needs "protocol": "${PROTOCOL_1_1}"`);
   });
   return { protocol: body.protocol as string, changeId: body.changeId, note, ops };
 }
@@ -138,7 +139,8 @@ function parseOp(raw: unknown, w: string): Op {
       if (!Array.isArray(raw.names) || raw.names.length < 1 || raw.names.length > MAX_NAMES_PER_ADD) {
         throw bad(`${w}.names`, `must be a list of 1 to ${MAX_NAMES_PER_ADD} names`);
       }
-      return { op: kind, group: group(), names: raw.names.map((n, j) => nameOf(n, `${w}.names[${j}]`)) };
+      if (raw.as !== undefined && raw.as !== "pending" && raw.as !== "joined") throw bad(`${w}.as`, 'must be "pending" or "joined"');
+      return { op: kind, group: group(), names: raw.names.map((n, j) => nameOf(n, `${w}.names[${j}]`)), as: raw.as as "pending" | "joined" | undefined };
     }
     case "member.remove":
     case "member.resetPin":
@@ -268,8 +270,8 @@ export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<
           insertGroup(id, r.requested_group_name, r.requested_currency, "request", r.id);
           // The requester becomes the first joined member, with the PIN and hint they chose (FR-1.2).
           statements.push(db.prepare(
-            `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, created_at)
-             SELECT ?, ?, requester_display_name, ?, 'joined', 'request', requester_pin_hash, requester_pin_salt, requester_pin_hint, ?, ?
+            `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, pin_hash, pin_salt, pin_hint, joined_at, joined_via, created_at)
+             SELECT ?, ?, requester_display_name, ?, 'joined', 'request', requester_pin_hash, requester_pin_salt, requester_pin_hint, ?, 'pin', ?
              FROM group_requests WHERE id = ?`,
           ).bind(memberId, id, v.normName(r.requester_display_name), now, now, r.id));
           statements.push(db.prepare("UPDATE group_requests SET status = 'approved', group_id = ?, decided_at = ? WHERE id = ? AND status = 'pending'").bind(id, now, r.id));
@@ -297,16 +299,27 @@ export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<
             const existing = g.members.get(norm);
             if (existing) throw new Error(`${g.label} already has someone called "${existing.name}"`);
           }
+          const joined = o.as === "joined";
           for (const name of o.names) {
             const id = newId();
-            statements.push(db.prepare(
-              `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, created_at)
-               VALUES (?, ?, ?, ?, 'pending', 'admin', ?)`,
-            ).bind(id, g.id, name, v.normName(name), now));
-            g.members.set(v.normName(name), { id, name, status: "pending", hasPin: false, lockedUntil: null, addedBy: "admin" });
+            // "joined" (G42, PR-007 workaround): a joined member with no PIN yet, like after a PIN reset.
+            // The first PIN entered for the name on the Join screen becomes theirs (G25 path).
+            statements.push(joined
+              ? db.prepare(
+                `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, joined_at, joined_via, created_at)
+                 VALUES (?, ?, ?, ?, 'joined', 'admin', ?, 'admin', ?)`,
+              ).bind(id, g.id, name, v.normName(name), now, now)
+              : db.prepare(
+                `INSERT INTO members (id, group_id, display_name, display_name_norm, status, added_by, created_at)
+                 VALUES (?, ?, ?, ?, 'pending', 'admin', ?)`,
+              ).bind(id, g.id, name, v.normName(name), now));
+            g.members.set(v.normName(name), { id, name, status: joined ? "joined" : "pending", hasPin: false, lockedUntil: null, addedBy: "admin" });
           }
           if (!g.isNew) touched.add(g.id);
-          steps.push({ index, op: o.op, summary: `+ Add ${list(o.names)} to ${g.label} (not joined yet; each sets a PIN on their first visit)` });
+          steps.push({ index, op: o.op, summary: joined
+            ? `+ Add ${list(o.names)} to ${g.label} as joined, with no PIN yet: they can be chosen for items and count for fair share now, and the first PIN entered for each name on the Join screen becomes theirs`
+            : `+ Add ${list(o.names)} to ${g.label} (not joined yet; each sets a PIN on their first visit)` });
+          if (joined) warnings.push({ index, message: "until each person signs in, whoever first chooses one of these names and enters a PIN takes it over (beta workaround, PR-007)" });
           break;
         }
         case "member.remove": {
