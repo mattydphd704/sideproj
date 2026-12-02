@@ -5,6 +5,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### MVP defined, and the full plan for the MVP build (2026-12-02)
+- Open MVP questions MVP-Q1 to Q6 added to the backlog as **B-021 to B-026**, each marked "decide before prod (REL-11)".
 - **docs/MVP.md (G56):** the MVP = the first release to prod: features M1–M14 (built: getting in, prod joining rule, several groups, admin protocol, security, layout; to build: My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy), dev-only tools, acceptance (new release item **REL-11**), open questions MVP-Q1 to Q6 (archive/restore, auto-fill, change PIN / sign out, extra PIN protection, small Getting-in points, testing personas) and the post-MVP list.
 - UI_INTERACTION_MAPS: the MVP build plan now covers **My list (§3), Everyone (§4) and My claims (§5)**, with the shared API, prototype scenarios SC-20 to SC-37 and tests (§6). New wording C-GRP-08.
 - Brief v1.13 (§0 MVP), glossary (MVP, G56), test plan (REL-11), handbook (doc map, working agreement item 11).

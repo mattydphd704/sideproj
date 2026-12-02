@@ -1,6 +1,6 @@
 # Backlog
 
-Ideas and features deliberately deferred past v1. Moving an item into scope requires TPM approval. When an item is promoted, it either gets a PR-nnn entry in `PR_TRACKER.md` or is added to the brief.
+Ideas and features deliberately deferred past v1 (the MVP, see MVP.md). **B-021 to B-026 are open MVP questions that must be decided before prod (REL-11).** Moving an item into scope requires TPM approval. When an item is promoted, it either gets a PR-nnn entry in `PR_TRACKER.md` or is added to the brief.
 
 | | |
 |---|---|
@@ -27,4 +27,10 @@ Ideas and features deliberately deferred past v1. Moving an item into scope requ
 | B-018 | **Purchase details after Bought** (PR-009): link, store, order number, amount spent; only the claimer sees them. | TPM comment P1-4; deferred 2026-12-02 (G48) | Designed and shown in the dev preview; schema sketch in DATA_SCHEMA §7a. |
 | B-019 | **Item photos** (PR-010): add a photo from the camera, photos or computer, on items and off-list gifts. | TPM comment P2-8; deferred 2026-12-02 (G48) | Needs Cloudflare R2 (AR-10) and an ADR; privacy rules in PR_TRACKER. |
 | B-020 | **Typing a price** on an item (optional, in the group's currency), shown to everyone who can see the item. | TPM, 2026-12-02 (G54) | Until then prices can go in "Describe it"; auto-fill (PR-002) may also fill prices later. |
+| B-021 | **Archive and restore** a group's lists, and **Re-add** from Last season (FR-2.8, FR-7.3, FR-7.4; admin protocol 1.2). | MVP-Q1 (MVP.md §3) | **Decide before prod (REL-11):** in the MVP or after? Recommendation: after the MVP. |
+| B-022 | **Auto-fill** of name, price and picture from links (FR-3.1b, PR-002; needs AR-03). | MVP-Q2 | **Decide before prod (REL-11).** Recommendation: after the MVP. |
+| B-023 | **Change my PIN** (PR-004) and **Sign out / switch person** (PR-006). | MVP-Q3 | **Decide before prod (REL-11).** Recommendation: in the MVP. |
+| B-024 | **Extra protection for 4-digit PINs** (G30: lock a name after 3 lockouts in a day until the organiser resets it). | MVP-Q4 | **Decide before prod (REL-11).** Recommendation: in the MVP. |
+| B-025 | Getting-in details **G31** ("Already here" line on the Join screen) and **G32** (pre-choose "No, I'm new here" in an empty group). | MVP-Q5 | **Decide before prod (REL-11).** Recommendation: keep as built. |
+| B-026 | **Testing as others without real names** (PR-005: test personas or a "view as" preview). | MVP-Q6 | **Decide before prod (REL-11).** Recommendation: after the MVP (test-only). |
 | B-008 | *(Related candidate: PR-008 off-list gifts, private to one giver, in the dev preview.)* **Group ideas.** Members suggest gifts for someone that aren't on that person's list. Hidden from the recipient, and claimable. | Brief Q15 | |

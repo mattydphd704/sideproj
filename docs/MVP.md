@@ -37,15 +37,15 @@
 - **Success criteria:** brief §9.
 
 ## 3. Open questions: in the MVP or after?
-These were in the original brief but haven't been decided for the MVP yet. Each needs a TPM decision before prod (REL-11).
+These were in the original brief but haven't been decided for the MVP yet. Each needs a TPM decision before prod (REL-11). **Tracked in the backlog as B-021 to B-026.**
 | # | Item | Recommendation |
 |---|---|---|
-| MVP-Q1 | **Archive and restore** a group's lists, and **Re-add** from Last season (FR-2.8, FR-7.3, FR-7.4; Section 4) | **After the MVP.** It's a once-a-season clean-up between holidays; the first season works without it. |
-| MVP-Q2 | **Auto-fill** of name, price and picture from links (FR-3.1b, PR-002; needs AR-03) | **After the MVP.** Links work without it; the picture spot shows a placeholder. |
-| MVP-Q3 | **Change my PIN** (PR-004) and **Sign out / switch person** (PR-006) | **In the MVP:** on prod everyone creates their own PIN, but people need a way to change it and to sign out of a shared device. |
-| MVP-Q4 | **Extra protection for 4-digit PINs** (G30: lock a name after 3 lockouts in a day until the organiser resets it) | **In the MVP:** it's a prod security safeguard. |
-| MVP-Q5 | Small Getting-in points G31 ("Already here" line) and G32 (pre-choose "No, I'm new here" in an empty group) | **In the MVP as currently built** unless the TPM wants changes. |
-| MVP-Q6 | Testing as others without real names (PR-005) | **After the MVP:** test-only; prod refuses the shortcuts (G47). |
+| MVP-Q1 (B-021) | **Archive and restore** a group's lists, and **Re-add** from Last season (FR-2.8, FR-7.3, FR-7.4; Section 4) | **After the MVP.** It's a once-a-season clean-up between holidays; the first season works without it. |
+| MVP-Q2 (B-022) | **Auto-fill** of name, price and picture from links (FR-3.1b, PR-002; needs AR-03) | **After the MVP.** Links work without it; the picture spot shows a placeholder. |
+| MVP-Q3 (B-023) | **Change my PIN** (PR-004) and **Sign out / switch person** (PR-006) | **In the MVP:** on prod everyone creates their own PIN, but people need a way to change it and to sign out of a shared device. |
+| MVP-Q4 (B-024) | **Extra protection for 4-digit PINs** (G30: lock a name after 3 lockouts in a day until the organiser resets it) | **In the MVP:** it's a prod security safeguard. |
+| MVP-Q5 (B-025) | Small Getting-in points G31 ("Already here" line) and G32 (pre-choose "No, I'm new here" in an empty group) | **In the MVP as currently built** unless the TPM wants changes. |
+| MVP-Q6 (B-026) | Testing as others without real names (PR-005) | **After the MVP:** test-only; prod refuses the shortcuts (G47). |
 
 ## 4. Post-MVP (after the first push to prod)
 Starting points, all kept in BACKLOG.md and PR_TRACKER.md:
