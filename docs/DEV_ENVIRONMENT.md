@@ -117,3 +117,10 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Deployed version `83b042ad-fafd-41a5-81cf-3206cfa85b63`; `/api/health` answers ok | ✅ |
 | Live Home in light and dark: teal wordmark and Continue button, Fraunces font served by the Worker (200, `font/woff2`), Comment button present, no sideways scroll at 390 px, no page errors | ✅ |
 | Checked without signing in, so no real rows were read | ✅ |
+
+## Review round P4 deploy (2026-12-02, commit `9c745f3`)
+| Check | Result |
+|---|---|
+| Dev database exported before the deploy (outside the repo, G38); no migrations pending | ✅ |
+| Deployed version `46e64c92-7e11-4026-847f-6bed0ce9af85`; `/api/health` ok; live stylesheet has the item-block edge and teal left bar | ✅ |
+| Comments P4-1 to P4-3 resolved through the admin protocol (change set `2026-12-02-p4-comments`, plan reviewed and approved by the TPM, then applied); now waiting for the TPM's re-check | ✅ |
