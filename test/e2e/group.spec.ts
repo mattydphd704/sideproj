@@ -282,7 +282,11 @@ test("[GRP-06] TPM comments round P3: photo on off-list gifts, no photo heading,
   await page.locator("#off-photo").setInputFiles({ name: "lamp.png", mimeType: "image/png", buffer: png });
   await expect(off.getByRole("img", { name: "Photo of Lamp" })).toBeVisible();
   await off.getByRole("button", { name: "Save" }).click();
-  await expect(ann.getByRole("img", { name: "Photo of Lamp" })).toBeVisible();
+  // Round P4: no thumbnails on My claims; the photo shows in the item pop-up only.
+  await expect(ann.getByRole("img", { name: "Photo of Lamp" })).toHaveCount(0);
+  await ann.getByRole("button", { name: "Lamp" }).click();
+  await expect(page.getByRole("dialog", { name: "Lamp" }).getByRole("img", { name: "Photo of Lamp" })).toBeVisible();
+  await page.keyboard.press("Escape");
   // Claimed first; ticking Bought moves an item into the Bought group below.
   const titles = () => ann.locator("li h3").allInnerTexts();
   const before = await titles();
@@ -306,4 +310,28 @@ test("[GRP-06] TPM comments round P3: photo on off-list gifts, no photo heading,
   await ann.locator("li", { hasText: first }).getByRole("switch", { name: "Bought" }).uncheck();
   expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(animated); // no new animations
   expect((await titles())[0]).toContain(first);
+});
+
+test("[GRP-07] TPM comments round P4: no list thumbnails on Everyone and My claims, gift icon in the pop-up, bigger names, item edge", async ({ page, request }) => {
+  const g = await seed.group("Edge Family");
+  await othersJoin(request, g.display, ["Ann", "Ben"]);
+  await joinAs(page, g.display, "Pat");
+  await page.getByRole("button", { name: "Everyone" }).click();
+  const ann = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "Ann" }) });
+  await expect(ann.locator("li").first()).toBeVisible();
+  await expect(ann.locator("li img, li [role=img]")).toHaveCount(0); // no thumbnails in the list
+  // Every item block has a clear edge and a teal bar on the left.
+  const edge = await ann.locator("li.item-block").first().evaluate((el) => { const c = getComputedStyle(el); return { left: parseFloat(c.borderLeftWidth), color: c.borderLeftColor }; });
+  expect(edge.left).toBeGreaterThanOrEqual(4);
+  expect(edge.color).toBe("rgb(31, 78, 91)");
+  // Names are larger (24 px).
+  expect(await ann.getByRole("heading", { name: "Ann" }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
+  // An item without a photo shows a gift icon in its pop-up, and no "picture" placeholder.
+  await ann.getByRole("button", { name: "Sample: Cookbook" }).first().click();
+  const pop = page.getByRole("dialog", { name: "Sample: Cookbook" });
+  await expect(pop.locator("svg.lucide-gift")).toBeVisible();
+  await expect(pop.getByRole("img", { name: "Picture from the link" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "My claims" }).click();
+  await expect(page.locator("main li img, main li [role=img]")).toHaveCount(0);
 });

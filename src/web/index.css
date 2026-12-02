@@ -172,3 +172,6 @@ body.has-tabbar .review-banner { top: 0; }
 
 /* Home wordmark (G57, C-HOME-01). */
 .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--primary); font-variation-settings: "SOFT" 50, "opsz" 72; }
+
+/* Item blocks (GR-9, TPM comment round P4): a clearer edge and a teal bar on the left so items stand apart. */
+.item-block { border-color: color-mix(in oklab, var(--input) 55%, var(--card)); border-left: 4px solid var(--primary); }

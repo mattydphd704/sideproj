@@ -174,12 +174,18 @@ function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
   if (it.photo) {
     return <img src={it.photo} alt={t("C-ITEM-30", { title: it.title })} className={cn("shrink-0 rounded-md object-cover", size === "lg" ? "h-48 w-full" : "size-16")} />;
   }
+  // Item pop-up with no photo: a present with a bow (TPM comment, round P4), decorative only.
+  if (size === "lg") {
+    return (
+      <div aria-hidden="true" className="bg-surface text-primary flex h-40 w-full shrink-0 items-center justify-center rounded-md">
+        <Gift className="size-14" strokeWidth={1.5} />
+      </div>
+    );
+  }
   return (
     <div role="img" aria-label={t("C-ITEM-27")} title={t("C-ITEM-27")}
-      className={cn("bg-surface text-muted-foreground flex shrink-0 flex-col items-center justify-center rounded-md",
-        size === "lg" ? "h-40 w-full gap-1 text-xs" : "size-16")}>
-      <ImageIcon className={size === "lg" ? "size-8" : "size-5"} aria-hidden />
-      {size === "lg" && <span>{t("C-ITEM-27")}{it.links[0] && hostOf(it.links[0]) ? ` · ${hostOf(it.links[0])}` : ""}</span>}
+      className="bg-surface text-muted-foreground flex size-16 shrink-0 flex-col items-center justify-center rounded-md">
+      <ImageIcon className="size-5" aria-hidden />
     </div>
   );
 }
@@ -195,7 +201,7 @@ function PersonSection({ id, name, meta, children, footer }: { id: string; name:
     <Card className="gap-3 py-4"><CardContent className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-primary text-xl font-bold leading-tight">{name}</h2>
+          <h2 className="text-primary text-2xl font-bold leading-tight">{name}</h2>
           {meta && <p className="text-muted-foreground text-sm">{meta}</p>}
         </div>
         <Button size="icon" variant="ghost" aria-expanded={open} aria-controls={bodyId} aria-label={`${t(open ? "C-GRP-06" : "C-GRP-07")}: ${name}`} title={t(open ? "C-GRP-06" : "C-GRP-07")} onClick={() => setOpen(!open)}>
@@ -219,7 +225,7 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
     </span>
   );
   return (
-    <li className={cn("bg-card rounded-lg border", dim && "opacity-60")}
+    <li className={cn("item-block bg-card rounded-lg border", dim && "opacity-60")}
       data-motion-id={motionId}>
       <div className="flex items-start gap-3.5 px-4 py-3.5">
         {thumb}
@@ -528,7 +534,7 @@ function EveryoneTab() {
                 {items.map((it) => {
                   const taken = it.status === "removed" || ctx.s.claims.some((c) => c.itemId === it.id && c.claimerId !== ctx.me.id);
                   return (
-                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={taken} onOpen={() => ctx.open("item", it.id)} thumb={<Thumb it={it} />}
+                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={taken} onOpen={() => ctx.open("item", it.id)}
                       badges={it.privateFor ? <Badge variant="outline">{t("C-ALL-16")}</Badge> : undefined}
                       actions={<ClaimLine it={it} />} />
                   );
@@ -689,7 +695,7 @@ function ClaimsTab() {
                   const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
                   const d = c.details;
                   return (
-                    <ItemBlock key={it.id} motionId={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)} thumb={<Thumb it={it} />}
+                    <ItemBlock key={it.id} motionId={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)}
                       badges={(it.privateFor || updated || it.status === "removed") ? <>
                         {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
                         {updated && <Badge>{t("C-CLM-06")}</Badge>}

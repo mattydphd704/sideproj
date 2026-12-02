@@ -710,14 +710,14 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 |---|---|---|
 | **Who's shown** | Every **joined** person except you (FR-5.8), A–Z; sections never disappear, an empty one says so | C-ALL-01, C-ALL-02 |
 | **Which items** | Only items you're allowed to see (FR-3.2): "only these people" items are invisible to everyone else, with no hint they exist (VIS-02). Current and removed items; not archived ones (Section 4) | — |
-| **Item block** | Picture spot (auto-fill later), bold name, ★, link with site name (clickable), "Describe it" text (G51) | C-ITEM-27, C-LIST-05 |
+| **Item block** | Bold name, ★, link with site name (clickable), "Describe it" text (G51); **no picture in the list** (P4-2): the picture, or a gift icon, shows in the item pop-up | C-LIST-05 |
 | **State line** | Available: **I'll get this**. Yours: **You're getting this**. Someone else's: **[Name] is getting this**, greyed. Removed by the owner: **Removed by [Name]**, greyed, can't be picked (FR-7.1) | C-ALL-03 to 06 |
 | **Your off-list gifts** | Gifts you added for this person (FR-5.9) appear in their section **for you only**, marked "Not on their list" | C-ALL-16 |
 | **Freshness** | Your own action shows instantly; others' within 5 s; latest on every tab switch (G50) | — |
 | **Didn't load** | C-GRP-08 with Try again | C-GRP-08, C-LIST-26 |
 
 ## 4.2 Item pop-up (centred; from Everyone, My claims and My list)
-Picture spot; **whose list** (C-ALL-14); the item type and its meaning (C-ITEM-05 to 08); "Describe it" text; **each link** with its site name and address, clickable (C-ALL-07); note that price and picture come with auto-fill (C-ALL-17); and the same state line / action as the item block. Off-list gifts show C-OFF-02 instead of the type.
+The item's picture, or a present-with-bow icon when there is none (P4-2); **whose list** (C-ALL-14); the item type and its meaning (C-ITEM-05 to 08); "Describe it" text; **each link** with its site name and address, clickable (C-ALL-07); note that price and picture come with auto-fill (C-ALL-17); and the same state line / action as the item block. Off-list gifts show C-OFF-02 instead of the type.
 
 ## 4.3 "I'll get this" (T-32 to T-34)
 1. Tap **I'll get this** → the server checks fair share (**G45**): would you then have **3 or more and 60% or more** of this person's items, and do they have **5 or more** items (current, on their list, that you can see; off-list gifts never count)?
@@ -753,7 +753,7 @@ Picture spot; **whose list** (C-ALL-14); the item type and its meaning (C-ITEM-0
 |---|---|---|
 | **Sections** | Every joined person except you, A–Z, even with nothing claimed ("Nothing yet."); bold "For [Name]" with "n items · m bought"; collapse hides items only | C-CLM-01 to 03, 16 to 18, 23; C-GRP-06/07 |
 | **Order inside** | Still to buy first, then "Bought (n)"; each part starred first, then newest | C-CLM-28, 29 |
-| **Item block** | Picture spot, bold name (opens the item pop-up, P2-1), link, "Describe it"; badges **Updated** (with "Got it"), **Removed by [Name]** (with its note), **Not on their list** | C-CLM-06 to 10, C-ALL-16 |
+| **Item block** | Bold name (opens the item pop-up, P2-1; no picture in the list, P4-2), link, "Describe it"; badges **Updated** (with "Got it"), **Removed by [Name]** (with its note), **Not on their list** | C-CLM-06 to 10, C-ALL-16 |
 | **Bought** | Switch; only you ever see it (FR-5.5); the item glides to/from the Bought group (reduced motion: instant) | C-CLM-04 |
 | **I'm not getting this** | Releases it. If it's **bought** or an **off-list gift**: "Are you sure?" with **Yes, remove from my claimed list for [Name]** / **No, keep as claimed for [Name]** (P2-4); off-list gifts are deleted (C-CLM-21) | C-CLM-05, 15, 19 to 21, 26, 27 |
 | **Add something not on [Name's] list** | Form: **What is it?**, **Link** (optional), **Describe it** (optional) — the same fields as items (G51); C-OFF-02 note; saved straight into your claims; only you ever see it; never counts for fair share (FR-5.9) | C-CLM-22, C-OFF-01 to 03, C-ITEM-03/04/09/13 |
@@ -858,6 +858,14 @@ Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Dec
 | P2-7 | (TPM decision) Fair-share threshold | Warning on "I'll get this" and the My claims reminder only when the person has **5 or more items** and you'd have **3 or more and 60% or more** of them (G45). Replaces FR-6.3's "waiting givers" rule. Samples: one person now has 5 items, 2 of them yours, so the next one triggers it. **Reset preview** to see the new samples. |
 | P2-8 | Add item: "add a photo" from the camera roll or computer | **New candidate feature PR-010:** "Add a photo" in the add/edit form (phones offer camera or photo library; computers a file picker), with Change photo and Remove photo. The photo replaces the link picture on the item and in its pop-up. Preview: shrunk to a small JPEG and kept in the browser only. |
 | P2-9 | Purchase details: example text, not real text to delete | The link box no longer starts filled with the item's link; all boxes start empty with example text as placeholders (C-BUY-14 to 16). |
+
+## 2.0d TPM review round P4 (comments on dev after the brand theme G57, 2026-12-02): changes made
+| # | Comment / request | Change |
+|---|---|---|
+| P4-1 | Everyone (whole app): "Increase the border contrast around items so it more clearly delineates between different items; consider a small design element on the left" | Every item block (My list, Everyone, My claims) has a stronger edge and a **4 px teal bar on its left side** (GR-9). |
+| P4-2 | My claims and Everyone: remove the thumbnail from items in the list; show the picture only in the item pop-up if there is one, otherwise a present with a bow like on My list | Items on **Everyone and My claims** show no picture spot. The **item pop-up** shows the photo when there is one, otherwise a teal **gift icon** (decorative). My list keeps its picture spot. |
+| P4-3 | My claims: "Update all names to larger font size" | Person names on My claims ("For Adam") and Everyone (same section header, GR-1) are now 24 px (were 20 px). |
+Tests: GRP-06 updated (off-list photo now in the pop-up, not the list); new GRP-07.
 
 ## 2.0c TPM review round P3 (2026-12-02): changes made
 | # | Comment / request | Change |

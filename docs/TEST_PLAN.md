@@ -277,6 +277,7 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
 | GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked, with a gliding animation that's skipped under reduced motion (P3-6) | ✅ |
+| GRP-07 | TPM comments round P4: no list pictures on Everyone and My claims; gift icon in the pop-up when there is no photo; person names 24 px; item blocks with a 4 px teal left bar | P4-1–P4-3 | ✅ |
 | GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 
@@ -443,7 +444,7 @@ Every requirement must map to at least one test before v1 ships.
 | FR-4 Dashboard | DSH-01–03, VIS-01–10; FR-4.4/4.5 in the preview: GRP-02, GRP-04 |
 | FR-5 Claiming | CLM-01–13, VIS-03–05; FR-5.3/5.4 in the preview: GRP-02, GRP-04 |
 | FR-6 Fair share | FS-01–04, FS-06–08 (G45), PR-003; shown in the preview: GRP-02 |
-| FR-5.9 Off-list gifts | OFF-01–02 (planned); preview: GRP-04, GRP-06 |
+| FR-5.9 Off-list gifts | OFF-01–02 (planned); preview: GRP-04, GRP-06, GRP-07 |
 | FR-7 Delete, archive, restore | LIF-01–12, SCH-10–11, SCH-17, VIS-06–08 |
 | NFR-1 Mobile | E2E-08 |
 | NFR-2 Atomic claims | CLM-01–05, CLM-13 |

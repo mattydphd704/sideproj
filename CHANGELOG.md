@@ -4,6 +4,12 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Review round P4 on dev (2026-12-02): 3 TPM comments fixed
+- **P4-1** Item blocks everywhere: clearer edge and a teal bar on the left.
+- **P4-2** Everyone and My claims: no picture in the list; the item pop-up shows the photo, or a gift icon when there is none.
+- **P4-3** Person names on My claims and Everyone are larger (24 px).
+- Tests: GRP-06 updated, new GRP-07. UI_INTERACTION_MAPS §2.0d, §4.1, §4.2, §5.1 and VISUAL_DESIGN.md updated.
+
 ### Brand theme built (2026-12-02, G57 approved)
 - New look across the app: deep teal palette for light and dark mode, Fraunces heading font (self-hosted, AR-11 granted), pill buttons, flat cards, soft filled fields, teal tabs and person names, larger picture spots, 20 px side margins, "Gift Lists" wordmark on Home (C-HOME-01). Changes live in the theme tokens and shared components; no screen's content changed.
 - **Nothing lost:** accessibility-tree snapshots of 19 screens and states in light and dark mode are identical before and after, apart from the new wordmark (VISUAL_DESIGN.md §7).
