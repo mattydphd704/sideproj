@@ -226,3 +226,42 @@ test("[GRP-04] TPM comments round P1: pictures, centred details, off-list gifts,
   await expect(annSection.getByRole("status")).toHaveCount(0);
   await expectNoSideScroll(page);
 });
+
+test("[GRP-05] TPM comments round P2b: add a photo to an item; purchase details start empty with example text", async ({ page, request }) => {
+  const g = await seed.group("Photo Family");
+  await othersJoin(request, g.display, ["Ann", "Ben"]);
+  await joinAs(page, g.display, "Pat");
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  const sheet = page.getByRole("dialog", { name: "Add item" });
+  await sheet.getByLabel("What is it?").fill("Mug");
+  await sheet.getByLabel("Or describe it").fill("A big blue mug");
+  // A tiny real PNG (2 × 2 pixels), as if chosen from the photo library.
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
+  await page.locator("#item-photo").setInputFiles({ name: "mug.png", mimeType: "image/png", buffer: png });
+  await expect(sheet.getByRole("img", { name: "Photo of Mug" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Change photo" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Save" }).click();
+  const photo = page.getByRole("img", { name: "Photo of Mug" });
+  await expect(photo).toBeVisible();
+  expect(await photo.getAttribute("src")).toMatch(/^data:image\/jpeg;base64,/); // shrunk and kept in this browser
+  await page.reload();
+  await expect(page.getByRole("img", { name: "Photo of Mug" })).toBeVisible();
+  // Not a picture: refused politely.
+  await page.getByRole("button", { name: "Edit" }).first().click();
+  await page.locator("#item-photo").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+  await expect(page.getByText("That file isn't a picture we can use. Try a JPEG or PNG.")).toBeVisible();
+  await page.getByRole("dialog", { name: "Edit item" }).getByRole("button", { name: "Remove photo" }).click();
+  await page.getByRole("dialog", { name: "Edit item" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("img", { name: "Photo of Mug" })).toHaveCount(0);
+
+  // Purchase details: empty boxes with example text only (placeholders), nothing to delete first.
+  await page.getByRole("button", { name: "My claims" }).click();
+  const anyBought = page.locator("li", { has: page.getByRole("switch", { name: "Bought" }) }).first();
+  await anyBought.getByRole("switch", { name: "Bought" }).check();
+  await anyBought.getByRole("button", { name: /Add details|Edit details/ }).click();
+  const buy = page.getByRole("dialog", { name: "Purchase details" });
+  await expect(buy.getByLabel("Link to what you bought")).toHaveValue("");
+  await expect(buy.getByLabel("Link to what you bought")).toHaveAttribute("placeholder", "e.g. https://www.store.com/item");
+  await expect(buy.getByLabel("Order or confirmation number")).toHaveAttribute("placeholder", "e.g. 112-4455667");
+  await expect(buy.getByLabel(/Amount spent/)).toHaveAttribute("placeholder", "e.g. 24.99");
+});

@@ -608,6 +608,8 @@ Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Dec
 | P2-5 | Item names more prominent everywhere; clearer separation between items and their actions | Each item is its own bordered block (shadcn card pattern): a larger, bold name (still a heading), details, then its actions in a separate strip. Everyone, My list and My claims. |
 | P2-6 | Person's names more prominent; collapse/expand that hides only the items | Larger, bold names, with a collapse control beside the name (Hide items / Show items). The name and its count stay visible. Applied in My claims and on Everyone. |
 | P2-7 | (TPM decision) Fair-share threshold | Warning on "I'll get this" and the My claims reminder only when the person has **5 or more items** and you'd have **3 or more and 60% or more** of them (G45). Replaces FR-6.3's "waiting givers" rule. Samples: one person now has 5 items, 2 of them yours, so the next one triggers it. **Reset preview** to see the new samples. |
+| P2-8 | Add item: "add a photo" from the camera roll or computer | **New candidate feature PR-010:** "Add a photo" in the add/edit form (phones offer camera or photo library; computers a file picker), with Change photo and Remove photo. The photo replaces the link picture on the item and in its pop-up. Preview: shrunk to a small JPEG and kept in the browser only. |
+| P2-9 | Purchase details: example text, not real text to delete | The link box no longer starts filled with the item's link; all boxes start empty with example text as placeholders (C-BUY-14 to 16). |
 
 ## 2.1 Wording (placeholder, for comments)
 Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in Section 1; UI-13 keeps this table and `copy.ts` identical. `{whose}` is a name in its possessive form ("Adam's", "Christina & Kids'").
@@ -700,6 +702,12 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-ITEM-25 | Edit note (FR-5.7) | People who are getting this will see that you changed it. |
 | C-ITEM-26 | Error: no link or description | Add a link or describe it. |
 | C-ITEM-27 | Picture placeholder (until auto-fill, PR-002) | Picture from the link |
+| C-ITEM-28 | Photo label and button (PR-010) | Add a photo |
+| C-ITEM-29 | Photo helper | From your camera, photos or computer. It's shown instead of the picture from the link. |
+| C-ITEM-30 | Photo description for screen readers | Photo of {title} |
+| C-ITEM-31 | Toast: not a usable picture | That file isn't a picture we can use. Try a JPEG or PNG. |
+| C-ITEM-32 | Button when a photo is set | Change photo |
+| C-ITEM-33 | Button | Remove photo |
 
 ### Everyone (T-30 to T-34)
 | ID | Element | Text |
@@ -773,3 +781,6 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-BUY-11 | Error: amount | Enter an amount like 24.99. |
 | C-BUY-12 | Summary under the item | Bought at {store} |
 | C-BUY-13 | Summary under the item | Order {order} |
+| C-BUY-14 | Placeholder (example only, TPM comment P2) | e.g. https://www.store.com/item |
+| C-BUY-15 | Placeholder | e.g. 112-4455667 |
+| C-BUY-16 | Placeholder | e.g. 24.99 |

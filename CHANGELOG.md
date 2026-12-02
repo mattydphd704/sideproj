@@ -10,6 +10,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - Item pop-up opens from My claims too; "Are you sure?" with "Yes, remove from my claimed list for [Name]" / "No, keep as claimed for [Name]".
 - Design: items as bordered blocks with bold, larger names and a separate action strip; bold person names with collapse/expand (items only).
 - Samples: one person has 5 items so the new threshold can be seen (Reset preview). Log: UI_INTERACTION_MAPS §2.0b. Tests GRP-02, GRP-04 updated.
+- **Add a photo** to an item (candidate **PR-010**; preview keeps a small copy in the browser; the real build needs R2 storage and an access request). Purchase details start empty with example text (placeholders). Test GRP-05.
 
 ### Changed: TPM review round P1, 8 comments on the dev preview (2026-12-01)
 - Picture spot on items (real pictures with auto-fill, PR-002); item details as a centred pop-up with more details.

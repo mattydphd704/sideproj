@@ -3,7 +3,7 @@
 // this browser (src/web/preview/store.ts) so the TPM can walk every mapped step and comment on it.
 import * as React from "react";
 import { toast } from "sonner";
-import { ChevronDown, Gift, ImageIcon, Link2, Plus, Receipt, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
+import { Camera, ChevronDown, Gift, ImageIcon, Link2, Plus, Receipt, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent } from "../components/ui/card";
@@ -15,7 +15,7 @@ import { t, type CopyId } from "../copy";
 import { api, type Me, type Members } from "../lib/api";
 import { groupPath, lastGroup, navigate, type GroupSheet, type GroupTab } from "../lib/router";
 import { cn } from "../lib/utils";
-import { canSee, daysLeft, fairShare, newId, possessive, usePreview, type Person, type PItem, type PreviewState, type PurchaseDetails } from "../preview/store";
+import { canSee, daysLeft, fairShare, newId, possessive, shrinkPhoto, usePreview, type Person, type PItem, type PreviewState, type PurchaseDetails } from "../preview/store";
 
 type Ctx = {
   groupId: string; tab: GroupTab; people: Person[]; me: Person; byId: Map<string, Person>; currency: string;
@@ -171,6 +171,9 @@ function Confirm({ title, body, action, cancel, destructive, onConfirm, onCancel
 
 /** Picture spot (TPM comment): a real picture comes from the link once auto-fill is built (PR-002). */
 function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
+  if (it.photo) {
+    return <img src={it.photo} alt={t("C-ITEM-30", { title: it.title })} className={cn("shrink-0 rounded-md border object-cover", size === "lg" ? "h-48 w-full" : "size-14")} />;
+  }
   return (
     <div role="img" aria-label={t("C-ITEM-27")} title={t("C-ITEM-27")}
       className={cn("bg-muted text-muted-foreground flex shrink-0 flex-col items-center justify-center rounded-md border",
@@ -367,6 +370,13 @@ function ItemForm({ itemId }: { itemId?: string }) {
   const [visibility, setVisibility] = React.useState(existing?.visibility ?? "everyone");
   const [visibleTo, setVisibleTo] = React.useState<string[]>(existing?.visibleTo ?? []);
   const [starred, setStarred] = React.useState(existing?.starred ?? false);
+  const [photo, setPhoto] = React.useState<string | null>(existing?.photo ?? null);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const pickPhoto = async (f: File | undefined) => {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { toast(t("C-ITEM-31")); return; }
+    try { setPhoto(await shrinkPhoto(f)); } catch { toast(t("C-ITEM-31")); }
+  };
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const others = ctx.people.filter((p) => !p.me && p.joined); // only joined people can be chosen (FR-5.8)
   const maxLinks = mode === "exact" ? 1 : 5;
@@ -379,7 +389,7 @@ function ItemForm({ itemId }: { itemId?: string }) {
     if (visibility === "some" && !visibleTo.length) e.people = t("C-ITEM-24");
     setErrors(e);
     if (Object.keys(e).length) { document.getElementById(Object.keys(e)[0] === "title" ? "item-title" : Object.keys(e)[0] === "links" ? "item-link-0" : "item-vis-some")?.focus(); return; }
-    const data = { title: title.trim(), mode, links: cleanLinks, description: description.trim(), notes: notes.trim(), visibility, visibleTo: visibility === "some" ? visibleTo : [], starred, updatedAt: Date.now() } as const;
+    const data = { title: title.trim(), mode, links: cleanLinks, description: description.trim(), notes: notes.trim(), visibility, visibleTo: visibility === "some" ? visibleTo : [], starred, photo, updatedAt: Date.now() } as const;
     ctx.update((s) => existing
       ? { ...s, items: s.items.map((i) => (i.id === existing.id ? { ...i, ...data, visibleTo: [...data.visibleTo] } : i)) }
       : { ...s, items: [...s.items, { ...data, visibleTo: [...data.visibleTo], links: [...data.links], id: newId(), ownerId: ctx.me.id, status: "active", removedAt: null, sample: false }] });
@@ -439,6 +449,16 @@ function ItemForm({ itemId }: { itemId?: string }) {
         )}
         <FieldError id="item-people-err">{errors.people}</FieldError>
       </fieldset>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">{t("C-ITEM-28")}</span>
+        {photo && <img src={photo} alt={t("C-ITEM-30", { title: title || t("C-ITEM-04") })} className="h-40 w-full rounded-md border object-cover" />}
+        <input ref={fileRef} id="item-photo" type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+        <div className="flex gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Camera />{t(photo ? "C-ITEM-32" : "C-ITEM-28")}</Button>
+          {photo && <Button type="button" size="sm" variant="ghost" onClick={() => setPhoto(null)}><Trash2 />{t("C-ITEM-33")}</Button>}
+        </div>
+        <p className="text-muted-foreground text-xs">{t("C-ITEM-29")}</p>
+      </div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--brand)]" checked={starred} onChange={(e) => setStarred(e.target.checked)} /><Star className="size-4" aria-hidden />{t("C-ITEM-18")}</label>
       {existing && <p className="text-muted-foreground text-xs">{t("C-ITEM-25")}</p>}
       <Button onClick={save}>{t("C-ITEM-19")}</Button>
@@ -687,7 +707,8 @@ function ClaimsTab() {
 /** What I bought, where, for how much (PR-009). Only the claimer ever sees it. */
 function PurchaseForm({ it, initial, onClose, onSave }: { it: PItem; initial?: PurchaseDetails; onClose: () => void; onSave: (d: PurchaseDetails) => void }) {
   const ctx = useG();
-  const [d, setD] = React.useState<PurchaseDetails>(initial ?? { url: it.links[0] ?? "", store: "", order: "", amount: "" });
+  // Starts empty, with example text as placeholders only (TPM comment P2: nothing to delete first).
+  const [d, setD] = React.useState<PurchaseDetails>(initial ?? { url: "", store: "", order: "", amount: "" });
   const [err, setErr] = React.useState("");
   const field = (k: keyof PurchaseDetails) => ({ value: d[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setD({ ...d, [k]: e.target.value }); if (k === "amount") setErr(""); } });
   const save = () => {
@@ -699,12 +720,12 @@ function PurchaseForm({ it, initial, onClose, onSave }: { it: PItem; initial?: P
     <Sheet centered title={t("C-BUY-03")} onClose={onClose}>
       <p className="text-sm font-medium">{it.title}</p>
       <p className="text-muted-foreground text-xs">{t("C-BUY-09")}</p>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-url">{t("C-BUY-04")}</Label><Input id="buy-url" type="url" inputMode="url" placeholder="https://" {...field("url")} /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-url">{t("C-BUY-04")}</Label><Input id="buy-url" type="url" inputMode="url" placeholder={t("C-BUY-14")} {...field("url")} /></div>
       <div className="flex flex-col gap-1.5"><Label htmlFor="buy-store">{t("C-BUY-05")}</Label><Input id="buy-store" maxLength={80} placeholder={t("C-BUY-06")} {...field("store")} /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-order">{t("C-BUY-07")}</Label><Input id="buy-order" maxLength={80} {...field("order")} /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-order">{t("C-BUY-07")}</Label><Input id="buy-order" maxLength={80} placeholder={t("C-BUY-15")} {...field("order")} /></div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="buy-amount">{t("C-BUY-08", { currency: ctx.currency })}</Label>
-        <Input id="buy-amount" inputMode="decimal" placeholder="24.99" aria-invalid={!!err} aria-describedby="buy-amount-err" {...field("amount")} />
+        <Input id="buy-amount" inputMode="decimal" placeholder={t("C-BUY-16")} aria-invalid={!!err} aria-describedby="buy-amount-err" {...field("amount")} />
         <FieldError id="buy-amount-err">{err}</FieldError>
       </div>
       <Button onClick={save}>{t("C-ITEM-19")}</Button>

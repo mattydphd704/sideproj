@@ -268,6 +268,7 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove, 90 days left, restore; Last season re-add | ✅ |
 | GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
+| GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 
 ### 2.11 Dashboard (DSH): 🟡
@@ -460,11 +461,11 @@ Every requirement must map to at least one test before v1 ships.
 | PROTO (prototype walkthroughs) | 15 | 15 | 0 | 0 |
 | ADM (admin protocol) | 20 | 19 | 1 | 0 |
 | REV (dev review comments) | 10 | 10 | 0 | 0 |
-| GRP (preview screens) + ID-26 | 5 | 5 | 0 | 0 |
+| GRP (preview screens) + ID-26 | 6 | 6 | 0 | 0 |
 | ITM / VIS / CLM-API / FS / LIF / DSH | 49 | 0 | 49 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
 | DEV | 7 | 1 | 0 | 6 |
-| **Total automated** | **216** | **145** | **64** | **7** |
+| **Total automated** | **217** | **146** | **64** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

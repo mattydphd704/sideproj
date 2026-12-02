@@ -20,6 +20,8 @@ export type PItem = {
    * person's list. Only `privateFor` (the giver) ever sees it; the person it's for never does.
    */
   privateFor?: string | null;
+  /** A photo the owner added (TPM comment, PR-010). Preview: shrunk to a small JPEG kept in this browser. */
+  photo?: string | null;
 };
 /** What the giver bought (TPM comment, PR-009). Only the claimer sees it, like "Bought" (FR-5.5). */
 export type PurchaseDetails = { url: string; store: string; order: string; amount: string };
@@ -140,3 +142,19 @@ export function usePreview(groupId: string, people: Person[] | null) {
 }
 
 export const newId = uid;
+
+/**
+ * Shrinks a chosen photo to at most 480 px on its longest side, as a JPEG data URL, so the preview
+ * stays small in browser storage (PR-010). The real build will store photos on the server instead.
+ */
+export async function shrinkPhoto(file: File, max = 480): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = url; });
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } finally { URL.revokeObjectURL(url); }
+}

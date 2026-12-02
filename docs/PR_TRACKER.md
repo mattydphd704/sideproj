@@ -18,6 +18,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 | PR-006 | Switch person or sign out on a shared browser | proposed | TPM, 2026-12-01 (test workaround W3, G41) | — | Resolve before prod (REL-09) |
 | PR-008 | Off-list gifts: track something for a person that isn't on their list, visible only to you | in-test (preview) | TPM comment P1-3, 2026-12-01 | — | Shown on dev preview; decide after review |
 | PR-009 | Purchase details after Bought: link, store, order number, amount | in-test (preview) | TPM comment P1-4, 2026-12-01 | — | Shown on dev preview; decide after review |
+| PR-010 | Item photos: the owner adds a photo from their camera, photos or computer | in-test (preview) | TPM comment P2-8, 2026-12-02 | — | Shown on dev preview; needs file storage to build for real (new access request) |
 | PR-007 | Adding people already joined (no PIN) instead of letting them join | proposed | TPM, 2026-12-01 (test/beta workaround W4, G42) | — | Resolve or accept before prod (REL-09) |
 
 ---
@@ -139,3 +140,17 @@ Candidate features that are built and tested as their own scenario, with a test 
 **Rules to confirm:** amounts are stored like prices (whole number of the smallest unit plus currency, G16); details stay with the claim when an item is changed, removed or archived, and go with it when the claim is released (after the confirmation, P1-8); possibly a per-person total spent later.
 
 **Scenarios to test:** add and edit details; amount checks; only the claimer receives them (API); releasing asks first and removes them.
+
+## PR-010: Item photos *(TPM comment P2-8)*
+
+**Idea.** When adding or editing an item, the owner can **Add a photo** from their camera, photo library or computer. The photo is shown on the item and in its pop-up, instead of the picture auto-fill would take from the link (PR-002).
+
+**Preview (now):** the photo is shrunk to at most 480 px as a JPEG and kept in the browser only.
+
+**To build for real (decisions needed):**
+- **Storage:** photos can't live in D1. The natural fit is **Cloudflare R2** (object storage), which needs a new architecture decision and an **access request** (R2 on the account, Workers Paid plan or Free tier limits checked).
+- **Limits:** maximum file size (e.g. 5 MB before shrinking), types (JPEG, PNG, HEIC from iPhones, WebP), one photo per item to start.
+- **Privacy:** photos follow the item's visibility (only people who can see the item get its photo, NFR-5); strip location and camera data (EXIF) before storing; deleted with the item (FR-7.2) and archived with it.
+- **Cost:** within R2's free allowance at v1 scale (to verify).
+
+**Scenarios to test:** add, change and remove a photo; a non-picture refused; a large photo shrunk; a hidden item's photo never reaches people it's hidden from (API); location data removed.

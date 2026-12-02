@@ -175,6 +175,12 @@ export const COPY = {
   "C-ITEM-25": "People who are getting this will see that you changed it.",
   "C-ITEM-26": "Add a link or describe it.",
   "C-ITEM-27": "Picture from the link",
+  "C-ITEM-28": "Add a photo",
+  "C-ITEM-29": "From your camera, photos or computer. It's shown instead of the picture from the link.",
+  "C-ITEM-30": "Photo of {title}",
+  "C-ITEM-31": "That file isn't a picture we can use. Try a JPEG or PNG.",
+  "C-ITEM-32": "Change photo",
+  "C-ITEM-33": "Remove photo",
   // Everyone (T-30 to T-34)
   "C-ALL-01": "Everyone",
   "C-ALL-02": "Nothing on {whose} list yet.",
@@ -236,6 +242,9 @@ export const COPY = {
   "C-BUY-11": "Enter an amount like 24.99.",
   "C-BUY-12": "Bought at {store}",
   "C-BUY-13": "Order {order}",
+  "C-BUY-14": "e.g. https://www.store.com/item",
+  "C-BUY-15": "e.g. 112-4455667",
+  "C-BUY-16": "e.g. 24.99",
 } as const;
 
 export type CopyId = keyof typeof COPY;

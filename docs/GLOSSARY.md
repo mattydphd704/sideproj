@@ -133,6 +133,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
 | **Joined via** | How a member became joined: `pin` or `admin` (G42). Recorded once and never changed (B2, C2). |
 | **Off-list gift** | *(Candidate, PR-008)* Something a giver tracks for a person that isn't on that person's list. Only the giver can see it; it doesn't count for fair share. |
+| **Item photo** | *(Candidate, PR-010)* A photo the owner adds to an item from their camera, photos or computer. Shown instead of the picture from the link. |
 | **Purchase details** | *(Candidate, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
 | **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. Not allowed on prod. |
 | **Beta** | The phase where the TPM's family use the dev app with real data (TEST_PLAN §2.16a). |
@@ -453,4 +454,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G43 | Off-list gifts (TPM comment P1-3) | **In preview as candidate PR-008**; private to the giver, never counted for fair share. Brief updated if accepted. |
 | G44 | Purchase details (TPM comment P1-4) | **In preview as candidate PR-009**; private to the claimer like Bought. Brief updated if accepted. |
 | G45 | Fair-share threshold | **TPM, 2026-12-02:** warn only when the person has 5+ items and the claimer would have 3+ and 60%+ of them (5 → 3, 10 → 6). Replaces the waiting-givers rule; the buffer setting (G3) no longer applies. The reminder in My claims is one line. |
+| G46 | Item photos (TPM comment P2-8) | **In preview as candidate PR-010**; building it for real needs file storage (R2) and an access request. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |
