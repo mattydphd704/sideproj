@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Decided: candidate features (Q32, G48, 2026-12-02)
+- **Off-list gifts (PR-008) join v1** as brief FR-5.9 (built with Section 3).
+- **Purchase details (PR-009) and item photos (PR-010) wait until after v1** (backlog B-018, B-019); R2 (AR-10) isn't needed for v1. They stay in the dev preview for now.
+- Brief v1.7, PR tracker (new status `deferred`), backlog, glossary G48, test plan, schema, architecture, task map and handbook updated.
+
 ### Changed: TPM review round P3 (2026-12-02)
 - P3-6 (re-opened): moving an item between "still to buy" and "Bought" now glides (FLIP animation, 380 ms; the switch responds instantly; instant under reduced motion). A first attempt with the browser's View Transitions made the switch flicker back for a moment; the tests caught it before release.
 - Photo option on off-list gifts too (one shared photo control, same rules); the "Add a photo" heading removed everywhere.

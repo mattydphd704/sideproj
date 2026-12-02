@@ -134,9 +134,9 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Review comment** | A change request, question or bug the TPM leaves on the dev app with the Comment button, tied to a screen (and element, where there is one). Open → Done or Won't fix → re-check → confirmed. See B12, C7. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
 | **Joined via** | How a member became joined: `pin` or `admin` (G42). Recorded once and never changed (B2, C2). |
-| **Off-list gift** | *(Candidate, PR-008)* Something a giver tracks for a person that isn't on that person's list. Only the giver can see it; it doesn't count for fair share. |
-| **Item photo** | *(Candidate, PR-010)* A photo the owner adds to an item from their camera, photos or computer. Shown instead of the picture from the link. |
-| **Purchase details** | *(Candidate, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
+| **Off-list gift** | *(In v1, FR-5.9, PR-008)* Something a giver tracks for a person that isn't on that person's list. Only the giver can see it; it doesn't count for fair share. |
+| **Item photo** | *(After v1, B-019, PR-010)* A photo the owner adds to an item from their camera, photos or computer. Shown instead of the picture from the link. |
+| **Purchase details** | *(After v1, B-018, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
 | **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. **Not allowed on prod** (G47). |
 | **Prod joining rule** | On prod every person joins themselves: link (or group code) → choose their name → create their own PIN (G47, FR-1.12). |
 | **Preview data** | Sample items and claims for the Sections 2–4 screens, kept in one browser only and never sent to the server; **Reset preview** starts again. Every person has a sample list with sample photos on some items and working store-search links. |
@@ -419,13 +419,13 @@ The server builds each response from this table. Nothing outside a viewer's colu
 | Deleted (soft) | Deleted section, greyed out, with **Restore** and **Permanently delete** | "Deleted by owner" | Greyed out, "Deleted by owner", can't be claimed | Nothing |
 | Permanently deleted | Gone | Tombstone: "No longer on <name>'s list" | Gone | Nothing |
 | Archived | Archived section, with **Re-add** | Archived section of their Claimed list | "Archived", can't be claimed | Nothing |
-| Item photo *(candidate PR-010)* | The photo, with Change / Remove | The photo | The photo | Nothing (the photo follows the item's visibility) |
+| Item photo *(after v1)* | The photo, with Change / Remove | The photo | The photo | Nothing (the photo follows the item's visibility) |
 
 **Candidate items and claim data (in the preview; must hold in the real build):**
 | Data | Its creator sees | The person it's for | Other members |
 |---|---|---|---|
-| Off-list gift *(PR-008)* | In that person's section of My claims and on Everyone, marked "Not on their list", with Bought and details | **Nothing**, ever | **Nothing** |
-| Purchase details *(PR-009)* | Under the item in My claims | **Nothing** (like Purchased, FR-5.5) | **Nothing** |
+| Off-list gift *(v1, FR-5.9)* | In that person's section of My claims and on Everyone, marked "Not on their list", with Bought and details | **Nothing**, ever | **Nothing** |
+| Purchase details *(after v1)* | Under the item in My claims | **Nothing** (like Purchased, FR-5.5) | **Nothing** |
 | Fair-share warning and reminder *(G45)* | The claimer only | **Nothing** (FR-6.6) | **Nothing** |
 
 ---
@@ -470,4 +470,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G45 | Fair-share threshold | **TPM, 2026-12-02:** warn only when the person has 5+ items and the claimer would have 3+ and 60%+ of them (5 → 3, 10 → 6). Replaces the waiting-givers rule; the buffer setting (G3) no longer applies. The reminder in My claims is one line. |
 | G46 | Item photos (TPM comment P2-8) | **In preview as candidate PR-010**; building it for real needs file storage (R2) and an access request. |
 | G47 | Prod joining rule | **TPM, 2026-12-02:** on prod, a person on a new browser opens the link (or enters the group code), chooses their name and creates their own PIN. No admin-added joined members and no shared default PIN on prod; the server refuses the joined-bypass there (ADM-21). Release item REL-10. FR-1.12. |
+| G48 | Which candidates join v1 (Q32) | **TPM, 2026-12-02:** off-list gifts (PR-008) yes, as FR-5.9; purchase details (PR-009) and item photos (PR-010) after v1 (B-018, B-019). |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

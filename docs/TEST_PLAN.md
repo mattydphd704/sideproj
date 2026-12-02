@@ -274,16 +274,16 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 
-### 2.10c Candidate features (planned, if accepted into v1)
-Shown in the preview (GRP-04, GRP-05); these are the server-side tests they'll need when built for real.
+### 2.10c Off-list gifts (v1) and deferred candidates
+OFF tests are **v1** (FR-5.9, built with Section 3). BUY and PHO are **after v1** (B-018, B-019); kept here for when they're picked up.
 | ID | Test | Requirement | Status |
 |---|---|---|---|
 | OFF-01 | An off-list gift is returned only to its creator: never to the person it's for, never to other members (API) | PR-008, NFR-5 | 🟡 |
 | OFF-02 | Off-list gifts don't count for fair share; stopping one deletes it | PR-008, G45 | 🟡 |
-| BUY-01 | Purchase details are returned only to the claimer; amount stored as smallest unit + currency (G16) | PR-009, FR-5.5 | 🟡 |
-| BUY-02 | Releasing a claim removes its details, after the confirmation | PR-009, FR-5.4 | 🟡 |
-| PHO-01 | A photo follows its item's visibility; location data removed; deleted with the item | PR-010, NFR-5, FR-7.2 | 🟡 |
-| PHO-02 | Non-picture and oversized files refused; large photos shrunk | PR-010 | 🟡 |
+| BUY-01 *(after v1)* | Purchase details are returned only to the claimer; amount stored as smallest unit + currency (G16) | PR-009, FR-5.5 | 🟡 |
+| BUY-02 *(after v1)* | Releasing a claim removes its details, after the confirmation | PR-009, FR-5.4 | 🟡 |
+| PHO-01 *(after v1)* | A photo follows its item's visibility; location data removed; deleted with the item | PR-010, NFR-5, FR-7.2 | 🟡 |
+| PHO-02 *(after v1)* | Non-picture and oversized files refused; large photos shrunk | PR-010 | 🟡 |
 
 ### 2.11 Dashboard (DSH): 🟡
 | ID | Test | Requirement | Status |
@@ -435,7 +435,7 @@ Every requirement must map to at least one test before v1 ships.
 | FR-4 Dashboard | DSH-01–03, VIS-01–10; FR-4.4/4.5 in the preview: GRP-02, GRP-04 |
 | FR-5 Claiming | CLM-01–13, VIS-03–05; FR-5.3/5.4 in the preview: GRP-02, GRP-04 |
 | FR-6 Fair share | FS-01–04, FS-06–08 (G45), PR-003; shown in the preview: GRP-02 |
-| §4a Candidates | OFF-01–02, BUY-01–02, PHO-01–02 (planned); preview: GRP-04, GRP-05 |
+| FR-5.9 Off-list gifts | OFF-01–02 (planned); preview: GRP-04, GRP-06 |
 | FR-7 Delete, archive, restore | LIF-01–12, SCH-10–11, SCH-17, VIS-06–08 |
 | NFR-1 Mobile | E2E-08 |
 | NFR-2 Atomic claims | CLM-01–05, CLM-13 |

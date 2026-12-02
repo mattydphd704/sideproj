@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.6, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.7, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.7 | **Q32 decided (TPM, 2026-12-02, G48):** off-list gifts (PR-008) join v1 as **FR-5.9**; purchase details (PR-009) and item photos (PR-010) wait until after v1 (backlog B-018, B-019). FR-3.6 reads accordingly. |
 | v1.6 | Review round P3: bought items grouped below claimed ones (FR-5.3); photos on off-list gifts too (§4a PR-010). |
 | v1.5 | Documentation audit (2026-12-02). **FR-1.12 prod joining rule (G47)**, enforced by the server; test/beta workarounds (G41, G42) marked as never allowed on prod. Decisions from dev review rounds P1–P2 folded into FR-3 to FR-5 (picture spot, item details from Everyone and My claims, My claims shows every person, confirmation before un-getting something bought). New **§4a candidate features** PR-008 to PR-010, in preview, not yet in v1 scope. Q17 resolved; next steps updated. |
 | v1.4 | **FR-6 fair-share threshold changed by the TPM (G45, review round P2):** a warning only when the person has at least 5 items and the claimer would have at least 3 and at least 60% of them. Replaces the "waiting givers × buffer" rule; the per-group buffer no longer applies. |
@@ -96,7 +97,7 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
 - FR-3.3: A member can edit and delete their own items.
 - FR-3.5: **Stars.** A member can star any number of their items to mark them as most important. Other members see the star. The dashboard may sort starred items first.
 - FR-3.4: **The owner never sees claim information about their own items:** not whether an item is claimed, nor who claimed it. *(Confirmed by TPM.)*
-- FR-3.6: **Picture on every item (review P1-1).** Each item shows a picture: from the owner's photo if they added one (candidate PR-010), otherwise from the link (auto-fill, FR-3.1b, PR-002), otherwise a placeholder.
+- FR-3.6: **Picture on every item (review P1-1).** Each item shows a picture: from the link (auto-fill, FR-3.1b, PR-002), otherwise a placeholder. *(Owner photos, PR-010, are after v1: B-019.)*
 
 ### FR-4: Group dashboard
 - FR-4.1: One dashboard shows every other member's visible items, grouped by member.
@@ -113,6 +114,7 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
 - FR-5.5: A claimer can mark a claimed item as **purchased**. Only the claimer can see this flag. Other members see only "Claimed by <name>", and the recipient sees nothing.
 - FR-5.6: One claim per item in v1. Partial claims for items with a quantity are being tested separately as **PR-001**.
 - FR-5.7: If the owner **edits** a claimed item, the claim stays and the claimer sees an **updated** flag. If the owner **deletes** a claimed item, see FR-7.
+- FR-5.9: **Off-list gifts (G48, PR-008).** In My claims, each person's section ends with **"Add something not on [Name's] list"**: title, optional link, notes. Such a gift is **visible only to the giver who added it**: the person it's for never sees it, and neither does anyone else (the server must never send it to them, NFR-5). It's marked "Not on their list" (in My claims and on Everyone, for the giver), can be marked Bought like any claim, **never counts for fair share** (FR-6), and is **deleted** when the giver stops getting it, after "Are you sure?" (FR-5.4). It's removed if the giver or the person it's for is removed from the group.
 - FR-5.8: **Only joined members take part.** Pending members, who were added by the admin but have never visited, have no list and can't be chosen as recipients. They also can't be picked in an item's "only specific members" visibility, and they don't count towards fair share.
 
 ### FR-6: Fair-share alerts
@@ -155,14 +157,14 @@ The goal is to stop one member from claiming most of a person's list and leaving
 - *Auto-archive is not in v1. It's in the backlog (B-011) and will be applied retroactively later.*
 - FR-7.5: How long claimed items, tombstones and archived items are kept is decided later (B-009).
 
-## 4a. Candidate features (from dev review; in the preview, not yet v1 scope)
-Each is tracked in `PR_TRACKER.md` and shown in the dev preview for the TPM to try. The TPM decides whether it joins v1; if it does, it gets an FR here and its maps, schema and tests.
+## 4a. Candidate features from dev review (Q32 decided 2026-12-02, G48)
+**In v1:** PR-008 off-list gifts → **FR-5.9**. **After v1:** PR-009 purchase details (backlog B-018) and PR-010 item photos (B-019). They stay visible in the dev preview, marked "after v1", until the real screens replace the preview.
 
 | ID | Feature | Rules shown in the preview |
 |---|---|---|
-| PR-008 | **Off-list gifts** (P1-3, P2-2): "Add something not on [Name's] list", the last action in each person's section of My claims | Only the giver ever sees it (marked "Not on their list"); it behaves like a claim (Bought, details); stopping it deletes it, after "Are you sure?"; it never counts for fair share. |
-| PR-009 | **Purchase details** (P1-4, P2-9): after Bought, "Add details": link, store, order or confirmation number, amount spent | Only the claimer sees them, like Bought (FR-5.5); the boxes start empty with example text; amounts in the group's currency. |
-| PR-010 | **Item photos** (P2-8, P3-1): "Add a photo" from the camera, photo library or computer, on items **and on off-list gifts** | Shown instead of the link picture (FR-3.6); change or remove; follows the item's visibility. The real build needs file storage (Cloudflare R2, a new access request). |
+| PR-008 → **v1, FR-5.9** | **Off-list gifts** (P1-3, P2-2): "Add something not on [Name's] list", the last action in each person's section of My claims | Only the giver ever sees it (marked "Not on their list"); it behaves like a claim (Bought, details); stopping it deletes it, after "Are you sure?"; it never counts for fair share. |
+| PR-009 → **after v1, B-018** | **Purchase details** (P1-4, P2-9): after Bought, "Add details": link, store, order or confirmation number, amount spent | Only the claimer sees them, like Bought (FR-5.5); the boxes start empty with example text; amounts in the group's currency. |
+| PR-010 → **after v1, B-019** | **Item photos** (P2-8, P3-1): "Add a photo" from the camera, photo library or computer, on items **and on off-list gifts** | Shown instead of the link picture (FR-3.6); change or remove; follows the item's visibility. The real build needs file storage (Cloudflare R2, a new access request). |
 
 ## 5. Non-functional requirements
 
@@ -225,6 +227,7 @@ Each is tracked in `PR_TRACKER.md` and shown in the dev preview for the TPM to t
 | Q28 | Do pending members count? | **No.** Only joined members can be recipients, givers or visibility targets (FR-5.8). |
 | Q29 | Fair-share alert: warning or block? | **Warning, on every claim that breaches fair share.** The logic will be tuned in test (PR-003). |
 | Q30 | Can owners re-add archived items? | **Yes**, to their active list as a fresh copy. |
+| Q32 | Do off-list gifts, purchase details and item photos join v1? | **Off-list gifts yes (FR-5.9); purchase details and photos after v1** (B-018, B-019). TPM, 2026-12-02 (G48). |
 | Q31 | When does the auto-archive clock start? | **Not in v1.** Moved to the backlog (B-011) and to be applied retroactively later. |
 | Q26 | Item priority? | **Stars.** A member can star as many items as they want. |
 | Q25 | What does "PR" mean? | **Both.** Each candidate feature gets a PR-nnn ID in `PR_TRACKER.md` and is delivered as its own GitHub pull request, linked from the tracker. The engineer opens a pull request only when the TPM asks. |
@@ -234,7 +237,7 @@ Each is tracked in `PR_TRACKER.md` and shown in the dev preview for the TPM to t
 | # | Question | Engineer's assumption, pending TPM confirmation |
 |---|---|---|
 | Q17 | Stack, hosting, budget, domain, timeline? | **Resolved except the timeline:** Cloudflare Workers + D1 (ARCHITECTURE v1.1); Free plan for dev now, Workers Paid ($5/month) before prod (ADR-02); `workers.dev` address, no custom domain for now (ADR-10). **Timeline: still open (TPM).** |
-| Q32 | Do off-list gifts, purchase details and item photos (PR-008 to PR-010) join v1? | Decide after trying them in the preview (§4a). |
+
 
 ## 9. Success criteria for v1
 
@@ -252,7 +255,7 @@ Each is tracked in `PR_TRACKER.md` and shown in the dev preview for the TPM to t
 ## 10. Next steps (current, 2026-12-02)
 
 1. **TPM re-checks** review round P2 on dev (comments marked "Please re-check") and leaves any further comments.
-2. **TPM decides** the candidate features (Q32: PR-008 to PR-010) and the timeline (Q17).
+2. ~~TPM decides the candidate features (Q32)~~ **Done:** off-list gifts in v1; purchase details and photos after v1. **Still open:** the timeline (Q17).
 3. **Section 2, My list, built for real:** final maps and wording from the reviewed preview → TPM approval → items API and screens with tests → prototype scenarios → dev. Then Section 3 (Giving: Everyone, claims, fair share) and Section 4 (delete, archive, restore; admin `group.archive` / `group.restore`).
 4. **Before prod:** the release gate in TEST_PLAN §2.17, including REL-07 (data checkpoint), REL-08 (no open comments), REL-09 (test/beta workarounds resolved) and REL-10 (the prod joining rule, FR-1.12).
 

@@ -193,11 +193,11 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 | Prod joining rule: link or code → choose name → create own PIN; no joined-bypass or default PIN on prod (G47), enforced by the server | Brief FR-1.12, REL-10, ADM-21 |
 | Test/beta approach with real people, default PIN, joined-bypass (G41, G42) | TEST_PLAN §2.16a, PR-004 to PR-007, REL-09 |
 | Dev data to prod? Decided at the release checkpoint (G39) | REL-07, DEV_REVIEW §2 |
+| Off-list gifts are in v1 (FR-5.9); purchase details and item photos after v1 (G48) | Brief §4a, B-018, B-019 |
 | No prod release with any comment open (G40) | REL-08 |
 
 **Open for the TPM:**
 - Re-check round P2 on dev (comments marked "Please re-check").
-- **Q32:** do the candidates join v1? PR-008 off-list gifts, PR-009 purchase details, PR-010 item photos (needs R2, AR-10).
 - **Q17:** timeline.
 - G30 (extra protection for 4-digit PINs), G31 ("Already here" line), G32 (pre-choose "No, I'm new here").
 - PR-003: repurpose or remove the fair-share buffer setting.
@@ -205,7 +205,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 
 **Next, as recommended:**
 1. **Section 2, My list, built for real:** final maps and wording from the reviewed preview → TPM approval → items API, visibility, stars, delete/restore with tests → prototype scenarios → dev (the preview's My list switches to real data). Replaces B-016.
-2. Section 3: Giving (dashboard, claims, fair share by G45), plus accepted candidates.
+2. Section 3: Giving (dashboard, claims, fair share by G45) and off-list gifts (FR-5.9).
 3. Section 4: Delete, archive and restore, with `group.archive` / `group.restore` in the admin protocol (1.2).
 4. Admin screens only if wanted later (B-017).
 

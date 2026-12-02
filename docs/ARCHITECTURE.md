@@ -316,7 +316,7 @@ None of these have been granted. **I won't use any of them until you approve eac
 | AR-05 | *(Optional)* custom domain on Cloudflare | Nicer URL than `*.workers.dev` | Before prod | Costs about $10–$15 a year. |
 | AR-06 | *(Optional, later)* GitHub Actions running tests on pull requests | Automated checks before merging | After v1 is working | No secrets needed for tests. Deploys stay manual. |
 | AR-08 | **shadcn/ui build packages** (ADR-15): tailwindcss 4.3.5, @tailwindcss/vite 4.3.5, radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.0, lucide-react 1.70.0, sonner 2.0.8, input-otp 1.5.0, tw-animate-css 1.4.0 | To build the UI | Before the first screen is built | Checked 2026-11-21 without installing: compatible with React 19 and Vite 8, 0 known vulnerabilities, no install scripts, 111 packages including their dependencies. All at least 14 days old. **Status: approved by the TPM and in use since the Section 1 build (2026-11-21).** Later change: `ws` pinned to 8.23.0 via `overrides` (BUG-010). |
-| AR-10 | *(Future, not requested yet)* **Cloudflare R2** (object storage) for item photos | To store photos if candidate PR-010 joins v1 | When PR-010 is built | Free tier at v1 scale (to verify); photos follow item visibility; location data stripped. |
+| AR-10 | *(Not needed for v1: photos deferred, G48)* **Cloudflare R2** (object storage) for item photos | To store photos when PR-010 / B-019 is picked up | After v1 | Free tier at v1 scale (to verify); photos follow item visibility; location data stripped. |
 | AR-07 | **Prod deploy rights** | To deploy `giftlist-prod` | Only after the full review and your sign-off | Separate token. Granted per release, or you deploy yourself. |
 
 ---

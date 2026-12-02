@@ -439,9 +439,9 @@ Note that 90 also appears in the archive SQL (§4.3); in code it comes from `SOF
 The Sections 2–4 screens run on browser-only preview data, so nothing below exists in D1 yet. If the TPM accepts each candidate, it gets a migration:
 | Candidate | Likely schema change |
 |---|---|
-| PR-008 off-list gifts | `items.private_for_member_id` (or a separate `offlist_gifts` table), visible only to that member; excluded from fair share and from the owner's views |
-| PR-009 purchase details | On `claims`: `purchase_url`, `purchase_store`, `purchase_order_ref`, `purchase_amount_minor` + `purchase_currency` (G16 rules); sent only to the claimer |
-| PR-010 item photos | `items.photo_key` pointing to an R2 object (AR-10); deleted with the item |
+| PR-008 off-list gifts (**v1**, FR-5.9) | `items.private_for_member_id` (or a separate `offlist_gifts` table), visible only to that member; excluded from fair share and from the owner's views |
+| PR-009 purchase details (after v1, B-018) | On `claims`: `purchase_url`, `purchase_store`, `purchase_order_ref`, `purchase_amount_minor` + `purchase_currency` (G16 rules); sent only to the claimer |
+| PR-010 item photos (after v1, B-019) | `items.photo_key` pointing to an R2 object (AR-10); deleted with the item |
 | G45 fair-share threshold | Settings for minimum items, minimum claims and share (configuration or per group), replacing the use of `fair_share_buffer` |
 
 ## 8. Open points and decisions

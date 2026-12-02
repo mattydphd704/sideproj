@@ -6,7 +6,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 |---|---|
 | **Last updated** | 2026-12-02 |
 
-**Status values:** `proposed` → `scoped` → `in-dev` → `in-test` → `accepted` / `rejected`
+**Status values:** `proposed` → `scoped` → `in-dev` → `in-test` → `accepted` / `rejected` / `deferred` (after v1, kept in the backlog)
 
 | ID | Title | Status | Source | Branch / GitHub PR | Decision |
 |---|---|---|---|---|---|
@@ -16,9 +16,9 @@ Candidate features that are built and tested as their own scenario, with a test 
 | PR-004 | Personal PINs instead of the beta's shared default PIN | proposed | TPM, 2026-12-01 (beta workaround W1, G41) | — | Must be resolved before prod (REL-09) |
 | PR-005 | Testing as other people without using their real names | proposed | TPM, 2026-12-01 (test workaround W2, G41) | — | Resolve before prod (REL-09) |
 | PR-006 | Switch person or sign out on a shared browser | proposed | TPM, 2026-12-01 (test workaround W3, G41) | — | Resolve before prod (REL-09) |
-| PR-008 | Off-list gifts: track something for a person that isn't on their list, visible only to you | in-test (preview) | TPM comment P1-3, 2026-12-01 | — | Shown on dev preview; decide after review |
-| PR-009 | Purchase details after Bought: link, store, order number, amount | in-test (preview) | TPM comment P1-4, 2026-12-01 | — | Shown on dev preview; decide after review |
-| PR-010 | Item photos: the owner adds a photo from their camera, photos or computer | in-test (preview) | TPM comment P2-8, 2026-12-02 | — | Shown on dev preview; needs file storage to build for real (new access request) |
+| PR-008 | Off-list gifts: track something for a person that isn't on their list, visible only to you | **accepted** | TPM comment P1-3, 2026-12-01 | — | **In v1 as FR-5.9** (TPM, 2026-12-02, G48); built with Section 3 |
+| PR-009 | Purchase details after Bought: link, store, order number, amount | **deferred** | TPM comment P1-4, 2026-12-01 | — | After v1 (TPM, 2026-12-02, G48); backlog B-018 |
+| PR-010 | Item photos: the owner adds a photo from their camera, photos or computer | **deferred** | TPM comment P2-8, 2026-12-02 | — | After v1 (TPM, 2026-12-02, G48); backlog B-019; needs R2 (AR-10) when picked up |
 | PR-007 | Adding people already joined (no PIN) instead of letting them join | proposed | TPM, 2026-12-01 (test/beta workaround W4, G42) | — | **Refused on prod by the server (G47, ADM-21)**; decide before prod whether organisers keep it on dev (REL-09) |
 
 ---
