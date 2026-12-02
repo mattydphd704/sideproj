@@ -601,7 +601,7 @@ Carried over from the reviewed preview so all later sections look and behave the
 └────────────────────────────────────┘
 ```
 - **Empty list:** C-LIST-03, C-LIST-04 and Add item (first visit after joining lands here, UI_TASK_MAP §5).
-- **Order:** starred items first, then newest first (**G51**).
+- **Order:** starred items first, then newest first (**G52**).
 - **No claim information, ever** (FR-3.4): nothing on this screen says whether an item is claimed.
 - **Nobody else can see it** (G13): if every person an item was shared with has left, it shows C-LIST-27.
 - **Loading:** grey placeholder blocks; if the list can't load: C-LIST-25 with Try again (C-LIST-26).
@@ -612,7 +612,7 @@ Carried over from the reviewed preview so all later sections look and behave the
 | **Type** | "This exact item" (default) or "Something like this", each with its explanation | C-ITEM-05 to 08 |
 | **What is it?** | Required, 1–100 characters (G6) | C-ITEM-03, 04, 23 |
 | **Link(s)** | Exact: **one** link. Something like this: **up to 5** ("Add another link"). Must be a full web address (`https://…`; `http://` is accepted, G17). The site name is shown on the item | C-ITEM-09 to 11, 22, 34, 35 |
-| **Or describe it** | Shown **only when there's no link** (either a link or a description, **G50**); up to 500 characters (G11) | C-ITEM-12, 26 |
+| **Or describe it** | Shown **only when there's no link** (either a link or a description, **G51**); up to 500 characters (G11) | C-ITEM-12, 26 |
 | **Notes** | Optional, up to 500 characters (G7) | C-ITEM-13, 14 |
 | **Who can see this?** | Everyone in the group (default), or **only these people**: tick-boxes for joined people other than you (FR-5.8); at least one | C-ITEM-15 to 17, 24, 36 |
 | **Really want** | Star (FR-3.5) | C-ITEM-18 |
@@ -664,21 +664,22 @@ Item names are headings (h3) so screen readers can jump between items; the star 
 Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §2.5, §2.6), plus:
 | ID | Test |
 |---|---|
-| ITM-09 | My list order: starred first, then newest (G51) |
+| ITM-09 | My list order: starred first, then newest (G52) |
 | ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed |
 | ITM-11 | Nightly clean-up deletes items removed over 90 days ago, keeps archived ones, and running it twice changes nothing (NFR-10, LIF-04 to 06) |
-| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused (G50, G17) |
+| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused (G51, G17) |
 | ITM-13 | Every change bumps the group version |
 | UI-25 to UI-30 | Browser: SC-20 to SC-27 end to end on phone and desktop; wording sync (UI-13) |
 
 ## 3.9 Decisions needed from the TPM
 | # | Point | Recommendation |
 |---|---|---|
+| G50 | *(Decided)* Freshness | **TPM, 2026-12-02:** your own changes instantly; the latest on every tab switch; others' changes within 5 seconds (brief FR-4.3). |
 | G49 | When My list ships for real, what happens to the other tabs? | **Decided by TPM (2026-12-02): all three tabs go real together, in one step (option A).** Saving an item on My list makes it appear straight away on **Everyone** for the people allowed to see it. **My claims** shows what you've chosen to get: an item appears there once you tap "I'll get this"; until then a person's section shows "Nothing yet." and "Add something not on [Name's] list". "I'll get this", Bought, fair share and off-list gifts are built in the same step, so nothing is half-working. No sample data once this ships. |
-| G50 | A link **and** a description on the same item? | **Either/or:** a link, or a description when there's no link (matches the brief and the database). The description box appears only when the link is empty. |
-| G51 | Order of My list | **Starred first, then newest first.** (Drag-to-reorder: backlog if wanted.) |
-| G52 | Do remove / restore / delete forever and the 90-day nightly clean-up ship now? | **Yes, with My list** (the owner's side). What claimers see for removed items comes with Section 3. |
-| G53 | Typing a price yourself | **Not in Section 2.** Prices come with auto-fill from links (PR-002); a manual price can be added later if wanted. |
+| G51 | A link **and** a description on the same item? | **Either/or:** a link, or a description when there's no link (matches the brief and the database). The description box appears only when the link is empty. |
+| G52 | Order of My list | **Starred first, then newest first.** (Drag-to-reorder: backlog if wanted.) |
+| G53 | Do remove / restore / delete forever and the 90-day nightly clean-up ship now? | **Yes, with My list** (the owner's side). What claimers see for removed items comes with Section 3. |
+| G54 | Typing a price yourself | **Not in Section 2.** Prices come with auto-fill from links (PR-002); a manual price can be added later if wanted. |
 
 ---
 

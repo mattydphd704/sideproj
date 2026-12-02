@@ -166,11 +166,12 @@ npm run verify
 | ITM-06 | "Specific members" only allows joined members other than the owner | FR-3.2, FR-5.8 | 🟡 |
 | ITM-07 | Item left with no viewers is visible only to its owner, with a note | G13 interim (B-014) | 🟡 |
 | ITM-08 | Only the owner can edit or delete an item | FR-3.3 | 🟡 |
-| ITM-09 | My list order: starred first, then newest (G51) | FR-3.5 | 🟡 |
+| ITM-09 | My list order: starred first, then newest (G52) | FR-3.5 | 🟡 |
 | ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed | FR-7.1, FR-7.2 | 🟡 |
 | ITM-11 | Nightly clean-up deletes items removed over 90 days ago, skips archived ones, idempotent | NFR-10 | 🟡 |
-| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused | FR-3.1a, G50, G17 | 🟡 |
+| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused | FR-3.1a, G51, G17 | 🟡 |
 | ITM-13 | Every item change bumps the group version (refresh) | FR-4.3, ADR-07 | 🟡 |
+| ITM-14 | **Freshness (G50):** a change by one member shows for another within 5 s while the tab is open, and at once on a tab switch; your own change shows instantly (browser test with two people) | FR-4.3 | 🟡 |
 
 ### 2.6 What each viewer sees (VIS): 🟡 **critical: success criteria 5 and 6**
 One test for each cell of glossary Part D, for each viewer role.
@@ -484,10 +485,10 @@ Every requirement must map to at least one test before v1 ships.
 | REV (dev review comments) | 11 | 11 | 0 | 0 |
 | GRP (preview screens) + ID-26 | 7 | 7 | 0 | 0 |
 | OFF / BUY / PHO (candidates) | 6 | 0 | 6 | 0 |
-| ITM / VIS / CLM-API / FS / LIF / DSH | 54 | 0 | 54 | 0 |
+| ITM / VIS / CLM-API / FS / LIF / DSH | 55 | 0 | 55 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
 | DEV | 7 | 1 | 0 | 6 |
-| **Total automated** | **231** | **149** | **75** | **7** |
+| **Total automated** | **232** | **149** | **76** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

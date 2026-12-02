@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.7, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.8, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.8 | **G49:** My list, Everyone and My claims go real together; nothing is pre-filled. **G50:** FR-4.3 freshness: own changes instant, latest on every tab switch, others' changes within 5 seconds. |
 | v1.7 | **Q32 decided (TPM, 2026-12-02, G48):** off-list gifts (PR-008) join v1 as **FR-5.9**; purchase details (PR-009) and item photos (PR-010) wait until after v1 (backlog B-018, B-019). FR-3.6 reads accordingly. |
 | v1.6 | Review round P3: bought items grouped below claimed ones (FR-5.3); photos on off-list gifts too (§4a PR-010). |
 | v1.5 | Documentation audit (2026-12-02). **FR-1.12 prod joining rule (G47)**, enforced by the server; test/beta workarounds (G41, G42) marked as never allowed on prod. Decisions from dev review rounds P1–P2 folded into FR-3 to FR-5 (picture spot, item details from Everyone and My claims, My claims shows every person, confirmation before un-getting something bought). New **§4a candidate features** PR-008 to PR-010, in preview, not yet in v1 scope. Q17 resolved; next steps updated. |
@@ -102,7 +103,11 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
 ### FR-4: Group dashboard
 - FR-4.1: One dashboard shows every other member's visible items, grouped by member.
 - FR-4.2: The UI is simple.
-- FR-4.3: The dashboard refreshes automatically about every 30 seconds, and whenever the page regains focus.
+- FR-4.3: **Freshness (TPM, 2026-12-02, G50; was "about every 30 seconds").** Lists are never pre-filled: every list starts empty and the three tabs (Everyone, My list, My claims) show only what people have actually added and chosen.
+  - **Your own changes** (save, edit, star, remove, "I'll get this", Bought) show on your screen **instantly** and are saved on the server.
+  - **Switching tabs**, or coming back to the app, fetches the latest **straight away**.
+  - While a tab is open, it checks for **other people's changes every 5 seconds** (a tiny "anything changed?" request, only while the tab is visible) and reloads only if something changed.
+  - Truly instant updates from others (a live connection) stay in the backlog (B-005) unless 5 seconds proves too slow.
 - FR-4.4: **Item details (review P1-2, P2-1).** Tapping an item, on the dashboard (Everyone) **or** in My claims, opens a centred pop-up with the owner's entry: picture, whose list, the item type and what it means, description, notes, each link with its site name, and the claim action.
 - FR-4.5: **Layout (review P2-5, P2-6).** Each person's section has a prominent name and can be collapsed to hide its items while keeping the name (and, in My claims, the count) visible. Each item is its own clearly separated block with a prominent name and its actions in a separate strip.
 
@@ -215,7 +220,7 @@ The goal is to stop one member from claiming most of a person's list and leaving
 | Q10 | Unclaim and purchased? | **Claim, unclaim and mark as purchased.** |
 | Q11 | Owner edits or deletes a claimed item? | **The claim stays, and the claimer sees the change flagged.** Deletion is covered in FR-7. |
 | Q12 | Duplicate display names? | **Must be unique within a group.** |
-| Q14 | Dashboard freshness? | **Auto-refresh about every 30 seconds and when the page regains focus.** Claims are conflict-safe. |
+| Q14 | Dashboard freshness? | **Updated 2026-12-02 (G50):** own changes instantly; latest on every tab switch; others' changes within 5 seconds. *(Was: about every 30 seconds.)* Claims are conflict-safe. |
 | Q13 | What do members an item is hidden from see? | **Nothing.** The item is fully hidden. |
 | Q22 | Per-group admins? | **Moved to the backlog (B-001).** v1 has a single global admin. |
 | Q23 | PIN format? | **4 to 6 digits. 5 wrong attempts locks recovery for 15 minutes. The admin can reset a PIN.** |

@@ -67,7 +67,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Group request** | A visitor's request for a new group. It includes the group name they want, plus their own display name and PIN. The admin approves or declines it. | FR-1.2 |
 | **Waiting for approval** | The screen a requester sees while their request is pending. It checks back automatically. | FR-1.2 |
 | **Group switcher** | The UI control that lists every group this browser belongs to and moves between them. | FR-1.9 |
-| **Dashboard** | The main view inside a group: every other member's items that the viewer is allowed to see, grouped by member. Refreshes automatically about every 30 seconds and when the page regains focus. | FR-4 |
+| **Dashboard** | The main view inside a group: every other member's items that the viewer is allowed to see, grouped by member. Your own changes show instantly; the latest loads on every tab switch; others' changes appear within 5 seconds (G50). | FR-4 |
 
 ## A4. Lists and items
 
@@ -472,4 +472,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G47 | Prod joining rule | **TPM, 2026-12-02:** on prod, a person on a new browser opens the link (or enters the group code), chooses their name and creates their own PIN. No admin-added joined members and no shared default PIN on prod; the server refuses the joined-bypass there (ADM-21). Release item REL-10. FR-1.12. |
 | G48 | Which candidates join v1 (Q32) | **TPM, 2026-12-02:** off-list gifts (PR-008) yes, as FR-5.9; purchase details (PR-009) and item photos (PR-010) after v1 (B-018, B-019). |
 | G49 | What happens to the other tabs when My list goes real | **TPM, 2026-12-02: all three tabs go real together (option A).** A saved item appears on Everyone straight away for those allowed to see it; it appears in someone's My claims once they tap "I'll get this". Claiming, Bought, fair share and off-list gifts are built in the same step; no sample data afterwards. |
+| G50 | How fresh the tabs are | **TPM, 2026-12-02:** your own changes instantly (saved on the server); the latest on every tab switch; everyone else's changes within 5 seconds. Nothing is pre-filled. Live push stays in backlog B-005. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

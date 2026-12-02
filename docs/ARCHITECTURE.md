@@ -18,7 +18,7 @@ Cloudflare limits quoted here were checked against Cloudflare's docs on 2026-11-
 
 Every v1 requirement can be met on Cloudflare. The Free plan is fine for development. For prod it is **not recommended**, for three reasons:
 1. **CPU limit:** Free allows **10 ms of CPU per request**. Product-link auto-fill (PR-002) parses retailer web pages, which can go over that limit and fail with an error.
-2. **Daily request cap:** Free allows **100,000 requests a day**. The dashboard checks for updates every 30 seconds, and at holiday peak that could hit the cap, which takes the whole app offline until midnight UTC.
+2. **Daily request cap:** Free allows **100,000 requests a day**. The dashboard checks for updates every 5 seconds (G50; was 30), and at holiday peak that could hit the cap, which takes the whole app offline until midnight UTC.
 3. **Backups:** Free keeps **7 days** of database point-in-time recovery (D1 Time Travel). Paid keeps **30**.
 
 At v1 scale (fewer than 100 groups), the $5 plan's included usage covers prod with lots of room to spare. See §9.
@@ -110,7 +110,7 @@ At v1 scale (fewer than 100 groups), the $5 plan's included usage covers prod wi
 | Surprise rule and hidden items enforced on the server (NFR-5) | A single view-builder module and tests against every row of glossary Part D | ✅ | ✅ | |
 | Atomic claim (NFR-2) | Unique index: at most one active claim per item. Insert is protected by the index. | ✅ | ✅ | |
 | Fair-share check (FR-6, NFR-9) | Calculated on the server at claim time | ⚠️ | ⚠️ | D1 has no interactive transactions. See AD-06: the warning is advisory and the claim itself is still atomic. |
-| Dashboard auto-refresh every 30 s (FR-4.3) | Lightweight "has anything changed?" endpoint, only when the tab is visible | ⚠️ | ✅ | **Free: 100,000 requests a day**, shared by everyone. Estimate in §9. |
+| Refresh: own changes instant, latest on tab switch, others' changes every 5 s (FR-4.3, G50) | Lightweight "has anything changed?" endpoint, only when the tab is visible | ⚠️ | ✅ | **Free: 100,000 requests a day**, shared by everyone. Estimate in §9. |
 | Archive and restore all at once (FR-7.3, FR-7.4, NFR-11) | D1 `batch()`, which runs all its statements as a single transaction | ✅ | ✅ | |
 | 90-day permanent delete job (NFR-10) | Nightly Cron Trigger with an idempotent SQL delete | ✅ | ✅ | Free allows 5 Cron Triggers and we need 1. |
 | Backups and disaster recovery | D1 Time Travel (point-in-time restore) | ⚠️ 7 days | ✅ 30 days | Plus a manual export before every prod deploy. |
@@ -152,7 +152,7 @@ Steps 2 and 4 aren't in one transaction (AD-06), so a simultaneous claim by some
 
 ### 6.5 Dashboard refresh
 - `GET /api/groups/:id/version` returns the group's `version` number, which goes up on every change in the group. This needs one row read and very little CPU.
-- The client checks every 30 s, **only while the tab is visible**, and also whenever the tab regains focus. If the version changed, it fetches the dashboard again.
+- **G50 (2026-12-02):** your own changes update your screen at once (from the server's reply); every **tab switch** and every return to the app fetches the latest; and the client checks the version every **5 s** (`DASHBOARD_REFRESH_SECONDS`), **only while the tab is visible**. *(Was every 30 s.)* If the version changed, it fetches the dashboard again.
 
 ### 6.6 Delete, archive and restore
 - **Soft delete and restore:** a single-row update.
@@ -268,14 +268,14 @@ wrangler.jsonc        Worker config (local now; dev and prod environments added 
 
 | Usage | Peak per day | Free limit | Paid included |
 |---|---|---|---|
-| Version checks (2 per minute while visible) | 600 members × 60 min × 2 = **72,000** | 100,000 requests a day, **shared with all other API calls** | 10 million a month |
+| Version checks (12 per minute while visible, G50) | 600 members × 60 min × 12 = **432,000** | 100,000 requests a day, **shared with all other API calls** | 10 million a month |
 | Other API calls | ~20,000 | (same) | (same) |
-| **Total requests** | **~92,000** | ⚠️ ~92% of the daily cap | ✅ ~2.8 million a month at worst |
+| **Total requests** | **~450,000** | ❌ over the daily cap at this peak (fine for one family group on dev: ~6,000 a day) | ⚠️ ~13.5 million a month if every day were peak: ~3.5 million over, about **$1** extra |
 | D1 rows read | ~5 million | 5 million a day ⚠️ | 25 billion a month ✅ |
 | D1 rows written | <10,000 | 100,000 a day ✅ | 50 million a month ✅ |
 | Storage | <50 MB | 500 MB ✅ | 10 GB ✅ |
 
-**Prod cost on Paid:** **$5 a month** at this scale, with no overage expected. A custom domain, if you want one, is about $10–$15 a year **[verify]** the current price.
+**Prod cost on Paid:** **$5 a month**, plus at most about $1 in a month where every day is holiday peak (5-second refresh, G50). Each check reads one database row, well within D1's included reads. A custom domain, if you want one, is about $10–$15 a year **[verify]** the current price.
 
 ---
 

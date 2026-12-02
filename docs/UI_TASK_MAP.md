@@ -138,7 +138,7 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 ### 3.6 Things the app does by itself (System)
 | ID | Event | What the person sees |
 |---|---|---|
-| S-01 | Lists refresh about every 30 seconds | Changes appear quietly; no full-page reload |
+| S-01 | Lists refresh: on every tab switch, and every 5 seconds while open (G50) | Changes appear quietly; no full-page reload |
 | S-02 | Too many wrong PINs | "Locked for 15 minutes" message with a countdown |
 | S-03 | Too many attempts from one network | "Too many attempts, wait a few minutes" |
 | S-04 | Browser forgot who they are (cookies cleared) | Home screen, with "I've been here before" shown prominently |

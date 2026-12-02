@@ -5,7 +5,7 @@ export const TEST_PEPPER = "test-pepper-0123456789";
 export function makeEnv(db: D1Database, over: Partial<Env> = {}): Env {
   return {
     DB: db, PIN_PEPPER: TEST_PEPPER, APP_ENV: "test", SOFT_DELETE_DAYS: "90", PIN_MAX_ATTEMPTS: "5",
-    PIN_LOCKOUT_MINUTES: "15", DASHBOARD_REFRESH_SECONDS: "30", FAIR_SHARE_BUFFER_DEFAULT: "1.0", ...over,
+    PIN_LOCKOUT_MINUTES: "15", DASHBOARD_REFRESH_SECONDS: "5", FAIR_SHARE_BUFFER_DEFAULT: "1.0", ...over,
   };
 }
 
