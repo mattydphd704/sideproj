@@ -601,7 +601,7 @@ Carried over from the reviewed preview so all later sections look and behave the
 └────────────────────────────────────┘
 ```
 - **Empty list:** C-LIST-03, C-LIST-04 and Add item (first visit after joining lands here, UI_TASK_MAP §5).
-- **Order:** starred items first, then newest first (**G52**).
+- **Order (G52, decided):** starred items first, then newest first. The same order is used for each person's items on Everyone.
 - **No claim information, ever** (FR-3.4): nothing on this screen says whether an item is claimed.
 - **Nobody else can see it** (G13): if every person an item was shared with has left, it shows C-LIST-27.
 - **Loading:** grey placeholder blocks; if the list can't load: C-LIST-25 with Try again (C-LIST-26).
@@ -676,7 +676,7 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 | G50 | *(Decided)* Freshness | **TPM, 2026-12-02:** your own changes instantly; the latest on every tab switch; others' changes within 5 seconds (brief FR-4.3). |
 | G49 | When My list ships for real, what happens to the other tabs? | **Decided by TPM (2026-12-02): all three tabs go real together, in one step (option A).** Saving an item on My list makes it appear straight away on **Everyone** for the people allowed to see it. **My claims** shows what you've chosen to get: an item appears there once you tap "I'll get this"; until then a person's section shows "Nothing yet." and "Add something not on [Name's] list". "I'll get this", Bought, fair share and off-list gifts are built in the same step, so nothing is half-working. No sample data once this ships. |
 | G51 | Link and description | **Decided by TPM (2026-12-02):** "What is it?" is the item's name everywhere; the link is **optional** and shown on **every view** of the item (clickable for others); "Or describe it" and "Notes" become **one optional box, "Describe it"**. *(Wording retired when built: C-ITEM-12 "Or describe it", C-ITEM-26 "Add a link or describe it.")* No database change: an item may have no links; `product_links.description` isn't used. |
-| G52 | Order of My list | **Starred first, then newest first.** (Drag-to-reorder: backlog if wanted.) |
+| G52 | Order of items | **Decided by TPM (2026-12-02): starred first, then newest first**, on My list and for each person on Everyone. No drag-to-reorder in v1. |
 | G53 | Do remove / restore / delete forever and the 90-day nightly clean-up ship now? | **Yes, with My list** (the owner's side). What claimers see for removed items comes with Section 3. |
 | G54 | Typing a price yourself | **Not in Section 2.** Prices come with auto-fill from links (PR-002); a manual price can be added later if wanted. |
 

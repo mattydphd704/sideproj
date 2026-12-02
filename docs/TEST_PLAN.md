@@ -166,7 +166,7 @@ npm run verify
 | ITM-06 | "Specific members" only allows joined members other than the owner | FR-3.2, FR-5.8 | 🟡 |
 | ITM-07 | Item left with no viewers is visible only to its owner, with a note | G13 interim (B-014) | 🟡 |
 | ITM-08 | Only the owner can edit or delete an item | FR-3.3 | 🟡 |
-| ITM-09 | My list order: starred first, then newest (G52) | FR-3.5 | 🟡 |
+| ITM-09 | Item order: starred first, then newest, on My list and on Everyone (G52) | FR-3.5 | 🟡 |
 | ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed | FR-7.1, FR-7.2 | 🟡 |
 | ITM-11 | Nightly clean-up deletes items removed over 90 days ago, skips archived ones, idempotent | NFR-10 | 🟡 |
 | ITM-12 | Link rules: links optional; exact up to 1, something like this up to 5; bad addresses refused; the link is in every item view, clickable for others | FR-3.1a, G51, G17 | 🟡 |

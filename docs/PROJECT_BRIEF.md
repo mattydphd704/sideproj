@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.9, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.10, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.10 | **G52:** item order: starred first, then newest first (FR-3.5). |
 | v1.9 | **G51:** item fields: "What is it?" (the name everywhere), optional link shown on every view, one optional "Describe it" box (FR-3.1, FR-3.1a). |
 | v1.8 | **G49:** My list, Everyone and My claims go real together; nothing is pre-filled. **G50:** FR-4.3 freshness: own changes instant, latest on every tab switch, others' changes within 5 seconds. |
 | v1.7 | **Q32 decided (TPM, 2026-12-02, G48):** off-list gifts (PR-008) join v1 as **FR-5.9**; purchase details (PR-009) and item photos (PR-010) wait until after v1 (backlog B-018, B-019). FR-3.6 reads accordingly. |
@@ -98,7 +99,7 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
 - FR-3.1b: **Auto-fill.** When a link is added, the app fills in as many product details as it can, such as product name, price, size, colour and image. The owner can edit them. If auto-fill fails, the owner can still save the item and enter details by hand. *Scope is set by the PR-002 spike, and the field list is tracked in `GLOSSARY.md`.*
 - FR-3.2: For each item, the owner chooses its visibility: **everyone in the group**, or **only specific members**. Members an item is hidden from see **nothing** of it, not even a placeholder.
 - FR-3.3: A member can edit and delete their own items.
-- FR-3.5: **Stars.** A member can star any number of their items to mark them as most important. Other members see the star. The dashboard may sort starred items first.
+- FR-3.5: **Stars.** A member can star any number of their items to mark them as most important. Other members see the star. **Order (G52):** starred items first, then newest first, on My list and for each person on Everyone.
 - FR-3.4: **The owner never sees claim information about their own items:** not whether an item is claimed, nor who claimed it. *(Confirmed by TPM.)*
 - FR-3.6: **Picture on every item (review P1-1).** Each item shows a picture: from the link (auto-fill, FR-3.1b, PR-002), otherwise a placeholder. *(Owner photos, PR-010, are after v1: B-019.)*
 
