@@ -610,10 +610,9 @@ Carried over from the reviewed preview so all later sections look and behave the
 | Field | Rules | Wording |
 |---|---|---|
 | **Type** | "This exact item" (default) or "Something like this", each with its explanation | C-ITEM-05 to 08 |
-| **What is it?** | Required, 1–100 characters (G6) | C-ITEM-03, 04, 23 |
-| **Link(s)** | Exact: **one** link. Something like this: **up to 5** ("Add another link"). Must be a full web address (`https://…`; `http://` is accepted, G17). The site name is shown on the item | C-ITEM-09 to 11, 22, 34, 35 |
-| **Or describe it** | Shown **only when there's no link** (either a link or a description, **G51**); up to 500 characters (G11) | C-ITEM-12, 26 |
-| **Notes** | Optional, up to 500 characters (G7) | C-ITEM-13, 14 |
+| **What is it?** | Required, 1–100 characters (G6). **The item's name everywhere** it appears, in every list (G51) | C-ITEM-03, 04, 23 |
+| **Link(s)** | **Optional** (G51). Exact: up to **one** link. Something like this: up to **5** ("Add another link"). Must be a full web address (`https://…`; `http://` is accepted, G17). **Shown on every view of the item** (on the item itself in My list, Everyone and My claims, and in its pop-up) as the site name with the address, **clickable** for everyone who can see the item | C-ITEM-09 to 11, 22, 34, 35 |
+| **Describe it** | **Optional**, up to 500 characters (G7). **One box** that replaces the preview's separate "Or describe it" and "Notes" (G51); stored as the item's notes. Shown on the item and in its pop-up | C-ITEM-13 (label becomes "Describe it (optional)" when built), C-ITEM-14 |
 | **Who can see this?** | Everyone in the group (default), or **only these people**: tick-boxes for joined people other than you (FR-5.8); at least one | C-ITEM-15 to 17, 24, 36 |
 | **Really want** | Star (FR-3.5) | C-ITEM-18 |
 | **Save** | "Saving…" while sending; toast "Item added" / "Changes saved"; back to My list | C-ITEM-19 to 21, 38 |
@@ -635,8 +634,8 @@ All need the member cookie for the group (M) and the CSRF header for changes. Ev
 |---|---|---|---|
 | Open My list | `GET /api/groups/:gid/my-items` | 200: active, removed (with days left) and archived items, each with links, who can see it, star | The list |
 | | | 404 (not a member) | Back to Home |
-| Save new | `POST /api/groups/:gid/items {title, mode, links[], description?, notes?, visibility, visibleTo[], starred}` | 201 | Toast C-ITEM-20 |
-| | | 400 `validation` (with the field) | Under that field (C-ITEM-23/24/26/34/35/36) |
+| Save new | `POST /api/groups/:gid/items {title, mode, links[] (0–1 or 0–5), notes?, visibility, visibleTo[], starred}` | 201 | Toast C-ITEM-20 |
+| | | 400 `validation` (with the field) | Under that field (C-ITEM-23/24/34/35/36) |
 | Save edit | `PATCH /api/items/:id {…same…}` | 200 / 400 / 404 (not yours: same as missing) | Toast C-ITEM-21 / field errors |
 | | | 409 `item_changed` (`If-Match` version stale) | C-ITEM-37 and the latest version |
 | Star | `PATCH /api/items/:id {starred}` | 200 | Instant; undone with C-ERR-SERVER on failure (GR-13) |
@@ -676,7 +675,7 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 |---|---|---|
 | G50 | *(Decided)* Freshness | **TPM, 2026-12-02:** your own changes instantly; the latest on every tab switch; others' changes within 5 seconds (brief FR-4.3). |
 | G49 | When My list ships for real, what happens to the other tabs? | **Decided by TPM (2026-12-02): all three tabs go real together, in one step (option A).** Saving an item on My list makes it appear straight away on **Everyone** for the people allowed to see it. **My claims** shows what you've chosen to get: an item appears there once you tap "I'll get this"; until then a person's section shows "Nothing yet." and "Add something not on [Name's] list". "I'll get this", Bought, fair share and off-list gifts are built in the same step, so nothing is half-working. No sample data once this ships. |
-| G51 | A link **and** a description on the same item? | **Either/or:** a link, or a description when there's no link (matches the brief and the database). The description box appears only when the link is empty. |
+| G51 | Link and description | **Decided by TPM (2026-12-02):** "What is it?" is the item's name everywhere; the link is **optional** and shown on **every view** of the item (clickable for others); "Or describe it" and "Notes" become **one optional box, "Describe it"**. *(Wording retired when built: C-ITEM-12 "Or describe it", C-ITEM-26 "Add a link or describe it.")* No database change: an item may have no links; `product_links.description` isn't used. |
 | G52 | Order of My list | **Starred first, then newest first.** (Drag-to-reorder: backlog if wanted.) |
 | G53 | Do remove / restore / delete forever and the 90-day nightly clean-up ship now? | **Yes, with My list** (the owner's side). What claimers see for removed items comes with Section 3. |
 | G54 | Typing a price yourself | **Not in Section 2.** Prices come with auto-fill from links (PR-002); a manual price can be added later if wanted. |
