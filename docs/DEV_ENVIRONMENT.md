@@ -124,3 +124,10 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Dev database exported before the deploy (outside the repo, G38); no migrations pending | ✅ |
 | Deployed version `46e64c92-7e11-4026-847f-6bed0ce9af85`; `/api/health` ok; live stylesheet has the item-block edge and teal left bar | ✅ |
 | Comments P4-1 to P4-3 resolved through the admin protocol (change set `2026-12-02-p4-comments`, plan reviewed and approved by the TPM, then applied); now waiting for the TPM's re-check | ✅ |
+
+## Review round P4 second pass (2026-12-02, commit `9343e7e`)
+| Check | Result |
+|---|---|
+| Dev database exported first; no migrations pending | ✅ |
+| Deployed version `349d5b3e-d349-4baf-b372-a20f7a167e92`; `/api/health` ok | ✅ |
+| Comments P4-3 (reverted) and P4-4 (Last season hidden) resolved with change set `2026-12-02-p4b-comments`, approved by the TPM; waiting for re-check | ✅ |
