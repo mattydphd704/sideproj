@@ -404,7 +404,7 @@ export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<
             "UPDATE review_comments SET status = ?, resolution = ?, resolved_at = ?, confirmed_at = NULL, updated_at = ? WHERE id = ? AND status = 'open'",
           ).bind(o.status, o.resolution, now, now, r.id));
           const quote = r.note.split("\n")[0]!.slice(0, 60);
-          steps.push({ index, op: o.op, summary: `✎ Resolve comment on ${r.screen_label} ("${quote}${r.note.length > 60 ? "…" : ""}") as ${o.status === "done" ? "Done" : "Won't fix"}: ${o.resolution}. The TPM is asked to re-check it.` });
+          steps.push({ index, op: o.op, summary: `✎ Resolve comment on ${r.screen_label} ("${quote}${r.note.length > 60 ? "…" : ""}") as ${o.status === "done" ? "Done" : "Won't fix"}: ${o.resolution.replace(/[.!?]+$/, "")}. The TPM is asked to re-check it.` });
           break;
         }
       }
