@@ -801,6 +801,113 @@ When this ships, the preview screens and sample data are removed: all three tabs
 
 ---
 
+# prod-push1 additions (§7): set-up, sign out, PIN reset — DRAFT for TPM approval
+
+| | |
+|---|---|
+| **Status** | **DRAFT v0.1 for TPM approval** (2026-12-02). No code until approved. |
+| **From** | TPM, 2026-12-02: set-up changes (a) and (b); B-023 split (Sign out and an in-app PIN-reset request in the MVP; Change my PIN after). RELEASES.md PP1-5, PP1-7. |
+| **MVP sign-in rule (TPM)** | Open the link or enter the group code → choose your name from the list (or add it) → create a PIN. A forgotten PIN is a request to the admin. |
+
+## 7.1 (a) The group code is given when you ask for a group
+| Step | What happens | Wording |
+|---|---|---|
+| 1 | Start a new group, as today (group name, currency, your name, PIN, hint) → Send request | C-NEW-01 to 09 |
+| 2 | **The server creates the group code now** and keeps it for this request (no group exists yet). | — |
+| 3 | The **Waiting** screen shows the code large, with **Copy code**, and asks you to save it with your PIN | C-SET-01 to 04 |
+| 4 | Still on that screen when it's approved: you're moved in automatically, as today. | C-NEW-20 |
+| 5 | **Closed it, or on another device:** later, open the app, enter the code, choose your name, enter your PIN. Before approval, the code says the group is waiting (S-1). | C-SET-05 |
+| 6 | Declined: the code never works; "Your request wasn't approved" as today. | C-NEW-15, 16 |
+
+**Wording (new):**
+| ID | Element | Text |
+|---|---|---|
+| C-SET-01 | Label above the code | Your group code |
+| C-SET-02 | Button | Copy code |
+| C-SET-03 | Toast | Code copied |
+| C-SET-04 | Note under the code | Save this code and your PIN. When your group is approved, open the app, enter this code, choose your name and enter your PIN. We can't send you a message, so check back later. |
+| C-SET-05 | Home / invite link, code of a group still waiting for approval (S-1) | This group is waiting for approval. Try again later. |
+| C-NEW-12 | *(changed)* Waiting screen note | You can close this page. If you stay, we'll move you in as soon as it's approved. |
+
+**Server and data:** migration 0007 adds `group_requests.reserved_group_code` (8 characters, unique). The code is drawn so it matches no group and no other reserved code; `request.approve` creates the group **with that code**. A declined request's code is never reused. The requester's browser sees the code only through its own request (request cookie, as today).
+
+## 7.2 (b) The person who created the group adds names, then shares the link
+| Step | What happens | Wording |
+|---|---|---|
+| 1 | **Who:** only the group's creator (the approved requester). Groups the admin made: names are added through the admin protocol, as today. | — |
+| 2 | **When:** the first time the creator opens the group while nobody else is in it, a sheet asks "Add the people in your group?". Also any time from a **+** next to **People** at the top of My list (creator only). | C-SET-10 to 12 |
+| 3 | **Form:** 5 name boxes, **Add more** (5 more each time), **Next**. Empty boxes are ignored. Each name: same rules as "Your name" (1–30 characters). | C-SET-13 to 16 |
+| 4 | **Problems,** under the box: a name already in the group, or typed twice. Nothing is saved until fixed. | C-SET-17, 18 |
+| 5 | **Next** saves the names as **"Not joined yet"** and opens **Share the link**: the invite link with **Copy link** (and Share on phones). **Not now** closes the sheet and doesn't ask again on this device. | C-SET-19, 20; C-INV-03 to 05 |
+| 6 | Someone opens the link → chooses their name in "Have you already been added?" → creates their own PIN (Join, steps 5+ today). | C-JOIN-07 |
+
+Prod joining rule (G47) still holds: names are added **not joined**; every person creates their own PIN.
+
+**Wording (new):**
+| ID | Element | Text |
+|---|---|---|
+| C-SET-10 | Sheet title | Add the people in your group? |
+| C-SET-11 | Intro | Add the names of the people you'll invite. They'll pick their name when they open your link, then make their own PIN. |
+| C-SET-12 | Button next to People (creator only), label for screen readers | Add people |
+| C-SET-13 | Box label | Name {n} |
+| C-SET-14 | Button | Add more |
+| C-SET-15 | Button | Next |
+| C-SET-16 | Button | Not now |
+| C-SET-17 | Error | {name} is already in this group. |
+| C-SET-18 | Error | You've typed {name} twice. |
+| C-SET-19 | Title after Next | Share the link |
+| C-SET-20 | Toast after Next | Added {n} people. Share the link so they can join. |
+
+**Server:** `POST /api/groups/:gid/people {names[]}` — creator only (anyone else: 404); up to 20 names per save; each checked with the display-name rules; refused with the box's index if taken or repeated; saved as pending members (`added_by = 'admin'`, meaning "added by an organiser"); bumps the group version.
+
+## 7.3 Sign out of this group on this device (B-023)
+| Step | What happens | Wording |
+|---|---|---|
+| 1 | **People** sheet → **Sign out of {groupName} on this device** | C-OUT-01 |
+| 2 | Confirmation: what you'll need to get back in, **showing the group code** | C-OUT-02 to 04 |
+| 3 | **Sign out**: this browser's sign-in for this group is cancelled (server) and its cookie removed; other devices stay signed in. You land on Home (or your next group). | C-OUT-05 |
+
+| ID | Element | Text |
+|---|---|---|
+| C-OUT-01 | Button in People | Sign out of {groupName} on this device |
+| C-OUT-02 | Question title | Sign out of {groupName}? |
+| C-OUT-03 | Question body | To get back in, you'll need the group code {code} and your PIN. |
+| C-OUT-04 | Buttons | Sign out · Cancel |
+| C-OUT-05 | Toast | Signed out of {groupName} |
+
+**Server:** `POST /api/groups/:gid/sign-out` revokes this browser's token only and clears its cookie.
+
+## 7.4 Ask for a PIN reset (B-023)
+| Step | What happens | Wording |
+|---|---|---|
+| 1 | Join → choose your name → wrong PIN → **I can't remember my PIN** (today: shows the hint and "ask the organiser") → new button **Ask for a PIN reset** | C-RST-01 |
+| 2 | Sent: "Request sent…". The request is tied to **this browser** (S-2). Asking again later just says it's already sent. | C-RST-02, 03 |
+| 3 | **Admin:** `npm run admin -- requests` lists it (group, name, when). Approve = the existing `member.resetPin` (plan → approval card → apply), which also closes the request; or `pinreset.decline`. | Admin protocol 1.3 |
+| 4 | Back on the Join screen, choosing their name: **Create a new PIN** (twice). Only the browser that asked can set it (S-2). | C-RST-04, C-REC-11 |
+| 5 | If declined, or the admin resets by phone instead, the person is told on their next visit. | C-RST-05 |
+
+| ID | Element | Text |
+|---|---|---|
+| C-RST-01 | Button | Ask for a PIN reset |
+| C-RST-02 | Message after sending | Request sent. The organiser will reset your PIN. Come back here later, choose your name and create a new PIN. |
+| C-RST-03 | Already asked | You've already asked. The organiser will reset your PIN soon. |
+| C-RST-04 | After the reset, on this device | Your PIN was reset. Create a new PIN. |
+| C-RST-05 | Request declined | Your PIN reset wasn't approved. Contact the organiser. |
+
+**Server and data:** migration 0008 `pin_reset_requests` (member, group, browser token hash, status, created, decided). `POST /api/pin-reset-requests {code, displayName}` uses the same code checks and rate limits as sign-in (one open request per name). Admin protocol 1.3: `requests` lists PIN resets; `member.resetPin` closes an open request for that person; `pinreset.decline`.
+
+## 7.5 Decisions needed
+| # | Question | Recommendation |
+|---|---|---|
+| S-1 | Before approval, should the code say "This group is waiting for approval" (helps the requester; tells a code-guesser a request exists) or give the usual "That group code didn't work"? | **Say it's waiting.** Codes are random 8 characters with rate limits, so guessing one is unrealistic, and the requester is the person most likely to try it. |
+| S-2 | After a PIN reset from an in-app request, should **only the browser that asked** be able to set the new PIN? | **Yes.** Otherwise whoever picks that name first after the reset could take it over. Resets the admin does by phone (no request) work as today. |
+| S-3 | Can the creator remove a name they added by mistake (only while it's "Not joined yet")? | **Yes, from People** (small); anyone who has joined is removed only by the admin. |
+
+## 7.6 Tests and scenarios (planned)
+API: SET-01 to SET-06 (code reserved, shown only to the requester, used at approval, waiting message, declined never works, no clashes); PPL-01 to PPL-06 (creator only, validation, duplicates, pending not joined, prod rule, version bump); OUT-01 to OUT-03 (only this browser signed out); RST-01 to RST-08 (rate limits, one open request, only the asking browser sets the PIN, admin approve and decline, lock lifted). Browser: UI-32 to UI-35. Prototype: SC-38 to SC-42 (ask for a group and save the code; creator adds names and shares; a named person joins; sign out; ask for a PIN reset).
+
+---
+
 # Sections 2–4: Inside a group, as PREVIEW screens (T-10 to T-40) — RETIRED 2026-12-02
 
 > **Replaced by the real My list, Everyone and My claims (§3–§6).** Kept as the record of review rounds P1–P4 and the preview wording. Preview-only features not in the MVP (photos B-019, purchase details B-018, Last season until archive B-021) are no longer on screen; the preview code is in git history (commit `9343e7e` and earlier).
