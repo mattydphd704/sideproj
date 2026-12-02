@@ -4,7 +4,7 @@
 // appear within 5 seconds while the screen is open (a one-row "anything changed?" check, ADR-07).
 import * as React from "react";
 import { toast } from "sonner";
-import { ChevronDown, ExternalLink, Gift, ImageIcon, Link2, Plus, Share2, Star, Trash2, Users, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Gift, ImageIcon, KeyRound, Link2, LogOut, Plus, Share2, Star, Trash2, UserPlus, Users, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent } from "../components/ui/card";
@@ -12,9 +12,10 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { NativeSelect } from "../components/ui/native-select";
 import { FieldError, toastUnexpected } from "../components/common";
+import { PinBlock, firstPinProblem, type PinValues } from "../components/PinBlock";
 import { t, type CopyId } from "../copy";
 import {
-  api, ApiError, listsApi, type ClaimItem, type Everyone, type EveryoneItem, type ItemInput, type Me, type Members, type MyClaims, type MyItem, type MyItems,
+  accountApi, api, ApiError, listsApi, type ClaimItem, type Everyone, type EveryoneItem, type ItemInput, type Me, type Members, type MyClaims, type MyItem, type MyItems,
 } from "../lib/api";
 import { groupPath, lastGroup, navigate, type GroupSheet, type GroupTab } from "../lib/router";
 import { cn } from "../lib/utils";
@@ -112,7 +113,7 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
   return (
     <C.Provider value={ctx}>
       <main className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-5 pt-4 pb-28">
-        <TopBar me={me!} groupName={g.name} memberName={g.member.displayName} count={people.length} />
+        <TopBar me={me!} groupName={g.name} memberName={g.member.displayName} count={people.length} creator={members.iAmCreator} />
         {tab === "list" && <ListTab />}
         {tab === "everyone" && <EveryoneTab />}
         {tab === "claims" && <ClaimsTab />}
@@ -122,14 +123,18 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
       {sheet === "edit" && itemId && <ItemForm itemId={itemId} />}
       {sheet === "item" && itemId && <ItemDetails itemId={itemId} />}
       {sheet === "invite" && <InviteSheet groupName={g.name} url={members.group.inviteUrl} />}
-      {sheet === "people" && <PeopleSheet groupName={g.name} />}
+      {sheet === "share" && <InviteSheet groupName={g.name} url={members.group.inviteUrl} title={t("C-SET-19")} />}
+      {sheet === "people" && <PeopleSheet groupName={g.name} code={members.group.code} />}
+      {sheet === "add-people" && members.iAmCreator && <AddPeopleSheet onSaved={() => void reload()} />}
+      {sheet === "set-pin" && <SetPinSheet />}
+      <FirstAddPrompt creator={members.iAmCreator} alone={people.length === 1} sheetOpen={!!sheet} groupId={groupId} />
     </C.Provider>
   );
 }
 
 // ---------- Frame: group switcher, Invite, People, tabs (T-10 to T-13) ----------
 
-function TopBar({ me, groupName, memberName, count }: { me: Me; groupName: string; memberName: string; count: number }) {
+function TopBar({ me, groupName, memberName, count, creator }: { me: Me; groupName: string; memberName: string; count: number; creator: boolean }) {
   const ctx = useG();
   return (
     <header className="flex flex-col gap-2">
@@ -146,7 +151,11 @@ function TopBar({ me, groupName, memberName, count }: { me: Me; groupName: strin
       </div>
       <div className="flex items-center justify-between gap-2">
         <p className="text-muted-foreground text-sm">{t("C-GRP-01", { name: memberName })}</p>
-        <Button size="sm" variant="ghost" onClick={() => ctx.open("people")} aria-label={`${t("C-GRP-05", { n: count })}: ${groupName}`}><Users />{t("C-GRP-05", { n: count })}</Button>
+        <div className="flex items-center gap-1">
+          <Button size="sm" variant="ghost" onClick={() => ctx.open("people")} aria-label={`${t("C-GRP-05", { n: count })}: ${groupName}`}><Users />{t("C-GRP-05", { n: count })}</Button>
+          {/* §7.2: only the group's creator adds names. */}
+          {creator && <Button size="icon" variant="ghost" onClick={() => ctx.open("add-people")} aria-label={t("C-SET-12")} title={t("C-SET-12")}><UserPlus /></Button>}
+        </div>
       </div>
     </header>
   );
@@ -292,12 +301,12 @@ function LoadFailed({ id }: { id: CopyId }) {
   );
 }
 
-function InviteSheet({ groupName, url }: { groupName: string; url: string }) {
+function InviteSheet({ groupName, url, title }: { groupName: string; url: string; title?: string }) {
   const ctx = useG();
   const canShare = typeof navigator.share === "function";
   const copy = async () => { try { await navigator.clipboard.writeText(url); toast(t("C-INV-05")); } catch { toast(url); } };
   return (
-    <Sheet title={t("C-INV-01")} onClose={ctx.close}>
+    <Sheet title={title ?? t("C-INV-01")} onClose={ctx.close}>
       <p className="text-sm">{t("C-INV-02", { groupName })}</p>
       <p className="bg-muted rounded-md px-3 py-2 font-mono text-sm break-all">{url}</p>
       <div className="flex flex-col gap-2">
@@ -308,8 +317,19 @@ function InviteSheet({ groupName, url }: { groupName: string; url: string }) {
   );
 }
 
-function PeopleSheet({ groupName }: { groupName: string }) {
+function PeopleSheet({ groupName, code }: { groupName: string; code: string }) {
   const ctx = useG();
+  const [confirmOut, setConfirmOut] = React.useState(false);
+  /** §7.3: sign out of this group on this device only. */
+  const signOut = async () => {
+    setConfirmOut(false);
+    try {
+      await accountApi.signOut(ctx.groupId);
+      if (lastGroup.get() === ctx.groupId) lastGroup.clear();
+      toast(t("C-OUT-05", { groupName }));
+      navigate("/", true);
+    } catch (e) { toastUnexpected(e); }
+  };
   return (
     <Sheet title={t("C-PPL-01", { groupName })} onClose={ctx.close}>
       <ul className="flex flex-col divide-y">
@@ -320,6 +340,101 @@ function PeopleSheet({ groupName }: { groupName: string }) {
           </li>
         ))}
       </ul>
+      <div className="flex flex-col gap-2 border-t pt-3">
+        <Button variant="outline" onClick={() => ctx.open("set-pin")}><KeyRound />{t("C-RST-10")}</Button>
+        <Button variant="ghost" onClick={() => setConfirmOut(true)}><LogOut />{t("C-OUT-01", { groupName })}</Button>
+      </div>
+      {confirmOut && (
+        <Confirm title={t("C-OUT-02", { groupName })} body={t("C-OUT-03", { code })} action={t("C-OUT-04")}
+          onCancel={() => setConfirmOut(false)} onConfirm={() => void signOut()} />
+      )}
+    </Sheet>
+  );
+}
+
+/** §7.4 A: a new PIN on a device where you're still signed in; being signed in is the proof. */
+function SetPinSheet() {
+  const ctx = useG();
+  const [values, setValues] = React.useState<PinValues>({ pin: "", pin2: "", hint: "" });
+  const [submitted, setSubmitted] = React.useState(false);
+  const [serverHint, setServerHint] = React.useState<string | undefined>();
+  const [busy, setBusy] = React.useState(false);
+  const save = async () => {
+    setSubmitted(true);
+    const p = firstPinProblem(values);
+    if (p) { document.getElementById(p)?.focus(); return; }
+    setBusy(true);
+    try {
+      await accountApi.setPin(ctx.groupId, values.pin, values.hint.trim() || undefined);
+      toast(t("C-RST-11")); ctx.close();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "validation") setServerHint(e.message); else toastUnexpected(e);
+    } finally { setBusy(false); }
+  };
+  return (
+    <Sheet title={t("C-RST-10")} onClose={ctx.close}>
+      <PinBlock values={values} onChange={setValues} submitted={submitted} serverHintError={serverHint} />
+      <Button onClick={() => void save()} disabled={busy}>{t(busy ? "C-ITEM-38" : "C-ITEM-19")}</Button>
+    </Sheet>
+  );
+}
+
+const PROMPT_KEY = (gid: string) => `gl-add-people-asked-${gid}`;
+
+/** §7.2: the first time the creator opens the group while nobody else is in it, ask once on this device. */
+function FirstAddPrompt({ creator, alone, sheetOpen, groupId }: { creator: boolean; alone: boolean; sheetOpen: boolean; groupId: string }) {
+  const ctx = useG();
+  React.useEffect(() => {
+    if (!creator || !alone || sheetOpen) return;
+    let asked = false;
+    try { asked = localStorage.getItem(PROMPT_KEY(groupId)) === "1"; } catch {}
+    if (!asked) ctx.open("add-people");
+  }, [creator, alone, sheetOpen, groupId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+/** §7.2: 5 name boxes, Add more, Next → Share the link. Names are saved "Not joined yet". */
+function AddPeopleSheet({ onSaved }: { onSaved: () => void }) {
+  const ctx = useG();
+  const [names, setNames] = React.useState<string[]>(["", "", "", "", ""]);
+  const [errors, setErrors] = React.useState<Record<number, string>>({});
+  const [busy, setBusy] = React.useState(false);
+  const remember = () => { try { localStorage.setItem(PROMPT_KEY(ctx.groupId), "1"); } catch {} };
+  const notNow = () => { remember(); ctx.close(); };
+  const next = async () => {
+    if (!names.some((n) => n.trim())) { remember(); ctx.open("share"); return; }
+    setBusy(true);
+    try {
+      const r = await accountApi.addPeople(ctx.groupId, names);
+      remember();
+      toast(t("C-SET-20", { n: r.added }));
+      onSaved();
+      ctx.open("share");
+    } catch (e) {
+      const f = e instanceof ApiError && typeof e.data.field === "string" ? /^names\.(\d+)$/.exec(e.data.field) : null;
+      if (f) { const i = Number(f[1]); setErrors({ [i]: (e as ApiError).message }); document.getElementById(`person-${i}`)?.focus(); }
+      else toastUnexpected(e);
+    } finally { setBusy(false); }
+  };
+  return (
+    <Sheet title={t("C-SET-10")} onClose={notNow}>
+      <p className="text-sm">{t("C-SET-11")}</p>
+      <div className="flex flex-col gap-2">
+        {names.map((n, i) => (
+          <div key={i} className="flex flex-col gap-1">
+            <Label htmlFor={`person-${i}`} className="sr-only">{t("C-SET-13", { n: i + 1 })}</Label>
+            <Input id={`person-${i}`} value={n} maxLength={30} placeholder={t("C-SET-13", { n: i + 1 })} autoComplete="off"
+              aria-invalid={!!errors[i]} aria-describedby={`person-${i}-err`}
+              onChange={(e) => { const x = [...names]; x[i] = e.target.value; setNames(x); setErrors({}); }} />
+            <FieldError id={`person-${i}-err`}>{errors[i]}</FieldError>
+          </div>
+        ))}
+      </div>
+      {names.length < 20 && <Button size="sm" variant="ghost" className="self-start" onClick={() => setNames([...names, ...Array(Math.min(5, 20 - names.length)).fill("")])}><Plus />{t("C-SET-14")}</Button>}
+      <div className="flex flex-col gap-2">
+        <Button onClick={() => void next()} disabled={busy}>{t(busy ? "C-ITEM-38" : "C-SET-15")}</Button>
+        <Button variant="ghost" onClick={notNow}>{t("C-SET-16")}</Button>
+      </div>
     </Sheet>
   );
 }

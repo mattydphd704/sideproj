@@ -27,6 +27,8 @@
 | M11 | **Freshness:** own changes instant, latest on tab switch, others' changes within 5 seconds | FR-4.3; G50 | ✅ Built 2026-12-02 (on dev) |
 | M12 | **Privacy rules enforced by the server:** owners never see claims on their items; hidden items never sent; Bought and off-list gifts only to their giver | FR-3.4, FR-3.2, NFR-5; glossary Part D; success criteria 5–6 | ✅ Tested (VIS-01 to VIS-10, VIS-08 with archive) |
 | M13 | **Security and safety:** 4-digit PINs hashed with a secret key, lockout, rate limits, CSRF protection, fail-closed secrets, no personal data beyond names and items | NFR-3, NFR-4, NFR-6, NFR-7; ADR-05, ADR-17 | ✅ Built (and extended with each feature) |
+| M15 | **Set-up by the creator:** the group code is shown when asking for a group ("waiting for approval" until approved); the creator adds names and shares the link | UI_INTERACTION_MAPS §7.1–7.2 (TPM, 2026-12-02) | ✅ Built (on dev) |
+| M16 | **Sign out and forgotten PIN:** sign out on this device; set a new PIN on a signed-in device; ask the admin for a reset, usable only by the asking device | §7.3–7.4, B-023, S-2 | ✅ Built (on dev) |
 | M14 | **Phone-first, accessible layout**, light and dark mode, no sideways scroll at 360 px | NFR-1; GR rules; UI_TASK_MAP §1 | ✅ / 🔨 with each screen |
 
 **Dev-only, never part of prod** (needed to build the MVP, switched off or refused on prod): the Comment tool and review flow (DEV_REVIEW.md), the preview screens and sample data, adding people already joined and the default PIN (G41, G42), and the admin error details (BUG-008).

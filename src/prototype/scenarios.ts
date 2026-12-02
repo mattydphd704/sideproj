@@ -290,6 +290,72 @@ export const SCENARIOS: Scenario[] = [
     setup: () => { getState().ipFailures = 10; },
   },
 
+  // ---------- prod-push1 additions (UI_INTERACTION_MAPS §7) ----------
+  {
+    id: "SC-38", workflow: "Starting a new group", title: "Ask for a group and save its code", tasks: ["T-06", "T-07"],
+    screens: ["new", "group"], who: "Lee, who wants a group for their friends", arrives: "Opens the app's home page", browser: "New: has never used the app",
+    start: "/", organiser: true,
+    testData: [["Group name", "Lee's Friends"], ["Your name", "Lee"], ["PIN", "any 4 numbers, typed twice"]],
+    steps: [
+      "Tap \"Start a new group\", fill in the form and tap \"Send request\".",
+      "The Waiting screen shows \"Your group code\" with Copy code, and asks you to save it with your PIN.",
+      "Play the organiser: tap \"Approve request\" in this panel, then \"Check now\" in the phone.",
+    ],
+    outcome: "Lee is moved into \"Lee's Friends\", which uses the code shown on the Waiting screen, and is asked \"Add the people in your group?\" (SC-40).",
+  },
+  {
+    id: "SC-39", workflow: "Starting a new group", title: "Use the code before it's approved", tasks: ["T-07"],
+    screens: ["home"], who: "Lee, checking from another phone", arrives: "Opens the app's home page", browser: "Lee asked for \"Lee's Friends\" from another device; not approved yet",
+    start: "/", testData: [["Group code", "FRND-2345"]],
+    steps: ["Type the code and tap Continue."],
+    outcome: "\"This group is waiting for approval. Try again later.\" (S-1).",
+    setup: () => { getState().requests.push({ id: "r-lee", groupName: "Lee's Friends", currency: "USD", name: "Lee", pin: "1357", hint: null, status: "pending", code: "FRND2345" }); },
+  },
+  {
+    id: "SC-40", workflow: "Starting a new group", title: "Add the people in your group, then share the link", tasks: ["T-11"],
+    screens: ["group"], who: "Lee, whose group was just approved", arrives: "Opens the group for the first time", browser: "Signed in as Lee, the creator; nobody else in the group yet",
+    start: "/g/lee", testData: [["Names", "Grandpa, Mia, and Mia again"]],
+    steps: [
+      "\"Add the people in your group?\" opens by itself. Type Grandpa and Mia, and Mia again in a third box. Tap Next.",
+      "\"You've typed Mia twice.\" shows under the third box. Clear it and tap Next.",
+      "\"Share the link\" shows the link with Copy link. Close it.",
+      "Open People: Grandpa and Mia say \"Not joined yet\". The person-plus button next to People adds more later.",
+    ],
+    outcome: "\"Added 2 people…\". When Grandpa opens the link he picks his name and makes his own PIN (as in SC-03).",
+    setup: () => {
+      addGroup("Lee's Friends", "FRND2345", [{ name: "Lee", pin: "1357", creator: true }], "lee");
+      const m = getState().groups.find((g) => g.id === "lee")!.members[0]!;
+      getState().browser.memberIds = [m.id];
+    },
+  },
+  {
+    id: "SC-41", workflow: "Signing back in", title: "Sign out of the group on a shared tablet", tasks: ["T-13"],
+    screens: ["group", "home"], who: "Sam, using the family tablet", arrives: "Opens the app", browser: "Signed in as Sam",
+    start: `/g/${GROUP_ID}`, testData: [["Group code", GROUP_CODE]],
+    steps: ["Tap People, then \"Sign out of Smith Family on this device\".", "Read the question (it shows the code) and tap Sign out."],
+    outcome: "\"Signed out of Smith Family\" and back to Home. Sam's phone stays signed in; the code and PIN get back in.",
+    setup: () => signedInAs("Sam"),
+  },
+  {
+    id: "SC-42", workflow: "Signing back in", title: "Set a new PIN while signed in", tasks: ["T-05"],
+    screens: ["group"], who: "Sam, who has forgotten the PIN but is still signed in on this phone", arrives: "Opens the app", browser: "Signed in as Sam",
+    start: `/g/${GROUP_ID}`, testData: [["New PIN", "8642, typed twice"]],
+    steps: ["Tap People, then \"Set a new PIN\".", "Type the new PIN twice and tap Save."],
+    outcome: "\"New PIN saved…\". The old PIN no longer works anywhere; this phone stays signed in.",
+    setup: () => signedInAs("Sam"),
+  },
+  {
+    id: "SC-43", workflow: "Signing back in", title: "Ask for a PIN reset from a new phone", tasks: ["T-05"],
+    screens: ["join", "group"], who: "Jo, on a new phone, with no other device signed in", arrives: "Taps the invite link", browser: "New: has never used the app",
+    start: `/j/${GROUP_CODE}`, organiser: true, testData: [["Name", "Jo"], ["A wrong PIN", "1111"], ["New PIN", "4321, typed twice"]],
+    steps: [
+      "Choose Jo, type 1111 and tap Sign in. Tap \"I can't remember my PIN\", then \"Ask for a PIN reset\".",
+      "Play the organiser: tap \"Approve PIN reset\" in this panel.",
+      "In the phone (as if coming back later), choose another name and then Jo again: \"Your PIN was reset. Create a new PIN.\"",
+      "Type the new PIN twice and tap Sign in.",
+    ],
+    outcome: "Jo is signed in. Only this phone could create the new PIN: anyone else with the code still gets \"That PIN didn't match\".",
+  },
   // ---------- My list (UI_INTERACTION_MAPS §3) ----------
   {
     id: "SC-20", workflow: "My list", title: "Add a first item, with a link", tasks: ["T-20"],

@@ -14,6 +14,8 @@ import { revokeAllTokens } from "../auth/session";
 export const PROTOCOL = "giftlist-admin/1";
 /** 1.1 adds comment.resolve (DEV_REVIEW.md). 1.1 change sets may use every 1.0 operation. */
 export const PROTOCOL_1_1 = "giftlist-admin/1.1";
+/** 1.2 adds pinreset.decline (UI_INTERACTION_MAPS §7.4 B). 1.2 change sets may use every 1.1 operation. */
+export const PROTOCOL_1_2 = "giftlist-admin/1.2";
 export const RESOLUTION_MAX = 1000;
 export const MAX_OPS = 50;
 export const MAX_NAMES_PER_ADD = 50;
@@ -33,7 +35,8 @@ export type Op =
   | { op: "member.remove"; group: string; name: string }
   | { op: "member.resetPin"; group: string; name: string }
   | { op: "group.setFairShare"; group: string; buffer: number }
-  | { op: "comment.resolve"; commentId: string; status: "done" | "wontfix"; resolution: string };
+  | { op: "comment.resolve"; commentId: string; status: "done" | "wontfix"; resolution: string }
+  | { op: "pinreset.decline"; group: string; name: string };
 export type ChangeSet = { protocol: string; changeId: string; note: string | null; ops: Op[] };
 
 const FIELDS: Record<Op["op"], { required: string[]; optional: string[] }> = {
@@ -45,6 +48,7 @@ const FIELDS: Record<Op["op"], { required: string[]; optional: string[] }> = {
   "member.resetPin": { required: ["group", "name"], optional: [] },
   "group.setFairShare": { required: ["group", "buffer"], optional: [] },
   "comment.resolve": { required: ["commentId", "status", "resolution"], optional: [] },
+  "pinreset.decline": { required: ["group", "name"], optional: [] },
 };
 
 const bad = (where: string, msg: string) => Errors.validation(`${where}: ${msg}`);
@@ -75,7 +79,7 @@ function nameOf(x: unknown, where: string) {
 export function parseChangeSet(body: unknown): ChangeSet {
   if (!isObj(body)) throw Errors.validation("The change set must be a JSON object.");
   for (const k of Object.keys(body)) if (!["protocol", "changeId", "note", "ops"].includes(k)) throw bad(k, "unknown field");
-  if (body.protocol !== PROTOCOL && body.protocol !== PROTOCOL_1_1) throw bad("protocol", `must be "${PROTOCOL}" or "${PROTOCOL_1_1}"`);
+  if (body.protocol !== PROTOCOL && body.protocol !== PROTOCOL_1_1 && body.protocol !== PROTOCOL_1_2) throw bad("protocol", `must be "${PROTOCOL}", "${PROTOCOL_1_1}" or "${PROTOCOL_1_2}"`);
   if (typeof body.changeId !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(body.changeId)) {
     throw bad("changeId", "must be 1–64 letters, numbers, dots, dashes or underscores");
   }
@@ -91,8 +95,9 @@ export function parseChangeSet(body: unknown): ChangeSet {
   }
   const ops = body.ops.map((raw, i) => parseOp(raw, `ops[${i}]`));
   ops.forEach((o, i) => {
-    if (o.op === "comment.resolve" && body.protocol !== PROTOCOL_1_1) throw bad(`ops[${i}]`, `comment.resolve needs "protocol": "${PROTOCOL_1_1}"`);
-    if (o.op === "member.add" && o.as === "joined" && body.protocol !== PROTOCOL_1_1) throw bad(`ops[${i}].as`, `"joined" needs "protocol": "${PROTOCOL_1_1}"`);
+    if (o.op === "comment.resolve" && body.protocol !== PROTOCOL_1_1 && body.protocol !== PROTOCOL_1_2) throw bad(`ops[${i}]`, `comment.resolve needs "protocol": "${PROTOCOL_1_1}"`);
+    if (o.op === "pinreset.decline" && body.protocol !== PROTOCOL_1_2) throw bad(`ops[${i}]`, `pinreset.decline needs "protocol": "${PROTOCOL_1_2}"`);
+    if (o.op === "member.add" && o.as === "joined" && body.protocol !== PROTOCOL_1_1 && body.protocol !== PROTOCOL_1_2) throw bad(`ops[${i}].as`, `"joined" needs "protocol": "${PROTOCOL_1_1}"`);
   });
   return { protocol: body.protocol as string, changeId: body.changeId, note, ops };
 }
@@ -144,6 +149,7 @@ function parseOp(raw: unknown, w: string): Op {
     }
     case "member.remove":
     case "member.resetPin":
+    case "pinreset.decline":
       return { op: kind, group: group(), name: nameOf(raw.name, `${w}.name`) };
     case "group.setFairShare":
       return { op: kind, group: group(), buffer: bufferOf(raw.buffer, `${w}.buffer`) };
@@ -389,12 +395,26 @@ export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<
           statements.push(
             db.prepare("UPDATE members SET pin_hash = NULL, pin_salt = NULL, pin_hint = NULL, failed_pin_attempts = 0, locked_until = NULL WHERE id = ?").bind(m.id),
             revokeAllTokens(db, m.id, now),
+            // Answers their in-app request, if any: only the device that asked can then set the new PIN (§7.4 B).
+            db.prepare("UPDATE pin_reset_requests SET status = 'approved', decided_at = ? WHERE member_id = ? AND status = 'pending'").bind(now, m.id),
           );
+          const asked = await db.prepare("SELECT 1 FROM pin_reset_requests WHERE member_id = ? AND status = 'pending'").bind(m.id).first();
           if (!m.hasPin) warnings.push({ index, message: `${m.name}'s PIN was already reset and is waiting for a new one` });
           const locked = m.lockedUntil && m.lockedUntil > now ? ", lifts the lock" : "";
           m.hasPin = false; m.lockedUntil = null;
           touched.add(g.id);
-          steps.push({ index, op: o.op, summary: `↺ Reset ${m.name}'s PIN in ${g.label}: signs ${m.name} out on ${plural(devices, "device")}, clears the hint${locked}. The next PIN ${m.name} enters becomes the new one.` });
+          steps.push({ index, op: o.op, summary: asked
+            ? `↺ Reset ${m.name}'s PIN in ${g.label}, answering their request in the app: signs ${m.name} out on ${plural(devices, "device")}, clears the hint${locked}. Only the device that asked can create the new PIN.`
+            : `↺ Reset ${m.name}'s PIN in ${g.label}: signs ${m.name} out on ${plural(devices, "device")}, clears the hint${locked}. The next PIN ${m.name} enters becomes the new one.` });
+          break;
+        }
+        case "pinreset.decline": {
+          const g = await resolveGroup(o.group);
+          const m = findMember(g, o.name);
+          const r = await db.prepare("SELECT id FROM pin_reset_requests WHERE member_id = ? AND status = 'pending'").bind(m.id).first<{ id: string }>();
+          if (!r) throw new Error(`${m.name} has no PIN reset request waiting`);
+          statements.push(db.prepare("UPDATE pin_reset_requests SET status = 'declined', decided_at = ? WHERE id = ? AND status = 'pending'").bind(now, r.id));
+          steps.push({ index, op: o.op, summary: `✕ Decline ${m.name}'s PIN reset request in ${g.label}. Their PIN stays as it is; the device that asked is told.` });
           break;
         }
         case "group.setFairShare": {

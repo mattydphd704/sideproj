@@ -16,7 +16,7 @@ import { NativeSelect } from "../components/ui/native-select";
 import { PinBlock, firstPinProblem, type PinValues } from "../components/PinBlock";
 import { ErrorAlert, FieldError, Helper, PinField, RateLimitAlert, Shell, clockTime, toastUnexpected, validPin } from "../components/common";
 import { t } from "../copy";
-import { api, ApiError, type Lookup } from "../lib/api";
+import { accountApi, api, ApiError, type Lookup } from "../lib/api";
 import { lastGroup, navigate } from "../lib/router";
 import { lookupCache } from "./lookupCache";
 
@@ -28,7 +28,7 @@ export function Join({ code }: { code: string }) {
     lookupCache.delete(clean);
     return cached;
   });
-  const [state, setState] = React.useState<"loading" | "ready" | "bad" | "rate">(lookup ? "ready" : "loading");
+  const [state, setState] = React.useState<"loading" | "ready" | "bad" | "rate" | "waiting">(lookup ? "ready" : "loading");
   const [rateWait, setRateWait] = React.useState(0);
 
   React.useEffect(() => {
@@ -51,6 +51,7 @@ export function Join({ code }: { code: string }) {
       } catch (err) {
         if (cancelled) return;
         if (err instanceof ApiError && err.code === "invalid_code") setState("bad");
+        else if (err instanceof ApiError && err.code === "group_waiting") setState("waiting"); // §7.1, S-1
         else if (err instanceof ApiError && err.code === "rate_limited") { setRateWait(err.retryAfterSec); setState("rate"); }
         else { toastUnexpected(err); setState("bad"); }
       }
@@ -72,6 +73,14 @@ export function Join({ code }: { code: string }) {
             <CardDescription>{t("C-JOIN-22")}</CardDescription>
           </CardHeader>
           <CardContent><Button size="lg" className="w-full" onClick={() => navigate("/?add=1")}>{t("C-JOIN-23")}</Button></CardContent>
+        </Card>
+      )}
+      {state === "waiting" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("C-NEW-10")}</CardTitle>
+            <CardDescription aria-live="polite">{t("C-SET-05")}</CardDescription>
+          </CardHeader>
         </Card>
       )}
       {state === "ready" && lookup && <JoinForm code={clean} lookup={lookup} />}
@@ -124,6 +133,8 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
   const [help, setHelp] = React.useState<"none" | "noPin" | "forgot">("none");
   const [hint, setHint] = React.useState<{ for: string; text: string | null } | null>(null);
   const [lockedUntil, setLockedUntil] = React.useState<number | null>(null);
+  // §7.4 B: this browser's own PIN-reset request for the chosen name.
+  const [reset, setReset] = React.useState<{ for: string; status: "none" | "pending" | "approved" | "declined" | "sent" | "already" } | null>(null);
 
   const [submitted, setSubmitted] = React.useState(false);
   const [serverHint, setServerHint] = React.useState<string | undefined>();
@@ -145,6 +156,11 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
     setSelection(value);
     setSubmitted(false); setSigninError(null); setWrongPin(false); setHelp("none"); setLockedUntil(null); setServerHint(undefined);
     const m = members.find((x) => x.displayName === value);
+    setReset(null);
+    if (m && !m.pending) {
+      // Did this browser ask for a reset for this name? Only the asking browser ever gets an answer.
+      void accountApi.resetStatus(code, value).then((r) => setReset({ for: value, status: r.status })).catch(() => {});
+    }
     // GR-7: focus moves to the next field.
     setTimeout(() => document.getElementById(value === NEW ? "name" : m && !m.pending ? "spin" : "pin")?.focus(), 0);
   }
@@ -187,7 +203,34 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
     }
   }
 
+  async function askReset() {
+    try {
+      const r = await accountApi.askReset(code, selection);
+      setReset({ for: selection, status: r.status });
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "rate_limited") setRateWait(err.retryAfterSec);
+      else toastUnexpected(err);
+    }
+  }
+
   async function signIn() {
+    if (resetApproved) {
+      // §7.4 B: the admin approved this browser's request: the new PIN, typed twice, becomes theirs.
+      const p = firstPinProblem(pinValues);
+      if (p) { document.getElementById(p)?.focus(); return; }
+      setBusy(true);
+      try {
+        const r = await api.recover(code, selection, pinValues.pin, pinValues.hint.trim() || undefined);
+        lastGroup.set(r.group.id);
+        toast.success(t("C-REC-12", { name: r.member.displayName }), r.pinWasReset ? { description: t("C-REC-11") } : undefined);
+        navigate(`/g/${r.group.id}`, true);
+      } catch (err) {
+        if (err instanceof ApiError && err.code === "validation") setServerHint(err.message);
+        else if (err instanceof ApiError && err.code === "rate_limited") setRateWait(err.retryAfterSec);
+        else toastUnexpected(err);
+      } finally { setBusy(false); }
+      return;
+    }
     if (!validPin(signinPin)) { setSigninError(t("C-JOIN-11")); document.getElementById("spin")?.focus(); return; }
     setSigninError(null);
     setBusy(true);
@@ -209,6 +252,8 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
   }
 
   const locked = lockedUntil !== null && lockedUntil > Date.now();
+  const resetHere = reset?.for === selection ? reset.status : "none";
+  const resetApproved = mode === "signin" && resetHere === "approved";
   const sorted = [...members].sort((a, b) => norm(a.displayName).localeCompare(norm(b.displayName)));
 
   return (
@@ -264,8 +309,16 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
             {/* 2b. Create a PIN: new people, and names the organiser added who haven't signed in yet. */}
             {(mode === "new" || mode === "claim") && <PinBlock values={pinValues} onChange={setPinValues} submitted={submitted} serverHintError={serverHint} />}
 
+            {/* 2c'. Their PIN was reset at this browser's request: create a new one (§7.4 B). */}
+            {resetApproved && (
+              <>
+                <Alert><Info /><AlertDescription>{t("C-RST-04")}</AlertDescription></Alert>
+                <PinBlock values={pinValues} onChange={setPinValues} submitted={submitted} serverHintError={serverHint} />
+              </>
+            )}
+
             {/* 2c. Someone who has signed in before: just their PIN. */}
-            {mode === "signin" && (
+            {mode === "signin" && !resetApproved && (
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="spin">{t("C-REC-05")}</Label>
@@ -295,10 +348,18 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
                     </AlertDescription>
                   </Alert>
                 )}
-                {help === "forgot" && (
+                {(help === "forgot" || resetHere !== "none") && (
                   <Alert>
                     <Info />
-                    <AlertDescription>{t("C-REC-08")}</AlertDescription>
+                    <AlertDescription className="flex flex-col items-start gap-2" aria-live="polite">
+                      {resetHere === "sent" ? <p>{t("C-RST-02")}</p>
+                        : resetHere === "already" || resetHere === "pending" ? <p>{t("C-RST-03")}</p>
+                        : resetHere === "declined" ? <p>{t("C-RST-05")}</p>
+                        : <>
+                          <p>{t("C-REC-08")}</p>
+                          <Button type="button" size="sm" variant="outline" onClick={() => void askReset()}>{t("C-RST-01")}</Button>
+                        </>}
+                    </AlertDescription>
                   </Alert>
                 )}
               </div>

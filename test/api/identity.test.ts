@@ -307,7 +307,8 @@ test("[ID-26] who's in a group: only its signed-in members see the names, the in
   await addPendingMember(db, g.id, "Grandma");
   const r = await sam.get(`/api/groups/${g.id}/members`);
   expect(r.status).toBe(200);
-  expect(r.json.group).toEqual({ id: g.id, name: "Members Family", currency: "USD", inviteUrl: `https://giftlist.test/j/${code}` });
+  expect(r.json.group).toEqual({ id: g.id, name: "Members Family", currency: "USD", code, inviteUrl: `https://giftlist.test/j/${code}` });
+  expect(r.json.iAmCreator).toBe(false); // an admin-made group has no creator (§7.2)
   expect(r.json.members.map((m: any) => [m.displayName, m.joined, m.me])).toEqual([["Grandma", false, false], ["Sam", true, true]]);
   expect(r.json.me).toBe(r.json.members[1].id);
   expect(JSON.stringify(r.json)).not.toMatch(/pin|hint|token|last_seen/i);

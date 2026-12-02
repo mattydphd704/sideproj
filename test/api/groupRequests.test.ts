@@ -43,7 +43,7 @@ test("[REQ-07] a hint given with a request carries over to the new member when a
 test("[REQ-02] while pending, the status check says pending", async () => {
   const c = new Client(env); await ask(c);
   const r = await c.get("/api/group-requests/current");
-  expect(r.json).toEqual({ status: "pending", groupName: "Smith Family" });
+  expect(r.json).toEqual({ status: "pending", groupName: "Smith Family", code: expect.stringMatching(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/) }); // §7.1: the code to save
 });
 
 test("[REQ-03] approval creates the group with the requester as first member and moves the browser in", async () => {

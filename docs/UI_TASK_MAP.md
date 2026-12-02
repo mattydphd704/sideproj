@@ -73,8 +73,8 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | T-03 | Join as a new person (name + PIN) | FR-1.3, FR-1.4, FR-1.6 | Once per group | Join screen | Inside the group, on "My list" with an empty-list prompt |
 | T-04 | Join under a name the admin already added | FR-2.2 | Once | Join screen ("Is one of these you?") | Inside the group as that person |
 | T-05 | Sign back in on a new phone or after clearing the browser | FR-1.7 | Rare | Join screen, "I've been here before" | Inside the group, with their list and claims |
-| T-06 | Ask for a new group | FR-1.2 | Rare | Home screen, "Start a new group" | "Waiting for approval" screen |
-| T-07 | Wait for approval and get moved in | FR-1.2 | Once | Waiting screen, or returning later | Inside the new group automatically |
+| T-06 | Ask for a new group | FR-1.2 | Rare | Home screen, "Start a new group" | "Waiting for approval" screen **showing the group code to save** (§7.1, 2026-12-02) |
+| T-07 | Wait for approval and get moved in | FR-1.2 | Once | Waiting screen; or later, on any device, the code + name + PIN | Inside the new group (moved in automatically if still on the Waiting screen) |
 | T-08 | Find out a request was declined | FR-1.2 | Rare | Waiting screen | A clear message, with a way to ask again |
 
 ### 3.2 Moving around (Member)
@@ -86,6 +86,24 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | T-11 | Invite people | FR-1.2, FR-1.10 | Occasional | "Invite" button | The share menu or "Link copied" |
 | T-12 | See who's in the group | FR-1.8 | Occasional | "Everyone" screen | The list of members |
 | T-13 | Join another group from inside the app | FR-1.9 | Rare | Group switcher → "Join another group" | Join screen (T-02) |
+| T-14 | *(Creator)* Add the names of the people in the group, then share the link | §7.2 (TPM, 2026-12-02) | Once, then occasional | Asked the first time the creator opens the group alone; later the person-plus next to People | Names "Not joined yet"; "Share the link" with Copy link |
+| T-15 | Sign out of this group on this device | §7.3, B-023 | Rare | People → "Sign out of … on this device" | Home; the code and PIN get back in |
+| T-16 | Set a new PIN while signed in | §7.4 A | Rare | People → "Set a new PIN" | New PIN works on every device |
+| T-17 | Forgot PIN on a new device: ask for a reset | §7.4 B | Rare | Join → name → wrong PIN → "I can't remember my PIN" → "Ask for a PIN reset" | Admin approves; this device creates the new PIN |
+
+#### Forgotten PIN, end to end (MVP, TPM 2026-12-02)
+```mermaid
+flowchart TD
+  F[Forgot PIN] --> Q{Still signed in on any device?}
+  Q -->|Yes| A[T-16: People → Set a new PIN] --> D[New PIN works everywhere]
+  Q -->|No| H[Join → choose name → Show my hint]
+  H -->|Hint helps| S[Sign in]
+  H -->|No| R[T-17: Ask for a PIN reset, tied to this device]
+  R --> AD{Admin checks with the person}
+  AD -->|Approve: member.resetPin| N[This device: Create a new PIN] --> S2[Signed in]
+  AD -->|Decline: pinreset.decline| X[Told on next visit; PIN unchanged]
+```
+Someone with only the group code can ask, but can't reset: the admin decides, and only the asking device can create the new PIN (S-2). Email or link recovery: B-027 (top priority after the MVP).
 
 ### 3.3 My list (Member as owner)
 | ID | Task | Requirement | How often | Starts from | Done when |

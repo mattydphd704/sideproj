@@ -306,7 +306,20 @@ function OrganiserPanel({ runKey }: { runKey: number }) {
   const [, tick] = React.useReducer((x: number) => x + 1, 0);
   React.useEffect(() => { const id = setInterval(tick, 500); return () => clearInterval(id); }, [runKey]);
   const pending = organiser.pendingRequest();
+  const reset = organiser.pendingReset();
   const last = getState().requests.at(-1);
+  if (reset) {
+    return (
+      <section className="proto-card proto-organiser">
+        <h2 className="proto-h2">You, as the organiser</h2>
+        <p className="text-sm">PIN reset request: <strong>{reset.name}</strong> in <strong>{reset.groupName}</strong>. Check with them first (outside the app).</p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => { organiser.approveReset(reset.id); tick(); }}><Check />Approve PIN reset</Button>
+          <Button size="sm" variant="outline" onClick={() => { organiser.declineReset(reset.id); tick(); }}><X />Decline PIN reset</Button>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="proto-card proto-organiser">
       <h2 className="proto-h2">You, as the organiser</h2>

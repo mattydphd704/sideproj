@@ -114,8 +114,8 @@ test("[PROTO-12] SC-12 Too many attempts from one network", async () => {
 });
 test("[PROTO-00] every scenario card uses the shared group data and opens its start screen", async () => {
   const buttons = page.locator(".proto-list-btn");
-  await expect(buttons).toHaveCount(30); // 12 Getting-in scenarios + 18 list scenarios (SC-20 to SC-37)
-  for (let i = 0; i < 30; i++) {
+  await expect(buttons).toHaveCount(36); // 12 Getting-in + 18 lists (SC-20 to SC-37) + 6 set-up and PIN (SC-38 to SC-43)
+  for (let i = 0; i < 36; i++) {
     await buttons.nth(i).click();
     await expect(page.locator(".proto-side")).toContainText("How they arrive");
     await expect(page.locator(".proto-side")).toContainText("This browser");
@@ -128,7 +128,7 @@ test("[PROTO-13] \"Works as expected\" puts a green check on the scenario and co
   await page.getByRole("button", { name: "Works as expected" }).click();
   const btn = page.locator(".proto-list-btn", { hasText: "SC-08" });
   await expect(btn.getByLabel("Works as expected")).toBeVisible();
-  await expect(page.locator(".proto-progress")).toContainText("1 of 30 working");
+  await expect(page.locator(".proto-progress")).toContainText("1 of 36 working");
   await expect(page.locator(".proto-passed")).toContainText("Works as expected");
   await page.getByRole("button", { name: "Needs changes" }).click();
   await expect(btn.getByLabel("Works as expected")).toHaveCount(0);
@@ -139,7 +139,7 @@ test("[PROTO-14] A global change on the Join screen appears in every scenario th
   await open("SC-01");
   await page.getByRole("button", { name: "Global change" }).click();
   await expect(page.locator("#flag-scope-screen")).toBeChecked();
-  await expect(page.locator(".proto-card-active")).toContainText("SC-01, SC-02, SC-03, SC-05, SC-06, SC-13, SC-04, SC-07, SC-08");
+  await expect(page.locator(".proto-card-active")).toContainText("SC-01, SC-02, SC-03, SC-05, SC-06, SC-13, SC-43, SC-04, SC-07, SC-08");
   await page.locator("#flag-note").fill("All error text should be bold");
   await page.getByRole("button", { name: "Save global change" }).click();
   for (const id of ["SC-03", "SC-07", "SC-05", "SC-13"]) {
@@ -310,4 +310,64 @@ test("[PROTO-37] SC-37 Another member's change appears by itself", async () => {
   await open("SC-37");
   await other("Jo adds Telescope");
   await expect(ph().getByRole("heading", { name: "Telescope" })).toBeVisible({ timeout: 8000 });
+});
+
+// ---------- prod-push1 additions: SC-38 to SC-43 (UI_INTERACTION_MAPS §7) ----------
+test("[PROTO-38] SC-38 Ask for a group and save its code", async () => {
+  await open("SC-38");
+  await ph().getByRole("button", { name: "Start a new group" }).click();
+  await ph().getByLabel("Group name").fill("Lee's Friends"); await ph().getByLabel("Your name").fill("Lee");
+  await pin("npin", "1357"); await pin("npin2", "1357");
+  await ph().getByRole("button", { name: "Send request" }).click();
+  await see("Your group code"); await expect(ph().getByTestId("group-code")).toHaveText(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+  await page.locator(".proto-side").getByRole("button", { name: "Approve request" }).click();
+  await ph().getByRole("button", { name: "Check now" }).click();
+  await expect(ph().getByRole("dialog", { name: "Add the people in your group?" })).toBeVisible();
+});
+test("[PROTO-39] SC-39 Use the code before it's approved", async () => {
+  await open("SC-39");
+  await ph().getByLabel("Group code").fill("FRND-2345"); await ph().getByRole("button", { name: "Continue" }).click();
+  await see("This group is waiting for approval. Try again later.");
+});
+test("[PROTO-40] SC-40 Add the people in your group, then share the link", async () => {
+  await open("SC-40");
+  const s = ph().getByRole("dialog", { name: "Add the people in your group?" });
+  await s.locator("#person-0").fill("Grandpa"); await s.locator("#person-1").fill("Mia"); await s.locator("#person-2").fill("Mia");
+  await s.getByRole("button", { name: "Next" }).click(); await expect(s.getByText("You've typed Mia twice.")).toBeVisible();
+  await s.locator("#person-2").fill(""); await s.getByRole("button", { name: "Next" }).click();
+  const share = ph().getByRole("dialog", { name: "Share the link" });
+  await expect(share.getByText("/j/FRND-2345", { exact: false })).toBeVisible();
+  await share.getByLabel("Close").click();
+  await ph().getByRole("button", { name: /People \(3\)/ }).click();
+  await expect(ph().getByText("Not joined yet")).toHaveCount(2);
+});
+test("[PROTO-41] SC-41 Sign out of the group on a shared tablet", async () => {
+  await open("SC-41");
+  await ph().getByRole("button", { name: /People \(/ }).click();
+  await ph().getByRole("button", { name: "Sign out of Smith Family on this device" }).click();
+  await see("To get back in, you'll need the group code SMTH-2345 and your PIN.");
+  await ph().getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
+  await expect(ph().getByLabel("Group code")).toBeVisible();
+});
+test("[PROTO-42] SC-42 Set a new PIN while signed in", async () => {
+  await open("SC-42");
+  await ph().getByRole("button", { name: /People \(/ }).click();
+  await ph().getByRole("button", { name: "Set a new PIN" }).click();
+  await pin("pin", "8642"); await pin("pin2", "8642");
+  await ph().getByRole("dialog", { name: "Set a new PIN" }).getByRole("button", { name: "Save" }).click();
+  await see("New PIN saved.");
+});
+test("[PROTO-43] SC-43 Ask for a PIN reset from a new phone", async () => {
+  await open("SC-43");
+  await ph().locator("#added").selectOption("Jo");
+  await pin("spin", "1111"); await ph().getByRole("button", { name: "Sign in" }).click();
+  await ph().getByRole("button", { name: "I can't remember my PIN" }).click();
+  await ph().getByRole("button", { name: "Ask for a PIN reset" }).click();
+  await see("Request sent.");
+  await page.locator(".proto-side").getByRole("button", { name: "Approve PIN reset" }).click();
+  await ph().locator("#added").selectOption("Alex"); await ph().locator("#added").selectOption("Jo");
+  await see("Your PIN was reset. Create a new PIN.");
+  await pin("pin", "4321"); await pin("pin2", "4321");
+  await ph().getByRole("button", { name: "Sign in" }).click();
+  await see("Signed in as Jo");
 });

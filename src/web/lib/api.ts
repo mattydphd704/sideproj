@@ -30,16 +30,16 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export type Lookup = { group: { id: string; name: string }; members: { displayName: string; pending: boolean }[] };
 export type Me = { groups: { id: string; name: string; member: { id: string; displayName: string } }[] };
 export type JoinResult = { group: { id: string; name: string }; member: { id: string; displayName: string }; pinWasReset?: boolean };
-export type RequestStatus = { status: "pending" | "approved" | "declined"; groupName: string; group?: { id: string; name: string } };
+export type RequestStatus = { status: "pending" | "approved" | "declined"; groupName: string; code?: string; group?: { id: string; name: string } };
 
 export const api = {
   me: () => request<Me>("GET", "/api/me"),
   lookup: (code: string) => request<Lookup>("POST", "/api/groups/lookup", { code }),
   join: (code: string, displayName: string, pin: string, pinHint?: string) => request<JoinResult>("POST", "/api/join", { code, displayName, pin, pinHint }),
   hint: (code: string, displayName: string) => request<{ hint: string | null }>("POST", "/api/groups/hint", { code, displayName }),
-  recover: (code: string, displayName: string, pin: string) => request<JoinResult>("POST", "/api/recover", { code, displayName, pin }),
+  recover: (code: string, displayName: string, pin: string, pinHint?: string) => request<JoinResult>("POST", "/api/recover", { code, displayName, pin, pinHint }),
   requestGroup: (b: { groupName: string; currency: string; displayName: string; pin: string; pinHint?: string }) =>
-    request<{ request: { id: string; status: string; groupName: string } }>("POST", "/api/group-requests", b),
+    request<{ request: { id: string; status: string; groupName: string; code: string } }>("POST", "/api/group-requests", b),
   currentRequest: () => request<RequestStatus>("GET", "/api/group-requests/current"),
   members: (groupId: string) => request<Members>("GET", `/api/groups/${encodeURIComponent(groupId)}/members`),
 };
@@ -59,6 +59,14 @@ export type MyClaims = {
 export type ItemInput = { title: string; mode: "exact" | "choice"; links: string[]; notes: string; visibility: "everyone" | "some"; visibleTo: string[]; starred: boolean; expectedUpdatedAt?: number };
 const g = (id: string) => `/api/groups/${encodeURIComponent(id)}`;
 const i = (id: string) => `/api/items/${encodeURIComponent(id)}`;
+// prod-push1 additions (UI_INTERACTION_MAPS §7).
+export const accountApi = {
+  addPeople: (gid: string, names: string[]) => request<{ added: number }>("POST", `${g(gid)}/people`, { names }),
+  signOut: (gid: string) => request<{ ok: true }>("POST", `${g(gid)}/sign-out`, {}),
+  setPin: (gid: string, pin: string, pinHint?: string) => request<{ ok: true }>("POST", `${g(gid)}/pin`, { pin, pinHint }),
+  askReset: (code: string, displayName: string) => request<{ status: "sent" | "already"; fromThisDevice?: boolean }>("POST", "/api/pin-reset-requests", { code, displayName }),
+  resetStatus: (code: string, displayName: string) => request<{ status: "none" | "pending" | "approved" | "declined" }>("POST", "/api/pin-reset-requests/status", { code, displayName }),
+};
 export const listsApi = {
   version: (gid: string) => request<{ version: number }>("GET", `${g(gid)}/version`),
   myItems: (gid: string) => request<MyItems>("GET", `${g(gid)}/my-items`),
@@ -77,7 +85,7 @@ export const listsApi = {
   dismissNote: (id: string) => request<{ ok: true }>("DELETE", `/api/tombstones/${encodeURIComponent(id)}`),
 };
 export type Members = {
-  group: { id: string; name: string; currency: string; inviteUrl: string }; me: string;
+  group: { id: string; name: string; currency: string; code: string; inviteUrl: string }; me: string; iAmCreator: boolean;
   members: { id: string; displayName: string; joined: boolean; me: boolean }[];
 };
 

@@ -4,6 +4,14 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### prod-push1 additions: set-up, sign out, forgotten PIN (2026-12-02, UI_INTERACTION_MAPS §7, approved)
+- **Code at request time (§7.1):** the group code is reserved when someone asks for a group and shown on the Waiting screen to save with their PIN; before approval it says "This group is waiting for approval" (S-1); on approval the group uses that code. Migration 0007.
+- **Creator adds names (§7.2):** asked the first time the creator opens the group alone, and from a person-plus next to People: 5 boxes, Add more, Next → Share the link. Names are "Not joined yet"; each person makes their own PIN (G47).
+- **Sign out (§7.3)** on this device, with the group code in the question.
+- **Forgotten PIN (§7.4, S-2: A + B):** A, set a new PIN on a device still signed in; B, "Ask for a PIN reset" from a new device; the admin approves with `member.resetPin` (or `pinreset.decline`, admin protocol 1.2) and only the asking device can create the new PIN. Migration 0008. Email or link recovery logged as B-027 (top priority after the MVP); creator removing names as B-028.
+- Decisions: B-021, B-022, B-024 after the MVP; B-023 split (Sign out and reset in; Change my PIN after); B-025 reviewed into this set-up change. UI_TASK_MAP T-14 to T-17 with the forgotten-PIN flow.
+- Tests: API SET, PPL, OUT, RST (17; RST-05/06 checked against a deliberate break), browser UI-32 to UI-36, prototype SC-38 to SC-43 (PROTO-38 to 43). BUG-011 (test-only database lock) fixed with a retry in the e2e helper.
+
 ### MVP build: My list, Everyone and My claims for real (2026-12-02, PP1-1)
 - **Server** (`src/worker/routes/lists.ts`): My list (add, edit, star, who can see, remove, restore, delete forever with notes for givers), Everyone (per person, A–Z, states available / yours / taken / removed), "I'll get this" with the fair-share warning (G45) and someone-was-faster, Bought, "Got it" on Updated, "I'm not getting this", off-list gifts, notes, and a one-row version check for 5-second freshness (G50). Privacy is enforced in every response (FR-3.4, FR-3.2, FR-5.5, FR-5.9).
 - **Migration 0006:** `items.private_for_member_id` for off-list gifts (additive). The admin protocol's `member.remove` also deletes the removed person's off-list gifts.

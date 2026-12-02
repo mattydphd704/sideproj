@@ -1,5 +1,5 @@
 import { newId, newToken, sha256Hex } from "../lib/crypto";
-import { createGroup } from "./groups";
+import { createGroup, reserveGroupCode } from "./groups";
 import { newPinHash } from "./members";
 import { normName } from "../lib/validate";
 
@@ -13,6 +13,7 @@ export type RequestRow = {
   requester_pin_hint: string | null;
   status: "pending" | "approved" | "declined";
   group_id: string | null;
+  reserved_group_code: string | null;
 };
 
 /** A visitor's request for a new group (FR-1.2). Returns the raw request token for the cookie. */
@@ -23,12 +24,13 @@ export async function createRequest(
   const id = newId();
   const token = newToken();
   const { salt, hash } = await newPinHash(pepper, input.pin);
+  const code = await reserveGroupCode(db); // given now, used for the group on approval (§7.1)
   await db.prepare(
     `INSERT INTO group_requests (id, requested_group_name, requested_currency, requester_display_name,
-       requester_pin_hash, requester_pin_salt, requester_pin_hint, request_token_hash, status, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-  ).bind(id, input.groupName, input.currency, input.displayName, hash, salt, input.pinHint ?? null, await sha256Hex(token), now).run();
-  return { id, token };
+       requester_pin_hash, requester_pin_salt, requester_pin_hint, request_token_hash, status, created_at, reserved_group_code)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+  ).bind(id, input.groupName, input.currency, input.displayName, hash, salt, input.pinHint ?? null, await sha256Hex(token), now, code).run();
+  return { id, token, code };
 }
 
 export const findRequestByToken = async (db: D1Database, token: string) =>
@@ -41,7 +43,9 @@ export const findRequestByToken = async (db: D1Database, token: string) =>
 export async function approveRequest(db: D1Database, requestId: string, now = Date.now()) {
   const r = await db.prepare("SELECT * FROM group_requests WHERE id = ? AND status = 'pending'").bind(requestId).first<RequestRow>();
   if (!r) return null;
-  const group = await createGroup(db, { name: r.requested_group_name, currency: r.requested_currency, createdVia: "request", requestId: r.id }, now);
+  const group = await createGroup(db, {
+    name: r.requested_group_name, currency: r.requested_currency, createdVia: "request", requestId: r.id, code: r.reserved_group_code ?? undefined,
+  }, now);
   const memberId = newId();
   await db.batch([
     db.prepare(

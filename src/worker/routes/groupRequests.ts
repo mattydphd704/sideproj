@@ -7,6 +7,7 @@ import { LIMITS } from "../../shared/limits";
 import { bucketKey, hit } from "../services/rateLimit";
 import * as reqs from "../services/groupRequests";
 import { issueMemberToken } from "../auth/session";
+import { formatGroupCode } from "../lib/codes";
 
 export const groupRequests = new Hono<{ Bindings: Env }>();
 
@@ -40,9 +41,10 @@ groupRequests.post("/api/group-requests", async (c) => {
   const ip = c.req.header("cf-connecting-ip") ?? "unknown";
   const wait = await hit(c.env.DB, await bucketKey(c.env.PIN_PEPPER, "req", ip), REQUEST_LIMIT, now);
   if (wait) throw Errors.rateLimited(wait);
-  const { id, token } = await reqs.createRequest(c.env.DB, c.env.PIN_PEPPER, input, now);
+  const { id, token, code } = await reqs.createRequest(c.env.DB, c.env.PIN_PEPPER, input, now);
   setCookie(c, REQUEST_COOKIE, token, { httpOnly: true, secure: true, sameSite: "Lax", path: "/", maxAge: 90 * 24 * 3600 });
-  return c.json({ request: { id, status: "pending", groupName: input.groupName } }, 201);
+  // The code is shown only to the browser that asked (its request cookie), for the requester to save (§7.1).
+  return c.json({ request: { id, status: "pending", groupName: input.groupName, code: formatGroupCode(code) } }, 201);
 });
 
 /** Check this browser's request (T-07, T-08). On approval, moves the browser into the group. */
@@ -56,5 +58,8 @@ groupRequests.get("/api/group-requests/current", async (c) => {
     deleteCookie(c, REQUEST_COOKIE, { path: "/", secure: true });
     return c.json({ status: "approved", groupName: r.requested_group_name, group: { id: r.group_id, name: r.requested_group_name } });
   }
-  return c.json({ status: r.status, groupName: r.requested_group_name });
+  return c.json({
+    status: r.status, groupName: r.requested_group_name,
+    ...(r.status === "pending" && r.reserved_group_code ? { code: formatGroupCode(r.reserved_group_code) } : {}),
+  });
 });

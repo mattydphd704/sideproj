@@ -408,7 +408,6 @@ flowchart TD
 | C-NEW-09 | Button while working | Sending… |
 | C-NEW-10 | Waiting title | Waiting for approval |
 | C-NEW-11 | Waiting body | We'll move you into "{groupName}" as soon as it's approved. |
-| C-NEW-12 | Waiting note | You can close this page. Come back on this same phone or computer to get in. |
 | C-NEW-13 | Last checked ({time} reads like "just now" or "5 minutes ago") | Last checked: {time} |
 | C-NEW-14 | Button | Check now |
 | C-NEW-15 | Declined title | Your request wasn't approved |
@@ -801,11 +800,11 @@ When this ships, the preview screens and sample data are removed: all three tabs
 
 ---
 
-# prod-push1 additions (§7): set-up, sign out, PIN reset — DRAFT for TPM approval
+# prod-push1 additions (§7): set-up, sign out, PIN reset — APPROVED, built
 
 | | |
 |---|---|
-| **Status** | **DRAFT v0.2 for TPM approval** (2026-12-02): S-1 to S-3 decided. No code until approved. |
+| **Status** | **APPROVED by the TPM and built (2026-12-02)**: S-1 to S-3 decided. Tests and prototype scenarios below. |
 | **From** | TPM, 2026-12-02: set-up changes (a) and (b); B-023 split (Sign out and an in-app PIN-reset request in the MVP; Change my PIN after). RELEASES.md PP1-5, PP1-7. |
 | **MVP sign-in rule (TPM)** | Open the link or enter the group code → choose your name from the list (or add it) → create a PIN. A forgotten PIN is a request to the admin. |
 
@@ -827,7 +826,7 @@ When this ships, the preview screens and sample data are removed: all three tabs
 | C-SET-03 | Toast | Code copied |
 | C-SET-04 | Note under the code | Save this code and your PIN. When your group is approved, open the app, enter this code, choose your name and enter your PIN. We can't send you a message, so check back later. |
 | C-SET-05 | Home / invite link, code of a group still waiting for approval (S-1) | This group is waiting for approval. Try again later. |
-| C-NEW-12 | *(changed)* Waiting screen note | You can close this page. If you stay, we'll move you in as soon as it's approved. |
+| C-NEW-12 | *(changed, §7.1)* Waiting screen note | You can close this page. If you stay, we'll move you in as soon as it's approved. |
 
 **Server and data:** migration 0007 adds `group_requests.reserved_group_code` (8 characters, unique). The code is drawn so it matches no group and no other reserved code; `request.approve` creates the group **with that code**. A declined request's code is never reused. The requester's browser sees the code only through its own request (request cookie, as today).
 
@@ -872,7 +871,7 @@ Prod joining rule (G47) still holds: names are added **not joined**; every perso
 | C-OUT-01 | Button in People | Sign out of {groupName} on this device |
 | C-OUT-02 | Question title | Sign out of {groupName}? |
 | C-OUT-03 | Question body | To get back in, you'll need the group code {code} and your PIN. |
-| C-OUT-04 | Buttons | Sign out · Cancel |
+| C-OUT-04 | Button (with C-LIST-19 Cancel) | Sign out |
 | C-OUT-05 | Toast | Signed out of {groupName} |
 
 **Server:** `POST /api/groups/:gid/sign-out` revokes this browser's token only and clears its cookie.
@@ -922,7 +921,7 @@ Risk noted: someone using a shared device that's still signed in could set a new
 | S-3 | Can the creator remove a name they added by mistake? | **TPM, 2026-12-02: no, admin only for the MVP**; refine later (B-028). |
 
 ## 7.6 Tests and scenarios (planned)
-API: SET-01 to SET-06 (code reserved, shown only to the requester, used at approval, waiting message, declined never works, no clashes); PPL-01 to PPL-06 (creator only, validation, duplicates, pending not joined, prod rule, version bump); OUT-01 to OUT-03 (only this browser signed out); RST-01 to RST-10 (A: only a signed-in member sets their own PIN; B: rate limits, one open request, only the asking browser sets the PIN, someone with only the code can't, admin approve and decline, lock lifted). Browser: UI-32 to UI-36. Prototype: SC-38 to SC-43 (ask for a group and save the code; creator adds names and shares; a named person joins; sign out; set a new PIN while signed in; ask for a PIN reset).
+API (`test/api/account.test.ts`, all passing): SET-01 to SET-05, PPL-01 to PPL-04 (with PPL-06 inside PPL-02), OUT-01 to OUT-03, RST-01 to RST-10; RST-05/06 checked against a deliberate break. Browser (`test/e2e/setup.spec.ts`): UI-32 to UI-36. Prototype: SC-38 ask for a group and save its code; SC-39 the code before approval; SC-40 add the people, then share the link; SC-41 sign out; SC-42 set a new PIN while signed in; SC-43 ask for a PIN reset (walkthroughs PROTO-38 to PROTO-43). *(SC-39 and SC-40 use their own group, "Lee's Friends" with code FRND-2345, because the shared Smith Family was made by the admin and has no creator; an exception to GR-8.)*
 
 ---
 

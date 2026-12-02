@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17), 0004 (dev review comments) 0005 (`members.joined_via`) and 0006 (`items.private_for_member_id`, off-list gifts) since |
+| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17), 0004 (dev review comments) 0005 (`members.joined_via`) and 0006 (`items.private_for_member_id`, off-list gifts), 0007 (`group_requests.reserved_group_code`) and 0008 (`pin_reset_requests`, the 15th table) since |
 | **Last updated** | 2026-11-21 |
 | **Database** | Cloudflare D1 (SQLite), one database per environment |
 | **Based on** | `GLOSSARY.md` rev 3 (Part B field catalogue, Part C lifecycles, Part D visibility), `ARCHITECTURE.md` v1.0 |
@@ -330,6 +330,8 @@ The SQL is in `migrations/0004_review_comments.sql`. Key points:
 | `0003_admin_changes.sql` | Adds `admin_changes` | Admin protocol audit log (ADR-17) |
 | `0004_review_comments.sql` | Adds `review_comments` | Dev review comments (DEV_REVIEW.md, G40) |
 | `0005_member_joined_via.sql` | Adds `members.joined_via` (backfilled `pin` for existing joined members) and two triggers enforcing it | Admin can add test/beta people already joined (G42) without overloading `joined_at` |
+| `0007_reserved_group_code.sql` | Adds `group_requests.reserved_group_code` (8 characters, unique) | §7.1: the code is given when someone asks for a group, shown to them to save, and used for the group on approval; a declined request's code is never reused |
+| `0008_pin_reset_requests.sql` | New table `pin_reset_requests` (member, group, browser token hash, status pending/approved/declined/used); one open request per person | §7.4 B: a PIN reset asked for in the app; after the admin approves, only the browser that asked can create the new PIN |
 | `0006_offlist_gifts.sql` | Adds `items.private_for_member_id` (nullable, additive) and a partial index | Off-list gifts (FR-5.9, G48): kept on the list of the person they're for (`owner_member_id`), visible only to the giver; never sent to that person or anyone else; never counted for fair share; deleted when the giver stops getting it or leaves |
 
 ## 4. Key queries

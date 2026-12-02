@@ -19,6 +19,7 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | M14 | Phone-first, accessible layout, light and dark | ✅ | prod-push1 (proposed) |
 | G57 | Brand theme (teal, Fraunces, pill buttons) incl. review rounds P4 | ✅ | prod-push1 (proposed) |
 | M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | prod-push1 (planned) |
+| M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | prod-push1 (planned) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
 
 ## 2. prod-push1

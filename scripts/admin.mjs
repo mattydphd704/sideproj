@@ -59,6 +59,11 @@ switch (cmd) {
       if (!requests.length) return console.log("No requests.");
       for (const r of requests) console.log(`${r.status.padEnd(9)} ${r.id}  "${r.groupName}" from ${r.requester} (${r.currency})  sent ${when(r.createdAt)}`);
     });
+    show(await call("GET", `/api/admin/requests?status=${a1 ?? "pending"}`), ({ resets }) => {
+      if (!resets?.length) return console.log("No PIN reset requests.");
+      console.log("PIN reset requests (approve: member.resetPin; decline: pinreset.decline, protocol giftlist-admin/1.2):");
+      for (const r of resets) console.log(`${r.status.padEnd(9)} ${r.name} in "${r.groupName}" (group ${r.groupId})  asked ${when(r.createdAt)}`);
+    });
     break;
   case "groups":
     show(await call("GET", "/api/admin/groups"), ({ groups }) => {

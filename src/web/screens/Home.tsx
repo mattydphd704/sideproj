@@ -30,6 +30,7 @@ export function Home() {
       navigate(`/j/${clean.slice(0, 4)}-${clean.slice(4)}`);
     } catch (err) {
       if (err instanceof ApiError && err.code === "invalid_code") { setError(t("C-ERR-CODE")); inputRef.current?.focus(); }
+      else if (err instanceof ApiError && err.code === "group_waiting") { setError(t("C-SET-05")); inputRef.current?.focus(); }
       else if (err instanceof ApiError && err.code === "rate_limited") setRateWait(err.retryAfterSec);
       else toastUnexpected(err);
     } finally {

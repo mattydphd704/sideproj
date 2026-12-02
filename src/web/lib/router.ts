@@ -11,9 +11,9 @@ export type Route =
 
 /** Inside a group (Sections 2–4, UI_TASK_MAP §5): three tabs, and sheets opened over them. */
 export type GroupTab = "list" | "everyone" | "claims";
-export type GroupSheet = "add" | "edit" | "item" | "invite" | "people";
+export type GroupSheet = "add" | "edit" | "item" | "invite" | "people" | "add-people" | "share" | "set-pin";
 const TABS: GroupTab[] = ["list", "everyone", "claims"];
-const SHEETS: GroupSheet[] = ["add", "edit", "item", "invite", "people"];
+const SHEETS: GroupSheet[] = ["add", "edit", "item", "invite", "people", "add-people", "share", "set-pin"];
 
 let memoryPath: string | null = null;
 const EVENT = "gl:navigate";

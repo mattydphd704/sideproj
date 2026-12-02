@@ -54,10 +54,19 @@ admin.get("/api/admin/requests", async (c) => {
     `SELECT id, requested_group_name, requester_display_name, requested_currency, status, group_id, created_at, decided_at
      FROM group_requests ${status === "all" ? "" : "WHERE status = ?"} ORDER BY created_at DESC LIMIT 100`,
   ).bind(...(status === "all" ? [] : [status])).all<any>();
+  // PIN-reset requests from the app (§7.4 B): approve with member.resetPin, decline with pinreset.decline.
+  const { results: resets } = await c.env.DB.prepare(
+    `SELECT p.id, p.status, p.created_at, p.decided_at, m.display_name, g.id AS group_id, g.name AS group_name
+     FROM pin_reset_requests p JOIN members m ON m.id = p.member_id JOIN groups g ON g.id = p.group_id
+     ${status === "all" ? "" : "WHERE p.status = ?"} ORDER BY p.created_at DESC LIMIT 100`,
+  ).bind(...(status === "all" ? [] : [status])).all<any>();
   return c.json({
     requests: results.map((r) => ({
       id: r.id, groupName: r.requested_group_name, requester: r.requester_display_name, currency: r.requested_currency,
       status: r.status, groupId: r.group_id, createdAt: iso(r.created_at), decidedAt: iso(r.decided_at),
+    })),
+    resets: resets.map((r) => ({
+      id: r.id, status: r.status, name: r.display_name, groupId: r.group_id, groupName: r.group_name, createdAt: iso(r.created_at), decidedAt: iso(r.decided_at),
     })),
   });
 });

@@ -292,6 +292,25 @@ OFF tests are **v1** (FR-5.9, built with Section 3). BUY and PHO are **after v1*
 | PHO-01 *(after v1)* | A photo follows its item's visibility; location data removed; deleted with the item | PR-010, NFR-5, FR-7.2 | 🟡 |
 | PHO-02 *(after v1)* | Non-picture and oversized files refused; large photos shrunk | PR-010 | 🟡 |
 
+### 2.10d Set-up, sign out and PIN reset (SET, PPL, OUT, RST): ✅ `test/api/account.test.ts` (UI_INTERACTION_MAPS §7)
+| ID | Test | Status |
+|---|---|---|
+| SET-01 | The code is shown to the requester at once and on their Waiting screen; no other browser sees it | ✅ |
+| SET-02, SET-03 | Before approval the code says "waiting"; after approval it's the group's code and code + name + PIN gets in on another device | ✅ |
+| SET-04 | A declined request's code never works and never becomes a group's code | ✅ |
+| SET-05 | Codes never clash with groups or other reserved codes | ✅ |
+| PPL-01 | Only the creator adds names; members, strangers and members of admin-made groups get 404 | ✅ |
+| PPL-02, PPL-04, PPL-06 | Names saved "Not joined yet", empty boxes ignored, version bumped; a named person makes their own PIN (`joined_via = pin`, G47) | ✅ |
+| PPL-03 | Names already in the group, typed twice or too long are refused with the box's index; nothing saved | ✅ |
+| OUT-01 to OUT-03 | Sign out revokes only this browser; other devices stay in; code + PIN get back in; needs the group cookie | ✅ |
+| RST-01, RST-02 | A: a signed-in device sets a new PIN (works everywhere, others stay signed in); the code alone can't | ✅ |
+| RST-03, RST-04 | B: a request is tied to this browser; one open request per person; status only for the asking browser; listed for the admin | ✅ |
+| RST-05, RST-06 | **After approval only the asking browser can create the new PIN; a stranger with code + name gets "didn't match"** (checked against a deliberate break) | ✅ |
+| RST-07 | Declined: PIN unchanged, the asking device is told | ✅ |
+| RST-08 | A reset with no in-app request works as before | ✅ |
+| RST-09 | Asking needs a real code and a joined name; network limit (429) | ✅ |
+| RST-10 | `pinreset.decline` needs protocol 1.2 and a waiting request | ✅ |
+
 ### 2.11 Dashboard (DSH): ✅ `test/api/lists.test.ts`
 | ID | Test | Requirement | Status |
 |---|---|---|---|
@@ -333,6 +352,11 @@ Runs on a phone (Pixel 7) and, for tests tagged `@desktop`, also desktop Chrome,
 | UI-26 | Remove → Removed → Restore; Delete forever after the question; the giver sees "Removed by" and keeps a note (SC-25, SC-26, SC-35) | FR-7.1, FR-7.2, G53 | ✅ |
 | UI-27 | Everyone: order and links, hidden items absent, I'll get this, someone faster, fair-share warning with Cancel and Get it anyway, pop-up with gift icon, reminder (SC-28 to SC-32) | FR-4, FR-5, FR-6, G45 | ✅ |
 | UI-28 | My claims: Bought grouping and count, "Are you sure?", Updated and Got it, off-list gift only for the giver and deleted when stopped (SC-33, SC-34, SC-36) | FR-5.3 to FR-5.9 | ✅ |
+| UI-32 | Code given when asking for a group; "waiting for approval" before approval (Home and invite link); code + name + PIN on another device after (§7.1) | §7.1, S-1 | ✅ |
+| UI-33 | Creator asked to add names (5 boxes, Add more, duplicate error), Next → Share the link; a named person picks their name and makes a PIN; non-creators don't see Add people (§7.2) | §7.2, G47 | ✅ |
+| UI-34 | Sign out on this device, with the code in the question; back in with code + PIN; "Not now" isn't asked again (§7.3) | §7.3 | ✅ |
+| UI-35 | Set a new PIN on a signed-in device; works on another device (§7.4 A) | §7.4 | ✅ |
+| UI-36 | Ask for a PIN reset from a new device; a stranger can't use the reset; the asking device creates the new PIN (§7.4 B) | §7.4, S-2 | ✅ |
 | UI-31 | Brand theme (G57) in light and dark: teal wordmark in the Fraunces font served by the app (AR-11), teal pill buttons at least 48 px tall on Home | G57, NFR-1 | ✅ |
 | UI-21 | Every dropdown uses the phone's own picker; the old sign-in address opens the same Join screen | GR-4 | ✅ |
 
@@ -341,10 +365,11 @@ Each test builds the clickable prototype and walks one scenario **exactly as its
 
 | ID | Scenario | Status |
 |---|---|---|
-| PROTO-00 | All 30 cards show how the person arrives and what the browser knows, and open a start screen | ✅ |
+| PROTO-00 | All 36 cards show how the person arrives and what the browser knows, and open a start screen | ✅ |
 | PROTO-01 to PROTO-10, PROTO-12, PROTO-15 | SC-01 to SC-10, SC-12 and SC-13, one test each (SC-11 moved to the backlog in round 3) | ✅ |
 | PROTO-20 to PROTO-37 | SC-20 to SC-37 (My list, Everyone, My claims), one test each, walked exactly as each card says, including the "Others in the group" buttons | ✅ |
-| PROTO-13 | "Works as expected" shows a green check and counts toward "N of 30 working"; "Needs changes" removes it | ✅ |
+| PROTO-38 to PROTO-43 | SC-38 to SC-43 (set-up, sign out, PIN reset), one test each, including the organiser's Approve PIN reset button | ✅ |
+| PROTO-13 | "Works as expected" shows a green check and counts toward "N of 36 working"; "Needs changes" removes it | ✅ |
 | PROTO-14 | A global change on one screen appears in every scenario that shows that screen and no others; a scenario-only flag stays put | ✅ |
 | UI-06 | A new person typing a name already in the group is asked "Is that you?"; "Yes, that's me" leads to Enter your PIN (round 3) | FR-1.11 | ✅ |
 | UI-07 | PINs that don't match are caught before sending (confirmed by a deliberate break) | G24 | ✅ |

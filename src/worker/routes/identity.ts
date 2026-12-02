@@ -7,6 +7,9 @@ import { findGroupByCode, bumpGroupVersion } from "../services/groups";
 import * as members from "../services/members";
 import { bucketKey, hit, peek, LIMITS_RL } from "../services/rateLimit";
 import { issueMemberToken, membershipsFromCookies } from "../auth/session";
+import { getCookie } from "hono/cookie";
+import { sha256Hex } from "../lib/crypto";
+import { PIN_RESET_COOKIE } from "./account";
 
 export const identity = new Hono<{ Bindings: Env }>();
 
@@ -33,7 +36,12 @@ async function groupFromCode(c: Context<{ Bindings: Env }>, rawCode: unknown, no
   const codeWait = await hit(DB, await bucketKey(PIN_PEPPER, "code", code), LIMITS_RL.codeAttempts, now);
   if (codeWait) throw Errors.rateLimited(codeWait);
   const group = await findGroupByCode(DB, code);
-  if (!group) throw await fail(Errors.invalidCode());
+  if (!group) {
+    // A code given to someone who asked for a group that isn't approved yet (§7.1, S-1).
+    const waiting = await DB.prepare("SELECT 1 FROM group_requests WHERE reserved_group_code = ? AND status = 'pending'").bind(code).first();
+    if (waiting) throw new ApiError(409, "group_waiting", "This group is waiting for approval. Try again later.");
+    throw await fail(Errors.invalidCode());
+  }
   return { group, fail };
 }
 
@@ -100,7 +108,19 @@ identity.post("/api/recover", async (c) => {
   let pinWasReset = false;
   if (m.pin_hash === null) {
     // The admin reset this PIN (G5): the PIN entered now becomes the new one (G25: tell the person).
+    // If the reset answered an in-app request (§7.4 B, S-2), only the browser that asked may set it:
+    // anyone else, even with the group code and the name, gets the usual "didn't match".
+    const asked = await DB.prepare("SELECT id, token_hash FROM pin_reset_requests WHERE member_id = ? AND status = 'approved'")
+      .bind(m.id).first<{ id: string; token_hash: string }>();
+    if (asked) {
+      const mine = getCookie(c, PIN_RESET_COOKIE);
+      if (!mine || (await sha256Hex(mine)) !== asked.token_hash) { await fail(Errors.invalidCredentials()); throw Errors.invalidCredentials(); }
+    }
     if (!(await members.setPinAfterReset(DB, PIN_PEPPER, m.id, pin))) throw Errors.invalidCredentials();
+    if (asked) await DB.prepare("UPDATE pin_reset_requests SET status = 'used', decided_at = ? WHERE id = ?").bind(now, asked.id).run();
+    // A new hint may come with the new PIN (§7.4 B: "Create a new PIN" shows the hint box).
+    const newHint = v.pinHint(body.pinHint, pin);
+    if (newHint) await DB.prepare("UPDATE members SET pin_hint = ? WHERE id = ?").bind(newHint, m.id).run();
     pinWasReset = true;
   } else if (!(await members.pinMatches(PIN_PEPPER, m, pin))) {
     const lockMs = num(c.env.PIN_LOCKOUT_MINUTES, 15) * 60_000;
@@ -139,11 +159,16 @@ identity.get("/api/groups/:id/members", async (c) => {
   if (!mine) throw new ApiError(404, "not_found", "Not found."); // same answer whether or not the group exists
   const g = await c.env.DB.prepare("SELECT name, group_code, currency FROM groups WHERE id = ?").bind(groupId).first<{ name: string; group_code: string; currency: string }>();
   const { results } = await c.env.DB.prepare(
-    "SELECT id, display_name, status FROM members WHERE group_id = ? AND status IN ('pending','joined') ORDER BY display_name_norm",
-  ).bind(groupId).all<{ id: string; display_name: string; status: string }>();
+    "SELECT id, display_name, status, added_by FROM members WHERE group_id = ? AND status IN ('pending','joined') ORDER BY display_name_norm",
+  ).bind(groupId).all<{ id: string; display_name: string; status: string; added_by: string }>();
   return c.json({
-    group: { id: groupId, name: g!.name, currency: g!.currency, inviteUrl: `${new URL(c.req.url).origin}/j/${formatGroupCode(g!.group_code)}` },
+    group: {
+      id: groupId, name: g!.name, currency: g!.currency, code: formatGroupCode(g!.group_code),
+      inviteUrl: `${new URL(c.req.url).origin}/j/${formatGroupCode(g!.group_code)}`,
+    },
     me: mine.memberId,
+    // Only whether *I* created the group (it decides who may add names, §7.2); nothing about how others joined.
+    iAmCreator: results.some((m) => m.id === mine.memberId && m.added_by === "request"),
     members: results.map((m) => ({ id: m.id, displayName: m.display_name, joined: m.status === "joined", me: m.id === mine.memberId })),
   });
 });

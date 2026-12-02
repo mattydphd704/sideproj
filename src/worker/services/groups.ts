@@ -6,11 +6,12 @@ export type GroupRow = { id: string; name: string; group_code: string; currency:
 /** Creates a group with a fresh, unique code. Used by the admin area and approved requests. */
 export async function createGroup(
   db: D1Database,
-  input: { name: string; currency: string; createdVia: "admin" | "request"; requestId?: string },
+  input: { name: string; currency: string; createdVia: "admin" | "request"; requestId?: string; code?: string },
   now = Date.now(),
 ): Promise<GroupRow> {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const row = { id: newId(), name: input.name.trim(), group_code: generateGroupCode(), currency: input.currency.toUpperCase() };
+    // A code given when the request was sent (§7.1) is used as is; it was reserved so it can't clash.
+    const row = { id: newId(), name: input.name.trim(), group_code: input.code ?? generateGroupCode(), currency: input.currency.toUpperCase() };
     try {
       await db.prepare(
         `INSERT INTO groups (id, name, group_code, currency, created_via, request_id, created_at)
@@ -19,10 +20,25 @@ export async function createGroup(
       return row;
     } catch (e) {
       // A clash with an existing code is astronomically rare; try a new code.
-      if (!String(e).includes("groups.group_code")) throw e;
+      if (!String(e).includes("groups.group_code") || input.code) throw e;
     }
   }
   throw new Error("Could not generate a unique group code");
+}
+
+/**
+ * A fresh code that no group uses and no request has reserved (§7.1). Codes of declined requests stay
+ * reserved forever, so a code shown to someone never starts working for a different group.
+ */
+export async function reserveGroupCode(db: D1Database): Promise<string> {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const code = generateGroupCode();
+    const used = await db.prepare(
+      "SELECT 1 FROM groups WHERE group_code = ?1 UNION ALL SELECT 1 FROM group_requests WHERE reserved_group_code = ?1 LIMIT 1",
+    ).bind(code).first();
+    if (!used) return code;
+  }
+  throw new Error("Could not reserve a unique group code");
 }
 
 export const findGroupByCode = (db: D1Database, code: string) =>

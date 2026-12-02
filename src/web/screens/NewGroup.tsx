@@ -1,6 +1,6 @@
 // §1.4 Start a group (T-06), Waiting (T-07), Declined (T-08).
 import * as React from "react";
-import { ArrowLeft, Hourglass, Info } from "lucide-react";
+import { ArrowLeft, Copy, Hourglass, Info } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
@@ -55,12 +55,12 @@ export function NewGroup() {
   }, [status, check]);
 
   if (status === "loading") return <Shell><Card aria-busy="true"><CardContent><div className="bg-muted h-24 animate-pulse rounded-md" /></CardContent></Card></Shell>;
-  if (status === "none") return <RequestForm onSent={(groupName) => { setStatus({ status: "pending", groupName }); setCheckedAt(Date.now()); }} />;
+  if (status === "none") return <RequestForm onSent={(groupName, code) => { setStatus({ status: "pending", groupName, code }); setCheckedAt(Date.now()); }} />;
   if (status.status === "declined") return <Declined groupName={status.groupName} onAgain={() => setStatus("none")} />;
-  return <Waiting groupName={status.groupName} checkedAt={checkedAt} onCheck={check} />;
+  return <Waiting groupName={status.groupName} code={status.code} checkedAt={checkedAt} onCheck={check} />;
 }
 
-function RequestForm({ onSent }: { onSent: (groupName: string) => void }) {
+function RequestForm({ onSent }: { onSent: (groupName: string, code: string) => void }) {
   const [groupName, setGroupName] = React.useState("");
   const [currency, setCurrency] = React.useState(guessCurrency());
   const [name, setName] = React.useState("");
@@ -88,7 +88,7 @@ function RequestForm({ onSent }: { onSent: (groupName: string) => void }) {
     setBusy(true);
     try {
       const r = await api.requestGroup({ groupName, currency, displayName: name, pin: pinValues.pin, pinHint: pinValues.hint.trim() || undefined });
-      onSent(r.request.groupName);
+      onSent(r.request.groupName, r.request.code);
     } catch (err) {
       if (err instanceof ApiError && err.code === "validation") setServer(/hint/i.test(err.message) ? { hint: err.message } : { group: err.message });
       else if (err instanceof ApiError && err.code === "rate_limited") setRateWait(err.retryAfterSec);
@@ -147,8 +147,9 @@ function relative(ms: number) {
   return s < 3600 ? rtf.format(-Math.round(s / 60), "minute") : rtf.format(-Math.round(s / 3600), "hour");
 }
 
-function Waiting({ groupName, checkedAt, onCheck }: { groupName: string; checkedAt: number; onCheck: () => Promise<void> }) {
+function Waiting({ groupName, code, checkedAt, onCheck }: { groupName: string; code?: string; checkedAt: number; onCheck: () => Promise<void> }) {
   const [, force] = React.useReducer((x: number) => x + 1, 0);
+  const copy = async () => { try { await navigator.clipboard.writeText(code!); toast(t("C-SET-03")); } catch { toast(code!); } };
   React.useEffect(() => { const id = setInterval(force, 15_000); return () => clearInterval(id); }, []);
   return (
     <Shell>
@@ -158,6 +159,15 @@ function Waiting({ groupName, checkedAt, onCheck }: { groupName: string; checked
           <CardDescription>{t("C-NEW-11", { groupName })}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          {code && (
+            // §7.1: the code is given now, to save with the PIN (no messages can be sent).
+            <div className="bg-surface flex flex-col items-center gap-2 rounded-lg p-4 text-center">
+              <p className="text-muted-foreground text-sm">{t("C-SET-01")}</p>
+              <p className="text-primary font-mono text-3xl font-bold tracking-widest" data-testid="group-code">{code}</p>
+              <Button variant="outline" size="sm" onClick={() => void copy()}><Copy />{t("C-SET-02")}</Button>
+              <p className="text-sm">{t("C-SET-04")}</p>
+            </div>
+          )}
           <Alert><Info /><AlertDescription>{t("C-NEW-12")}</AlertDescription></Alert>
           <p className="text-muted-foreground text-sm" aria-live="polite">{t("C-NEW-13", { time: relative(checkedAt) })}</p>
           <Button variant="outline" size="lg" className="w-full" onClick={() => void onCheck()}>{t("C-NEW-14")}</Button>
