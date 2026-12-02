@@ -34,7 +34,18 @@ const DAY = 86_400_000;
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 function load(groupId: string): PreviewState | null {
-  try { const v = JSON.parse(localStorage.getItem(KEY(groupId)) ?? "null"); return v?.v === 1 ? v : null; } catch { return null; }
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY(groupId)) ?? "null");
+    if (v?.v !== 1) return null;
+    return __PREVIEW_SAMPLES__ ? v : withoutSamples(v);
+  } catch { return null; }
+}
+
+/** Removes sample items (and claims and notes about them) saved by an earlier version; keeps what people added. */
+export function withoutSamples(s: PreviewState): PreviewState {
+  const items = s.items.filter((i) => !i.sample);
+  const ids = new Set(items.map((i) => i.id));
+  return { ...s, items, claims: s.claims.filter((c) => ids.has(c.itemId)), tombstones: s.tombstones.filter((t) => !t.title.startsWith("Sample: ")) };
 }
 function save(groupId: string, s: PreviewState) {
   try { localStorage.setItem(KEY(groupId), JSON.stringify(s)); } catch { /* private mode: keep in memory */ }
@@ -115,7 +126,8 @@ const LISTS: SampleItem[][] = [
 ];
 
 /** A fresh preview: a sample list for every other joined person, with claims that show every state. */
-export function seed(people: Person[], now = Date.now()): PreviewState {
+export function seed(people: Person[], now = Date.now(), samples = __PREVIEW_SAMPLES__): PreviewState {
+  if (!samples) return { v: 1, items: [], claims: [], tombstones: [] };
   const me = people.find((p) => p.me)!;
   const others = people.filter((p) => !p.me && p.joined);
   const items: PItem[] = [];

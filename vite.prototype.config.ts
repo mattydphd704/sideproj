@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 // which scripts/build-prototype.mjs inlines into a single HTML page. No Worker, no server.
 export default defineConfig({
   plugins: [tailwindcss()],
-  define: { __APP_VERSION__: JSON.stringify("prototype") },
+  define: { __APP_VERSION__: JSON.stringify("prototype"), __PREVIEW_SAMPLES__: "true" }, // scenarios use the samples
   oxc: { jsx: { runtime: "automatic" } },
   build: {
     outDir: "dist/prototype",

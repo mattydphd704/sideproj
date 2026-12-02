@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Test data cleared on dev (2026-12-02, TPM request)
+- **Sample lists off on dev:** the preview screens start empty in the build deployed to dev, and sample items, claims and notes saved in a browser by earlier versions are removed (people's own items stay). Samples stay on locally and in the prototype for tests and scenarios. New test GRP-08.
+- **7 test people removed** from Christmas List BETA (change set `2026-12-02-clear-test-people`, approved by the TPM, dev database exported first). Only Matt D remains.
+- **Comment tool:** stays on dev, never on prod; review comments are never copied to prod; they can be cleared once all are resolved and confirmed (DEV_REVIEW.md §1a).
+
 ### Review round P4, second pass (2026-12-02)
 - **P4-3 reverted** at the TPM's request: person names back to 20 px on My claims and Everyone.
 - **P4-4** My list: "Last season" hidden for now (switch off, logic and sample data kept for archive, B-021).

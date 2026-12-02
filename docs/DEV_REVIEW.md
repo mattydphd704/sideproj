@@ -40,6 +40,11 @@ The TPM uses the **dev app as an end user, with real data** (G38) to test the de
 
 ---
 
+## 1a. The comment tool stays on dev (TPM, 2026-12-02)
+- **Keep it working on dev** for every review round.
+- **Never on prod:** the endpoints answer 404 and the button isn't shown unless `REVIEW_TOOL` is `on`, and never when `APP_ENV` is `prod` (REV-01). **Review comments are never copied to prod**, whichever option is chosen at REL-07.
+- **Clearing comments:** once every comment is resolved and confirmed by the TPM (none open or waiting for re-check), the comments can be cleared from dev, only at the TPM's request, export first, through plan → review → apply.
+
 ## 2. Checkpoint: should the dev data go to prod? (G39, REL-07)
 
 **Decision now:** build the checkpoint; **decide later**, once the app is approved for prod.

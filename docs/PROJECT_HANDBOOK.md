@@ -188,7 +188,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - **Comment tool** on dev (DEV_REVIEW.md), working like the prototype's flags.
 - **Sections 2–4 as preview screens** on dev (browser-only sample data): My list, add/edit item (with "who can see it" and Add a photo), Everyone, item details pop-up, fair share, My claims (every person, off-list gifts, purchase details), Invite, People, group switcher. **Review rounds P1, P2 and P3** done (UI_INTERACTION_MAPS §2.0a–§2.0c); the latest fixes are waiting for the TPM's re-check. The comment tool has **Review changes**, a walkthrough for checking each resolved comment in place. **Sample lists** for every test user, with sample photos and working store links (Reset preview).
 - **Brand theme (G57)** live on dev and in the prototype (VISUAL_DESIGN.md).
-- **Real group on dev** (G38): "Christmas List BETA", with Matt D and 7 test users added already joined (G42).
+- **Real group on dev** (G38): "Christmas List BETA". The 7 test people were removed on 2026-12-02 at the TPM's request (change set `2026-12-02-clear-test-people`); only Matt D remains. The preview screens on dev no longer show sample lists.
 
 **Decisions that shape the next build:**
 | Decision | Where |

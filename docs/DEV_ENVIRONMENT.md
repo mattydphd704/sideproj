@@ -131,3 +131,11 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Dev database exported first; no migrations pending | ✅ |
 | Deployed version `349d5b3e-d349-4baf-b372-a20f7a167e92`; `/api/health` ok | ✅ |
 | Comments P4-3 (reverted) and P4-4 (Last season hidden) resolved with change set `2026-12-02-p4b-comments`, approved by the TPM; waiting for re-check | ✅ |
+
+## Test data cleared (2026-12-02, TPM request)
+| Check | Result |
+|---|---|
+| Dev database exported first (outside the repo, G38) | ✅ |
+| 7 test people removed from Christmas List BETA (change set `2026-12-02-clear-test-people`, plan approved by the TPM); each had 0 items, claims and devices; only Matt D remains | ✅ |
+| Preview sample lists switched off in the dev build (GRP-08) | ✅ |
+| Review comments kept (2 waiting for the TPM's re-check, 18 confirmed); to be cleared only once all are confirmed and the TPM asks | — |

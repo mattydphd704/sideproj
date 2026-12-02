@@ -278,6 +278,7 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
 | GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked, with a gliding animation that's skipped under reduced motion (P3-6) | ✅ |
 | GRP-07 | TPM comments round P4: no list pictures on Everyone and My claims; gift icon in the pop-up when there is no photo; person names stay 20 px (P4-3 reverted); item blocks with a 4 px teal left bar | ✅ |
+| GRP-08 | Preview sample data: off in builds deployed to dev (the preview starts empty, and samples saved by earlier versions are removed while people's own items stay); on locally and in the prototype for tests and scenarios | ✅ |
 | GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 
@@ -424,7 +425,7 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 | REL-04 | Prod secrets set (separate `PIN_PEPPER`, separate `ADMIN_KEY`, ADR-17) |
 | REL-05 | Database export taken; restore procedure tested on dev |
 | REL-06 | Prod deploy go-ahead from TPM (AR-07) |
-| REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). See DEV_REVIEW.md §2. |
+| REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). Review comments are never copied to prod (DEV_REVIEW.md §1a). See DEV_REVIEW.md §2. |
 | REL-08 | **Dev review comments (G40)** (`npm run admin -- comments open` and `… recheck` both empty): no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
 | REL-09 | **Workarounds resolved (G41, G42):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out), PR-007 (added already joined) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
 | REL-10 | **Prod joining rule (G47, FR-1.12):** on prod, a new browser joins only by link or code → choosing a name → creating its own PIN (UI-04, UI-05, ADM-21); no `joined_via = admin` members exist; `REVIEW_TOOL` isn't set; nobody has been told a default PIN. |
@@ -444,7 +445,7 @@ Every requirement must map to at least one test before v1 ships.
 | FR-4 Dashboard | DSH-01–03, VIS-01–10; FR-4.4/4.5 in the preview: GRP-02, GRP-04 |
 | FR-5 Claiming | CLM-01–13, VIS-03–05; FR-5.3/5.4 in the preview: GRP-02, GRP-04 |
 | FR-6 Fair share | FS-01–04, FS-06–08 (G45), PR-003; shown in the preview: GRP-02 |
-| FR-5.9 Off-list gifts | OFF-01–02 (planned); preview: GRP-04, GRP-06, GRP-07 |
+| FR-5.9 Off-list gifts | OFF-01–02 (planned); preview: GRP-04, GRP-06, GRP-07, GRP-08 |
 | FR-7 Delete, archive, restore | LIF-01–12, SCH-10–11, SCH-17, VIS-06–08 |
 | NFR-1 Mobile | E2E-08 |
 | NFR-2 Atomic claims | CLM-01–05, CLM-13 |
