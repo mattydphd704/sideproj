@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **Admin requests method (TPM, 2026-12-02):** project skill `admin-requests` is the fixed procedure for every admin request; a log-only `admin` branch holds a names-free `ADMIN_LOG.md` (G38). ADMIN_PROTOCOL §8 updated.
+
 - **prod-push1 deployed (2026-12-02):** the MVP (M1–M16) is live at giftlist-prod.mcjdonovan.workers.dev, starting empty, Comment tool off. New: `wrangler.prod.jsonc`, `npm run deploy:prod` with a go-ahead guard (`scripts/prod-guard.mjs`), test REL-12, `npm run admin -- --env prod`. Gate and deploy log in docs/RELEASES.md.
 
 ### Review and sign-off process written up, and packaged as a skill (2026-12-02, TPM request)

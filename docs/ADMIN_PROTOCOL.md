@@ -185,6 +185,8 @@ Change set files are working files in the session's scratchpad, **not committed*
 
 ## 8. Using it from the Claude session
 
+**Always through the `admin-requests` skill** (`.claude/skills/admin-requests/`, TPM 2026-12-02): check (prod first, then dev) → summary → plan (scratchpad only, never committed) → approval card → apply → names-free row on the **`admin` branch** (`ADMIN_LOG.md`, log-only orphan branch that never merges with code) → report. Say "admin requests" or `/admin-requests`. If a request needs a code change, it becomes dev work and goes through a prod push.
+
 You don't need to write JSON. A typical exchange:
 
 1. **You:** "Who's waiting for a group?" → engineer runs `requests` and lists them.
