@@ -75,6 +75,7 @@ A small review tool, **only on dev**, that works the same way as the prototype's
 3. Choose **Change**, **Question** or **Doesn't work**, choose what it **applies to**, write what should change, and tap **Send**.
 4. When the engineer has dealt with it, the Comment button shows a number. Open it: each resolved comment says **Please re-check**, with what was done. Tap **Confirmed**, or **Still not right** and say why (it re-opens, keeping the history).
 5. Open comments can be deleted (for example a duplicate). Resolved ones can't.
+6. **Review changes** (round P3): when changes are ready, the panel says how many and offers **Review changes**. It goes through them one at a time: it **takes you to the screen** the comment was on (reopening its pop-up), **points at the element** you tapped (a pulsing outline), and shows **your comment** and **what was done**. Choose **Confirmed**, **Still not right** (say why; it re-opens), **Show me again** or **Skip**. If the exact text isn't on the screen any more, it says so: the change may have renamed or moved it. Each comment in My comments also has **Show me**. Comments made on the Join screen can't be reopened this way (the group code is never stored); open your invite link instead.
 
 **Code:** `src/web/review/` (the button, picking, form, My comments), `src/worker/routes/review.ts` (endpoints), migration `0004_review_comments.sql`, admin protocol 1.1 `comment.resolve`. **Switched on** by the dev config only (`REVIEW_TOOL = "on"` in `wrangler.dev.jsonc`); everywhere else, and always on prod, the endpoints answer 404 like any unknown path and the button never appears.
 
@@ -98,5 +99,7 @@ A small review tool, **only on dev**, that works the same way as the prototype's
 **Tests:** REV-01 to REV-10 (TEST_PLAN §2.10a): off unless switched on and never on prod; saved with what was tapped and the code removed from the address; only the sender (or the same member on another browser) sees theirs; resolve through the protocol, Re-check, confirm; re-open keeps history and makes an earlier plan stale; delete only open ones; rate limit; in the browser, picking doesn't press the tapped button, whole-screen comments, re-check, no button where it's off.
 
 **Engineer's loop:** read open comments (`npm run admin -- comments`) → fix → deploy → resolve with notes → the TPM sees the status in **My comments** and confirms.
+
+**Addresses:** a comment keeps the screen's address with any group code replaced by `<code>`, plus only which pop-up and item it was on (`sheet`, `item`), so Review changes can reopen it.
 
 **"Mine":** a comment belongs to the browser it was sent from (a reviewer cookie, stored hashed) and to the group member signed in when it was sent, so the TPM sees theirs on phone and laptop once signed in to the same group.

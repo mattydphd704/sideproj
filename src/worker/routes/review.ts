@@ -39,7 +39,14 @@ const text = (x: unknown, max: number, where: string, required = true) => {
   return s.slice(0, max);
 };
 /** Group codes never get stored: /j/<code> becomes /j/<code>. Query strings are dropped. */
-export const redactReviewPath = (p: string) => p.split("?")[0]!.replace(/^\/j\/[^/]+/, "/j/<code>").slice(0, 300);
+export const redactReviewPath = (p: string) => {
+  const [path, qs = ""] = p.split("?");
+  // Keep only which pop-up and item the comment was on (so "Review changes" can reopen it); drop anything else.
+  const keep = new URLSearchParams();
+  for (const [k, v] of new URLSearchParams(qs)) if ((k === "sheet" || k === "item") && /^[\w-]{1,40}$/.test(v)) keep.set(k, v);
+  const q = keep.toString();
+  return `${path!.replace(/^\/j\/[^/]+/, "/j/<code>")}${q ? `?${q}` : ""}`.slice(0, 300);
+};
 
 async function reviewerHash(c: Context, create: boolean) {
   let token = getCookie(c, REVIEWER_COOKIE);

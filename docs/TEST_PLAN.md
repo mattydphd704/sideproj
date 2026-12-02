@@ -252,7 +252,7 @@ One test for each cell of glossary Part D, for each viewer role.
 | ID | Test | Requirement | Status |
 |---|---|---|---|
 | REV-01 | The tool is off (404, like an unknown path) unless `REVIEW_TOOL` is `on`, and always off on prod | G40, DR rules | ✅ (checked against a deliberate break) |
-| REV-02 | A comment saves what was tapped; the group code is removed from the address; fields are validated; the CSRF rule applies | G40, NFR-3 | ✅ |
+| REV-02 | A comment saves what was tapped; the group code is removed from the address and only the pop-up and item are kept from its query; fields are validated; the CSRF rule applies | G40, NFR-3 | ✅ |
 | REV-03 | My comments shows only mine; a signed-in member sees theirs from any browser, with their name | G40 | ✅ |
 | REV-04 | The engineer resolves through admin protocol 1.1 (1.0 refused); the reviewer sees Re-check, then confirms; nobody else can confirm | DR-1, DR-3, AP-2 | ✅ |
 | REV-05 | Still not right re-opens with the history kept; a plan made before a change to the comment is stale | DR-3, AP-3 | ✅ |
@@ -261,6 +261,7 @@ One test for each cell of glossary Part D, for each viewer role.
 | REV-08 | In the browser: tap an element, the tapped button isn't pressed, its C- ID is captured, a global comment is sent (phone and desktop) | G40 | ✅ |
 | REV-09 | Whole-screen comments; the re-check count and Confirmed; no sideways scroll with the panel open | G40, NFR-1 | ✅ |
 | REV-10 | No Comment button where the tool is off | G40 | ✅ |
+| REV-11 | **Review changes** walkthrough: goes to each resolved comment's screen, points at the element, shows comment and resolution; Confirmed and Still not right (re-open with a reason); says when the text is no longer on screen; "All reviewed" at the end | DR-3 | ✅ |
 
 ### 2.10b Sections 2–4 preview screens (GRP): ✅ `test/e2e/group.spec.ts` (UI_INTERACTION_MAPS §2.0)
 Placeholder screens with browser-only preview data, for TPM comments. They don't replace the planned ITM, VIS, CLM, FS, LIF and DSH tests, which come with the real build.
@@ -269,6 +270,7 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove, 90 days left, restore; Last season re-add | ✅ |
 | GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
+| GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked | ✅ |
 | GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 
@@ -474,13 +476,13 @@ Every requirement must map to at least one test before v1 ships.
 | UI, Section 1 | 24 | 24 | 0 | 0 |
 | PROTO (prototype walkthroughs) | 15 | 15 | 0 | 0 |
 | ADM (admin protocol) | 21 | 20 | 1 | 0 |
-| REV (dev review comments) | 10 | 10 | 0 | 0 |
-| GRP (preview screens) + ID-26 | 6 | 6 | 0 | 0 |
+| REV (dev review comments) | 11 | 11 | 0 | 0 |
+| GRP (preview screens) + ID-26 | 7 | 7 | 0 | 0 |
 | OFF / BUY / PHO (candidates) | 6 | 0 | 6 | 0 |
 | ITM / VIS / CLM-API / FS / LIF / DSH | 49 | 0 | 49 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
 | DEV | 7 | 1 | 0 | 6 |
-| **Total automated** | **224** | **147** | **70** | **7** |
+| **Total automated** | **226** | **149** | **70** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.5, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.6, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.6 | Review round P3: bought items grouped below claimed ones (FR-5.3); photos on off-list gifts too (§4a PR-010). |
 | v1.5 | Documentation audit (2026-12-02). **FR-1.12 prod joining rule (G47)**, enforced by the server; test/beta workarounds (G41, G42) marked as never allowed on prod. Decisions from dev review rounds P1–P2 folded into FR-3 to FR-5 (picture spot, item details from Everyone and My claims, My claims shows every person, confirmation before un-getting something bought). New **§4a candidate features** PR-008 to PR-010, in preview, not yet in v1 scope. Q17 resolved; next steps updated. |
 | v1.4 | **FR-6 fair-share threshold changed by the TPM (G45, review round P2):** a warning only when the person has at least 5 items and the claimer would have at least 3 and at least 60% of them. Replaces the "waiting givers × buffer" rule; the per-group buffer no longer applies. |
 | v1.3 | No admin screens for now (G34). The admin works through the **admin protocol** (plan → review → apply) with an **admin key** instead of signing in to an admin area (roles, FR-2, NFR-7; ADR-17, `ADMIN_PROTOCOL.md`). Admin screens are backlog B-017. |
@@ -107,7 +108,7 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
 ### FR-5: Claiming
 - FR-5.1: A member can claim an available item on another member's list, to buy or reserve it.
 - FR-5.2: A claimed item appears **greyed out** to other viewers (never to its owner), along with the name of the member who claimed it.
-- FR-5.3: A claimed item is added to the claimer's **"Claimed" list** ("My claims"), sorted by recipient name. **My claims has a section for every joined person** in the group, even with nothing claimed yet ("Nothing yet."), showing a count by the name ("2 items · 1 bought") (review P1-6, P2-2).
+- FR-5.3: A claimed item is added to the claimer's **"Claimed" list** ("My claims"), sorted by recipient name. **My claims has a section for every joined person** in the group, even with nothing claimed yet ("Nothing yet."), showing a count by the name ("2 items · 1 bought") (review P1-6, P2-2). Within each person, items **still to buy come first** and **bought items are grouped below** under "Bought (n)"; marking an item bought moves it down (P3-3).
 - FR-5.4: A claimer can **unclaim** an item ("I'm not getting this"), which makes it available again. If it's marked as purchased, or it's an off-list gift, they're asked first: **"Are you sure?"** with **"Yes, remove from my claimed list for [Name]"** and **"No, keep as claimed for [Name]"** (review P1-8, P2-4).
 - FR-5.5: A claimer can mark a claimed item as **purchased**. Only the claimer can see this flag. Other members see only "Claimed by <name>", and the recipient sees nothing.
 - FR-5.6: One claim per item in v1. Partial claims for items with a quantity are being tested separately as **PR-001**.
@@ -161,7 +162,7 @@ Each is tracked in `PR_TRACKER.md` and shown in the dev preview for the TPM to t
 |---|---|---|
 | PR-008 | **Off-list gifts** (P1-3, P2-2): "Add something not on [Name's] list", the last action in each person's section of My claims | Only the giver ever sees it (marked "Not on their list"); it behaves like a claim (Bought, details); stopping it deletes it, after "Are you sure?"; it never counts for fair share. |
 | PR-009 | **Purchase details** (P1-4, P2-9): after Bought, "Add details": link, store, order or confirmation number, amount spent | Only the claimer sees them, like Bought (FR-5.5); the boxes start empty with example text; amounts in the group's currency. |
-| PR-010 | **Item photos** (P2-8): "Add a photo" from the camera, photo library or computer | Shown instead of the link picture (FR-3.6); change or remove; follows the item's visibility. The real build needs file storage (Cloudflare R2, a new access request). |
+| PR-010 | **Item photos** (P2-8, P3-1): "Add a photo" from the camera, photo library or computer, on items **and on off-list gifts** | Shown instead of the link picture (FR-3.6); change or remove; follows the item's visibility. The real build needs file storage (Cloudflare R2, a new access request). |
 
 ## 5. Non-functional requirements
 

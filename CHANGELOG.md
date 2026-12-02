@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed: TPM review round P3 (2026-12-02)
+- Photo option on off-list gifts too (one shared photo control, same rules); the "Add a photo" heading removed everywhere.
+- My claims: per person, items still to buy first, bought items grouped below under "Bought (n)"; ticking Bought moves an item down.
+- **Review changes** in the comment tool: a walkthrough of comments waiting for a re-check that goes to each one's screen (reopening its pop-up), points at the element, and shows the comment and resolution, with Confirmed / Still not right / Show me again / Skip; "Show me" on each comment. Comments keep which pop-up and item they were on.
+- **Sample lists for every test user** with sample photos (generated placeholders) on some items and working links to real store search pages; thumbnails on Everyone and My claims.
+- Tests REV-11, GRP-06; REV-02 extended. Docs: UI maps §2.0c, DEV_REVIEW §3, brief v1.6, glossary, schema, test plan, PR tracker, handbook.
+
 ### Documentation audit and prod joining rule (2026-12-02)
 - **Prod joining rule (G47, brief FR-1.12):** on prod, a person on a new browser opens the link (or enters the group code), chooses their name and creates their own PIN. The server now **refuses `member.add` `"as": "joined"` on prod** (test ADM-21, checked against a deliberate break); default PINs and testing as others are dev only. New release item **REL-10**.
 - Brief v1.5: FR-1.12; FR-2.2 note; review decisions folded in (FR-3.6 picture, FR-4.4 item details, FR-4.5 layout, FR-5.3 every person in My claims, FR-5.4 confirmation); new §4a candidates PR-008 to PR-010; Q17 resolved except timeline; Q32 added; next steps current.

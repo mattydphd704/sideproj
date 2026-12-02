@@ -584,7 +584,7 @@ The TPM chose to review the rest of the workflow **on the real dev app** first: 
 | People (sheet) | `?sheet=people` on any tab | T-12 |
 | Group switcher (phone's own picker, GR-4), with "Join another group" | top of every tab | T-10, T-13 |
 
-**Sample states seeded** (after **Reset preview**) so every step can be seen: one person with 5 items, 2 of them yours, so the next pick reaches the fair-share threshold; a starred item; a "something like this" item with two links; an item someone else is getting; an item you're getting and have bought; an item you're getting that its owner changed ("Updated"); an item whose owner removed it; a note for an item deleted for good; an item where someone is faster than you (T-34); one of your own items under Last season. Fair-share warnings and the one-line My claims reminder appear wherever the G45 rule says so. **My claims** has a section for every person, ending with "Add something not on [Name's] list" (PR-008); item details open from Everyone and My claims; Add item has "Add a photo" (PR-010); Bought has "Add details" (PR-009).
+**Sample lists** (after **Reset preview**, round P3): every person has 2–6 sample items, with sample photos on some, working store-search links, both item types, several links, description-only items and an "only these people" item. **Sample states seeded** so every step can be seen: one person with 5 items, 2 of them yours, so the next pick reaches the fair-share threshold; a starred item; a "something like this" item with two links; an item someone else is getting; an item you're getting and have bought; an item you're getting that its owner changed ("Updated"); an item whose owner removed it; a note for an item deleted for good; an item where someone is faster than you (T-34); one of your own items under Last season. Fair-share warnings and the one-line My claims reminder appear wherever the G45 rule says so. **My claims** has a section for every person, ending with "Add something not on [Name's] list" (PR-008); item details open from Everyone and My claims; Add item has "Add a photo" (PR-010); Bought has "Add details" (PR-009).
 
 ## 2.0a TPM review round P1 (comments on dev, 2026-12-01): changes made
 | # | Comment (screen) | Change |
@@ -612,6 +612,15 @@ Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Dec
 | P2-7 | (TPM decision) Fair-share threshold | Warning on "I'll get this" and the My claims reminder only when the person has **5 or more items** and you'd have **3 or more and 60% or more** of them (G45). Replaces FR-6.3's "waiting givers" rule. Samples: one person now has 5 items, 2 of them yours, so the next one triggers it. **Reset preview** to see the new samples. |
 | P2-8 | Add item: "add a photo" from the camera roll or computer | **New candidate feature PR-010:** "Add a photo" in the add/edit form (phones offer camera or photo library; computers a file picker), with Change photo and Remove photo. The photo replaces the link picture on the item and in its pop-up. Preview: shrunk to a small JPEG and kept in the browser only. |
 | P2-9 | Purchase details: example text, not real text to delete | The link box no longer starts filled with the item's link; all boxes start empty with example text as placeholders (C-BUY-14 to 16). |
+
+## 2.0c TPM review round P3 (2026-12-02): changes made
+| # | Comment / request | Change |
+|---|---|---|
+| P3-1 | Off-list gift: add the photo option, same rules as elsewhere | One shared photo control (`PhotoField`) in Add/Edit item **and** the off-list form: pictures only, shrunk, Change / Remove. |
+| P3-2 | Remove the "Add a photo" heading everywhere | Heading removed; the button reads "Add a photo", then "Change photo". |
+| P3-3 | My claims: claimed at the top, bought grouped below, per person; Bought moves an item down | Each person's section lists items still to buy first, then a "Bought (n)" sub-heading with the bought ones (C-CLM-28, 29). |
+| P3-4 | (TPM request) Make it easy to check whether comments were resolved adequately | **Review changes** in the comment tool: a walkthrough of every comment waiting for a re-check that takes you to its screen (reopening its pop-up), points at the element, and shows your comment and the resolution, with Confirmed / Still not right / Show me again / Skip. "Show me" on each comment too. Comments now keep which pop-up and item they were on. (DEV_REVIEW.md §3.) |
+| P3-5 | (TPM request) Sample lists for every test user, with photo placeholders and links | Every person gets a sample list (2–6 items): sample photos (generated, labelled "Sample photo") on some, none on others, working links to real store search pages (Amazon, Target, REI, Etsy, Best Buy), both item types, several links, description-only items, an "only these people" item, starred items. Thumbnails now show on Everyone and My claims too. **Reset preview** to load them. |
 
 ## 2.1 Wording (placeholder, for comments)
 Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in Section 1; UI-13 keeps this table and `copy.ts` identical. `{whose}` is a name in its possessive form ("Adam's", "Christina & Kids'").
@@ -759,6 +768,8 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-CLM-23 | A person you're not getting anything for yet | Nothing yet. |
 | C-CLM-26 | Confirm: yes | Yes, remove from my claimed list for {name} |
 | C-CLM-27 | Confirm: no | No, keep as claimed for {name} |
+| C-CLM-28 | Sub-heading over the bought items, below the claimed ones (P3-3) | Bought ({n}) |
+| C-CLM-29 | Name of the not-yet-bought group (for screen readers) | Still to buy |
 
 ### Off-list gifts (PR-008, TPM comment)
 | ID | Element | Text |

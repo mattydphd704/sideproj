@@ -136,3 +136,12 @@ body.review-picking #root * { cursor: crosshair !important; }
 .preview-nudge { background: color-mix(in oklch, var(--brand) 12%, transparent); border-left: 3px solid var(--brand); }
 body.has-tabbar.review-on .review-fab { bottom: 4.5rem; }
 body.has-tabbar .review-banner { top: 0; }
+
+/* "Review changes" walkthrough (review round P3). */
+.review-sheet { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; margin-inline: auto; display: flex; flex-direction: column; gap: 0.6rem;
+  max-width: 440px; max-height: 48vh; overflow-y: auto; padding: 1rem; border: 1px solid var(--border); border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--card); color: var(--card-foreground); box-shadow: 0 -8px 30px rgb(0 0 0 / 0.18); }
+.review-target { outline: 3px solid var(--brand) !important; outline-offset: 3px; border-radius: 6px; animation: review-pulse 1.2s ease-in-out 3; }
+@keyframes review-pulse { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .review-target { animation: none; } }
+.review-callout { background: color-mix(in oklch, var(--brand) 12%, transparent); border: 1px solid var(--brand); }

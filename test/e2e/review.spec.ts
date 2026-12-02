@@ -77,3 +77,36 @@ test("[REV-10] no Comment button where the tool is off", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Comments/ })).toHaveCount(0);
 });
+
+test("[REV-11] Review changes: goes to each resolved comment, points at it, and confirms or re-opens @desktop", async ({ page }) => {
+  const base = { kind: "change", scope: "here", screenKey: "home", screen: "Home", path: "/", copyId: "C-HOME-08", status: "done", state: "recheck",
+    author: "Pat", reopened: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  const existing = [
+    { ...base, id: "r1", element: "Continue", note: "Make it bigger", resolution: "Button is now full width" },
+    { ...base, id: "r2", element: "Gone text", note: "Reword this", resolution: "Reworded" },
+  ];
+  const { actions } = await enableTool(page, existing);
+  await page.route("**/api/review/comments/*/reopen", async (r) => {
+    actions.push(new URL(r.request().url()).pathname + " " + (r.request().postDataJSON() as { note: string }).note);
+    return r.fulfill({ json: { comment: { ...existing[1], state: "open" } } });
+  });
+  await page.goto("/new");
+  await page.getByRole("button", { name: "Comments, 2 to re-check" }).click();
+  await expect(page.getByText("2 changes are ready for you to check.")).toBeVisible();
+  await page.getByRole("button", { name: "Review changes" }).click();
+  const panel = page.getByRole("dialog", { name: "Review changes" });
+  await expect(panel).toContainText("Review changes · 1 of 2");
+  await expect(panel).toContainText("Make it bigger");
+  await expect(panel).toContainText("Done: Button is now full width");
+  await expect(page).toHaveURL(/\/$/); // took me to the screen the comment was on
+  await expect(page.locator(".review-target")).toHaveText("Continue"); // and points at the element
+  await panel.getByRole("button", { name: "Confirmed" }).click();
+  await expect.poll(() => actions).toContain("/api/review/comments/r1/confirm");
+  await expect(panel).toContainText("Review changes · 2 of 2");
+  await expect(panel).toContainText("That exact text isn't on the screen any more");
+  await panel.getByRole("button", { name: "Still not right" }).click();
+  await panel.getByLabel("What's still not right?").fill("Still reads oddly");
+  await panel.getByRole("button", { name: "Re-open" }).click();
+  await expect.poll(() => actions).toContain("/api/review/comments/r2/reopen Still reads oddly");
+  await expect(page.getByRole("dialog", { name: "Review changes" })).toContainText("All reviewed");
+});

@@ -183,7 +183,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - **Section 1 (Getting in)**: mapped, built, reviewed in 3 prototype rounds, tested complete by the TPM (2026-11-21). It is also the **prod joining flow** (FR-1.12).
 - **Admin protocol** (ADR-17, protocol 1.1): requests, groups, people, PIN resets, review comments; plan → review → apply; audit log. Live on dev (DEV-04). Admin changes are shown to the TPM as **approval cards** in the chat.
 - **Comment tool** on dev (DEV_REVIEW.md), working like the prototype's flags.
-- **Sections 2–4 as preview screens** on dev (browser-only sample data): My list, add/edit item (with "who can see it" and Add a photo), Everyone, item details pop-up, fair share, My claims (every person, off-list gifts, purchase details), Invite, People, group switcher. **Review rounds P1 and P2** done (UI_INTERACTION_MAPS §2.0a, §2.0b); the latest fixes are waiting for the TPM's re-check.
+- **Sections 2–4 as preview screens** on dev (browser-only sample data): My list, add/edit item (with "who can see it" and Add a photo), Everyone, item details pop-up, fair share, My claims (every person, off-list gifts, purchase details), Invite, People, group switcher. **Review rounds P1, P2 and P3** done (UI_INTERACTION_MAPS §2.0a–§2.0c); the latest fixes are waiting for the TPM's re-check. The comment tool has **Review changes**, a walkthrough for checking each resolved comment in place. **Sample lists** for every test user, with sample photos and working store links (Reset preview).
 - **Real group on dev** (G38): "Christmas List BETA", with Matt D and 7 test users added already joined (G42).
 
 **Decisions that shape the next build:**

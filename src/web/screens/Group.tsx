@@ -359,6 +359,30 @@ function ListTab() {
   );
 }
 
+/**
+ * Add a photo (PR-010), shared by Add/Edit item and the off-list form (TPM comment P3-1) so the same
+ * rules apply everywhere: pictures only, shrunk before keeping, change or remove. No heading (P3-2).
+ */
+function PhotoField({ id, photo, title, onChange }: { id: string; photo: string | null; title: string; onChange: (p: string | null) => void }) {
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { toast(t("C-ITEM-31")); return; }
+    try { onChange(await shrinkPhoto(f)); } catch { toast(t("C-ITEM-31")); }
+  };
+  return (
+    <div className="flex flex-col gap-1.5">
+      {photo && <img src={photo} alt={t("C-ITEM-30", { title: title || t("C-ITEM-04") })} className="h-40 w-full rounded-md border object-cover" />}
+      <input ref={fileRef} id={id} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
+      <div className="flex gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Camera />{t(photo ? "C-ITEM-32" : "C-ITEM-28")}</Button>
+        {photo && <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}><Trash2 />{t("C-ITEM-33")}</Button>}
+      </div>
+      <p className="text-muted-foreground text-xs">{t("C-ITEM-29")}</p>
+    </div>
+  );
+}
+
 function ItemForm({ itemId }: { itemId?: string }) {
   const ctx = useG();
   const existing = itemId ? ctx.s.items.find((i) => i.id === itemId && i.ownerId === ctx.me.id) : undefined;
@@ -371,12 +395,6 @@ function ItemForm({ itemId }: { itemId?: string }) {
   const [visibleTo, setVisibleTo] = React.useState<string[]>(existing?.visibleTo ?? []);
   const [starred, setStarred] = React.useState(existing?.starred ?? false);
   const [photo, setPhoto] = React.useState<string | null>(existing?.photo ?? null);
-  const fileRef = React.useRef<HTMLInputElement>(null);
-  const pickPhoto = async (f: File | undefined) => {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) { toast(t("C-ITEM-31")); return; }
-    try { setPhoto(await shrinkPhoto(f)); } catch { toast(t("C-ITEM-31")); }
-  };
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const others = ctx.people.filter((p) => !p.me && p.joined); // only joined people can be chosen (FR-5.8)
   const maxLinks = mode === "exact" ? 1 : 5;
@@ -449,16 +467,7 @@ function ItemForm({ itemId }: { itemId?: string }) {
         )}
         <FieldError id="item-people-err">{errors.people}</FieldError>
       </fieldset>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">{t("C-ITEM-28")}</span>
-        {photo && <img src={photo} alt={t("C-ITEM-30", { title: title || t("C-ITEM-04") })} className="h-40 w-full rounded-md border object-cover" />}
-        <input ref={fileRef} id="item-photo" type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-        <div className="flex gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Camera />{t(photo ? "C-ITEM-32" : "C-ITEM-28")}</Button>
-          {photo && <Button type="button" size="sm" variant="ghost" onClick={() => setPhoto(null)}><Trash2 />{t("C-ITEM-33")}</Button>}
-        </div>
-        <p className="text-muted-foreground text-xs">{t("C-ITEM-29")}</p>
-      </div>
+      <PhotoField id="item-photo" photo={photo} title={title} onChange={setPhoto} />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--brand)]" checked={starred} onChange={(e) => setStarred(e.target.checked)} /><Star className="size-4" aria-hidden />{t("C-ITEM-18")}</label>
       {existing && <p className="text-muted-foreground text-xs">{t("C-ITEM-25")}</p>}
       <Button onClick={save}>{t("C-ITEM-19")}</Button>
@@ -518,7 +527,7 @@ function EveryoneTab() {
                 {items.map((it) => {
                   const taken = it.status === "removed" || ctx.s.claims.some((c) => c.itemId === it.id && c.claimerId !== ctx.me.id);
                   return (
-                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={taken} onOpen={() => ctx.open("item", it.id)}
+                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={taken} onOpen={() => ctx.open("item", it.id)} thumb={<Thumb it={it} />}
                       badges={it.privateFor ? <Badge variant="outline">{t("C-ALL-16")}</Badge> : undefined}
                       actions={<ClaimLine it={it} />} />
                   );
@@ -539,6 +548,7 @@ function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: (
   const [title, setTitle] = React.useState("");
   const [link, setLink] = React.useState("");
   const [notes, setNotes] = React.useState("");
+  const [photo, setPhoto] = React.useState<string | null>(null);
   const [err, setErr] = React.useState("");
   const save = () => {
     if (!title.trim()) { setErr(t("C-ITEM-23")); document.getElementById("off-title")?.focus(); return; }
@@ -547,7 +557,7 @@ function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: (
       ...s,
       items: [...s.items, {
         id, ownerId: recipientId, title: title.trim(), mode: "exact", links: link.trim() ? [link.trim()] : [], description: "", notes: notes.trim(),
-        visibility: "some", visibleTo: [], starred: false, status: "active", removedAt: null, updatedAt: Date.now(), sample: false, privateFor: ctx.me.id,
+        visibility: "some", visibleTo: [], starred: false, status: "active", removedAt: null, updatedAt: Date.now(), sample: false, privateFor: ctx.me.id, photo,
       }],
       claims: [...s.claims, { itemId: id, claimerId: ctx.me.id, bought: false, seenUpdateAt: Date.now() }],
     }));
@@ -569,6 +579,7 @@ function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: (
         <Label htmlFor="off-notes">{t("C-ITEM-13")}</Label>
         <textarea id="off-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className="border-input w-full rounded-md border bg-transparent px-3 py-2 text-base" />
       </div>
+      <PhotoField id="off-photo" photo={photo} title={title} onChange={setPhoto} />
       <Button onClick={save}>{t("C-ITEM-19")}</Button>
     </Sheet>
   );
@@ -644,13 +655,13 @@ function ClaimsTab() {
                 </p>
               )}
             </>}>
-            {entries.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-CLM-23")}</p> : (
-              <ul className="flex flex-col gap-2">
-                {entries.map(({ c, it }) => {
+            {entries.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-CLM-23")}</p> : (() => {
+              // Claimed first, bought grouped below (TPM comment P3-3); ticking Bought moves an item down.
+              const render = ({ c, it }: (typeof entries)[number]) => {
                   const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
                   const d = c.details;
                   return (
-                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)}
+                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)} thumb={<Thumb it={it} />}
                       badges={(it.privateFor || updated || it.status === "removed") ? <>
                         {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
                         {updated && <Badge>{t("C-CLM-06")}</Badge>}
@@ -672,9 +683,19 @@ function ClaimsTab() {
                         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (c.bought || it.privateFor ? setConfirmRelease(it) : release(it))}>{t("C-CLM-05")}</Button>
                       </>} />
                   );
-                })}
-              </ul>
-            )}
+              };
+              const toBuy = entries.filter((x) => !x.c.bought);
+              const done = entries.filter((x) => x.c.bought);
+              return (
+                <div className="flex flex-col gap-2">
+                  {toBuy.length > 0 && <ul className="flex flex-col gap-2" aria-label={t("C-CLM-29")}>{toBuy.map(render)}</ul>}
+                  {done.length > 0 && <>
+                    <h3 className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">{t("C-CLM-28", { n: done.length })}</h3>
+                    <ul className="flex flex-col gap-2" aria-label={t("C-CLM-28", { n: done.length })}>{done.map(render)}</ul>
+                  </>}
+                </div>
+              );
+            })()}
           </PersonSection>
         );
       })}

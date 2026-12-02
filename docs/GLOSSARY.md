@@ -129,6 +129,8 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Prod** | The live environment. Deploying to it requires a full review and TPM sign-off. |
 | **Spike** | A short, time-boxed experiment to answer a technical question before we commit to a design. |
 | **AP-n** | A rule of the admin protocol (`ADMIN_PROTOCOL.md` §1). |
+| **Review changes** | The comment tool's walkthrough of comments waiting for a re-check: goes to each one's screen, points at the element, shows the comment and resolution, and offers Confirmed or Still not right (DEV_REVIEW.md §3). |
+| **Sample photo** | A generated placeholder picture (the item's name and "Sample photo") used in the preview's sample lists; nothing is fetched. |
 | **Review comment** | A change request, question or bug the TPM leaves on the dev app with the Comment button, tied to a screen (and element, where there is one). Open → Done or Won't fix → re-check → confirmed. See B12, C7. |
 | **DR-n** | A rule of the dev review loop (`DEV_REVIEW.md` §1). |
 | **Joined via** | How a member became joined: `pin` or `admin` (G42). Recorded once and never changed (B2, C2). |
@@ -137,7 +139,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Purchase details** | *(Candidate, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
 | **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. **Not allowed on prod** (G47). |
 | **Prod joining rule** | On prod every person joins themselves: link (or group code) → choose their name → create their own PIN (G47, FR-1.12). |
-| **Preview data** | Sample items and claims for the Sections 2–4 screens, kept in one browser only and never sent to the server; **Reset preview** starts again. |
+| **Preview data** | Sample items and claims for the Sections 2–4 screens, kept in one browser only and never sent to the server; **Reset preview** starts again. Every person has a sample list with sample photos on some items and working store-search links. |
 | **Beta** | The phase where the TPM's family use the dev app with real data (TEST_PLAN §2.16a). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
 
@@ -329,7 +331,7 @@ One row per comment left with the dev comment tool (`review_comments`, migration
 | `kind` | enum | Yes | TPM | TPM, Admin | `change`, `question` or `bug` (shown as "Doesn't work"). | G40 |
 | `scope` | enum | Yes | TPM | TPM, Admin | `here` (this screen, this situation), `screen` (everywhere this screen appears) or `all` (whole app). | G40 |
 | `screen_key` / `screen_label` | text | Yes | System | TPM, Admin | Which screen, as the router names it and as its title reads. | |
-| `path` | text | Yes | System | TPM, Admin | The address, with any group code replaced by `<code>`. | NFR-3 |
+| `path` | text | Yes | System | TPM, Admin | The address, with any group code replaced by `<code>`, keeping only which pop-up and item it was on (`sheet`, `item`) so Review changes can reopen it. | NFR-3 |
 | `element` / `copy_id` | text | Yes / No | System | TPM, Admin | The tapped element's text (or "(whole screen)") and its C- wording ID, if it has one. | |
 | `note` | text | Yes | TPM | TPM, Admin | Up to 1,000 characters; re-open notes are appended (up to 4,000 in all). | |
 | `status` / `resolution` | enum / text | Yes / when resolved | Admin | TPM, Admin | `open`, `done` or `wontfix`; resolution up to 1,000 characters. Set only by `comment.resolve`. | AP-2 |

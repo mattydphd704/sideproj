@@ -3,11 +3,11 @@
 // not the product's, so it isn't in copy.ts.
 import * as React from "react";
 import { toast } from "sonner";
-import { Check, Globe, MessageSquarePlus, MousePointerClick, RotateCcw, Trash2, X } from "lucide-react";
+import { Check, Eye, Globe, MessageSquarePlus, MousePointerClick, RotateCcw, Trash2, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
 import { reviewApi, type ReviewComment, type ReviewKind, type ReviewScope } from "../lib/api";
-import { currentPath, screenKey } from "../lib/router";
+import { currentPath, navigate, screenKey } from "../lib/router";
 import { identify, screenName } from "./identify";
 
 const KIND_LABEL: Record<ReviewKind, string> = { change: "Change", question: "Question", bug: "Doesn't work" };
@@ -21,7 +21,7 @@ const SCREEN_LABEL: Record<string, string> = {
 const TOOL = "[data-review-tool]";
 
 type Selected = { element: string; copyId: string | null; screen: string; screenKey: string; path: string };
-type Mode = "closed" | "menu" | "picking" | "form";
+type Mode = "closed" | "menu" | "picking" | "form" | "review";
 
 const appRoot = () => document.getElementById("root") ?? document.body;
 const appVersion = () => (typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "unknown");
@@ -101,8 +101,12 @@ function ReviewPanel() {
 
   const close = () => {
     document.querySelectorAll(".review-picked").forEach((n) => n.classList.remove("review-picked"));
+    clearTarget();
     setSelected(null); setMode("closed");
   };
+  // "Review changes": the comments waiting for a re-check, one at a time (TPM request, round P3).
+  const [queue, setQueue] = React.useState<string[]>([]);
+  const startReview = (ids?: string[]) => { setQueue(ids ?? comments.filter((c) => c.state === "recheck").map((c) => c.id)); setMode("review"); };
 
   return (
     <div data-review-tool="">
@@ -139,12 +143,123 @@ function ReviewPanel() {
                   <Button size="sm" onClick={() => setMode("picking")}><MousePointerClick />Tap something</Button>
                   <Button size="sm" variant="outline" onClick={wholeScreen}>Whole screen</Button>
                 </div>
-                <MyComments comments={comments} onChanged={refresh} />
+                {recheck > 0 && (
+                  <div className="review-callout flex flex-wrap items-center justify-between gap-2 rounded-md p-3 text-sm">
+                    <span><strong>{recheck}</strong> {recheck === 1 ? "change is" : "changes are"} ready for you to check.</span>
+                    <Button size="sm" onClick={() => startReview()}><Eye />Review changes</Button>
+                  </div>
+                )}
+                <MyComments comments={comments} onChanged={refresh} onShow={(id) => startReview([id])} />
               </>
             )}
         </section>
       )}
+      {mode === "review" && (
+        <ReviewWalkthrough queue={queue} comments={comments} onChanged={refresh}
+          onDone={() => { clearTarget(); setMode("menu"); void refresh(); }} />
+      )}
     </div>
+  );
+}
+
+// ---------- Review changes: go to each resolved comment, see it, confirm or re-open ----------
+
+const cleanText = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+function clearTarget() { document.querySelectorAll(".review-target").forEach((n) => n.classList.remove("review-target")); }
+
+/** Finds the element a comment was about, by its text, preferring the most specific match. */
+export function findCommentTarget(element: string): HTMLElement | null {
+  const want = cleanText(element);
+  if (!want || want === "(whole screen)") return null;
+  const scope = [...document.querySelectorAll<HTMLElement>("[data-screen-sheet]")].at(-1) ?? document.getElementById("root") ?? document.body;
+  let best: HTMLElement | null = null;
+  for (const el of scope.querySelectorAll<HTMLElement>("*")) {
+    if (el.closest(TOOL)) continue;
+    const txt = cleanText(el.innerText ?? el.textContent).slice(0, 140);
+    const placeholder = cleanText(el.getAttribute("placeholder") ?? el.getAttribute("aria-label"));
+    if (txt === want || placeholder === want || (want.length >= 40 && txt.startsWith(want.slice(0, 60)))) {
+      if (!best || best.contains(el)) best = el; // a deeper match is more specific
+    }
+  }
+  return best;
+}
+
+function ReviewWalkthrough({ queue, comments, onChanged, onDone }: {
+  queue: string[]; comments: ReviewComment[]; onChanged: () => Promise<void>; onDone: () => void;
+}) {
+  const [i, setI] = React.useState(0);
+  const [found, setFound] = React.useState<boolean | null>(null);
+  const [reopening, setReopening] = React.useState(false);
+  const [more, setMore] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const c = comments.find((x) => x.id === queue[i]);
+  const show = React.useCallback(() => {
+    if (!c) return;
+    clearTarget(); setFound(null);
+    const canGo = !c.path.includes("<code>");
+    if (canGo && currentPath() !== c.path) navigate(c.path);
+    // Give the screen (and any pop-up) a moment to open, then point at the element.
+    window.setTimeout(() => {
+      const el = findCommentTarget(c.element);
+      if (el) {
+        el.classList.add("review-target");
+        const r = el.getBoundingClientRect();
+        window.scrollTo({ top: Math.max(0, window.scrollY + r.top - window.innerHeight * 0.2), behavior: "smooth" });
+      }
+      setFound(c.element === "(whole screen)" ? null : !!el);
+    }, 450);
+  }, [c]);
+  React.useEffect(() => { show(); setReopening(false); setMore(""); }, [show]);
+  React.useEffect(() => clearTarget, []);
+  if (!c) {
+    return (
+      <section role="dialog" aria-label="Review changes" className="review-sheet">
+        <h2 className="text-base font-semibold">All reviewed</h2>
+        <p className="text-muted-foreground text-sm">Nothing left to check for now. Thanks!</p>
+        <Button onClick={onDone}>Back to my comments</Button>
+      </section>
+    );
+  }
+  const next = () => setI((n) => n + 1);
+  const act = async (p: Promise<unknown>, msg: string) => {
+    setBusy(true);
+    try { await p; toast(msg); await onChanged(); next(); } catch (e) { toast((e as Error).message || "Couldn't save. Try again."); } finally { setBusy(false); }
+  };
+  return (
+    <section role="dialog" aria-label="Review changes" className="review-sheet">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">Review changes · {Math.min(i + 1, queue.length)} of {queue.length}</h2>
+        <Button size="icon" variant="ghost" onClick={onDone} aria-label="Close"><X /></Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className={cn("review-pill", c.kind === "bug" ? "is-bug" : c.kind === "question" ? "is-q" : "is-change")}>{KIND_LABEL[c.kind]}</span>
+        <span className="text-muted-foreground">{c.screen}</span>
+        {c.copyId && <span className="text-muted-foreground font-mono">{c.copyId}</span>}
+      </div>
+      <p className="text-muted-foreground text-xs">You tapped: "{c.element}"</p>
+      {found === false && <p className="text-xs">That exact text isn't on the screen any more: the change may have renamed or moved it. Look at the screen behind this panel.</p>}
+      {c.path.includes("<code>") && <p className="text-xs">This was on the Join screen. Open your invite link to see it.</p>}
+      <div className="max-h-28 overflow-y-auto rounded-md border p-2 text-sm whitespace-pre-wrap"><strong>Your comment:</strong> {c.note}</div>
+      <p className="text-sm"><strong>{c.status === "wontfix" ? "Won't fix" : "Done"}:</strong> {c.resolution}</p>
+      {reopening ? (
+        <div className="flex flex-col gap-2">
+          <label htmlFor="review-more" className="text-sm font-medium">What's still not right?</label>
+          <textarea id="review-more" rows={3} maxLength={1000} autoFocus value={more} onChange={(e) => setMore(e.target.value)}
+            className="border-input w-full rounded-md border bg-transparent px-3 py-2 text-base" />
+          <div className="flex gap-2">
+            <Button size="sm" disabled={!more.trim() || busy} onClick={() => void act(reviewApi.reopen(c.id, more.trim()), "Comment re-opened")}>Re-open</Button>
+            <Button size="sm" variant="ghost" onClick={() => setReopening(false)}>Cancel</Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" disabled={busy} onClick={() => void act(reviewApi.confirm(c.id), "Confirmed")}><Check />Confirmed</Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => setReopening(true)}><RotateCcw />Still not right</Button>
+          <Button size="sm" variant="ghost" onClick={show}><Eye />Show me again</Button>
+          <Button size="sm" variant="ghost" onClick={next}>Skip</Button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -206,19 +321,19 @@ function CommentForm({ selected, onCancel, onSent }: { selected: Selected; onCan
   );
 }
 
-function MyComments({ comments, onChanged }: { comments: ReviewComment[]; onChanged: () => Promise<void> }) {
+function MyComments({ comments, onChanged, onShow }: { comments: ReviewComment[]; onChanged: () => Promise<void>; onShow: (id: string) => void }) {
   if (!comments.length) return <p className="text-muted-foreground text-sm">No comments from you yet.</p>;
   const order = { recheck: 0, open: 1, confirmed: 2 } as const;
   const sorted = [...comments].sort((a, b) => order[a.state] - order[b.state]);
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold">My comments</h3>
-      <ul className="flex flex-col gap-2">{sorted.map((c) => <CommentRow key={c.id} c={c} onChanged={onChanged} />)}</ul>
+      <ul className="flex flex-col gap-2">{sorted.map((c) => <CommentRow key={c.id} c={c} onChanged={onChanged} onShow={onShow} />)}</ul>
     </div>
   );
 }
 
-function CommentRow({ c, onChanged }: { c: ReviewComment; onChanged: () => Promise<void> }) {
+function CommentRow({ c, onChanged, onShow }: { c: ReviewComment; onChanged: () => Promise<void>; onShow: (id: string) => void }) {
   const [reopening, setReopening] = React.useState(false);
   const [more, setMore] = React.useState("");
   const [confirmDelete, setConfirmDelete] = React.useState(false);
@@ -237,6 +352,7 @@ function CommentRow({ c, onChanged }: { c: ReviewComment; onChanged: () => Promi
       {c.resolution && <p className="mt-1 text-sm"><strong>{c.status === "wontfix" ? "Won't fix" : "Done"}:</strong> {c.resolution}</p>}
       {c.state === "recheck" && !reopening && (
         <div className="mt-2 flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => onShow(c.id)}><Eye />Show me</Button>
           <Button size="sm" onClick={() => void act(reviewApi.confirm(c.id), "Confirmed")}><Check />Confirmed</Button>
           <Button size="sm" variant="outline" onClick={() => setReopening(true)}><RotateCcw />Still not right</Button>
         </div>

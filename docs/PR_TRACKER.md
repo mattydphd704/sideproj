@@ -143,7 +143,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 
 ## PR-010: Item photos *(TPM comment P2-8)*
 
-**Idea.** When adding or editing an item, the owner can **Add a photo** from their camera, photo library or computer. The photo is shown on the item and in its pop-up, instead of the picture auto-fill would take from the link (PR-002).
+**Idea.** When adding or editing an item, the owner can **Add a photo** from their camera, photo library or computer. The same control is on **off-list gifts** (P3-1), for the giver. The photo is shown on the item and in its pop-up, instead of the picture auto-fill would take from the link (PR-002).
 
 **Preview (now):** the photo is shrunk to at most 480 px as a JPEG and kept in the browser only.
 

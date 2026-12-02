@@ -40,47 +40,113 @@ function save(groupId: string, s: PreviewState) {
   try { localStorage.setItem(KEY(groupId), JSON.stringify(s)); } catch { /* private mode: keep in memory */ }
 }
 
-const SAMPLE_TITLES = [
-  ["Sample: Wireless headphones", "Sample: Cookbook", "Sample: Wool scarf", "Sample: Candle set", "Sample: Phone case"],
-  ["Sample: Board game", "Sample: Coffee grinder"],
-  ["Sample: Running shoes", "Sample: Novel", "Sample: Plant pot"],
-  ["Sample: Camera bag", "Sample: Puzzle"],
+/**
+ * A sample photo: a generated picture with the item's name, clearly marked "Sample photo". It's an
+ * inline SVG, so nothing is fetched from anywhere (TPM request: lists with photo placeholders).
+ */
+export function samplePhoto(label: string, hue: number) {
+  const esc = (x: string) => x.replace(/[<>&"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,86%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360},65%,70%)"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#g)"/>
+<g fill="none" stroke="hsl(${hue},45%,30%)" stroke-width="10" stroke-linejoin="round" opacity=".55">
+<rect x="180" y="110" width="120" height="100" rx="8"/><path d="M170 110h140v-26H170zM240 84v126M240 84c-30-40-60-10-30 0M240 84c30-40 60-10 30 0"/></g>
+<text x="240" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="700" fill="hsl(${hue},45%,22%)">${esc(label)}</text>
+<text x="240" y="300" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="hsl(${hue},40%,28%)">Sample photo</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** Working links: real store search pages (no made-up product pages). */
+const shop = {
+  amazon: (q: string) => `https://www.amazon.com/s?k=${encodeURIComponent(q)}`,
+  target: (q: string) => `https://www.target.com/s?searchTerm=${encodeURIComponent(q)}`,
+  rei: (q: string) => `https://www.rei.com/search?q=${encodeURIComponent(q)}`,
+  etsy: (q: string) => `https://www.etsy.com/search?q=${encodeURIComponent(q)}`,
+  bestbuy: (q: string) => `https://www.bestbuy.com/site/searchpage.jsp?st=${encodeURIComponent(q)}`,
+};
+
+type SampleItem = Partial<PItem> & { title: string; photoHue?: number };
+/**
+ * Sample lists, one per person (in name order). Lists 1–4 also carry the states the walkthrough tests
+ * rely on (fair share, claimed by others, updated, removed, someone faster); lists 5–7 add variety:
+ * photos and no photos, both item types, several links, description only, "only these people".
+ */
+const LISTS: SampleItem[][] = [
+  [
+    { title: "Sample: Wireless headphones", starred: true, notes: "Sample note: any colour", links: [shop.bestbuy("wireless headphones")], photoHue: 210 },
+    { title: "Sample: Cookbook", mode: "choice", links: [shop.amazon("cookbook vegetarian"), shop.target("cookbook")] },
+    { title: "Sample: Wool scarf", links: [shop.etsy("wool scarf")], photoHue: 15 },
+    { title: "Sample: Candle set", links: [shop.target("candle set")], photoHue: 45 },
+    { title: "Sample: Phone case", links: [shop.amazon("phone case")] },
+  ],
+  [
+    { title: "Sample: Board game", starred: true, links: [shop.target("board game")], photoHue: 140 },
+    { title: "Sample: Coffee grinder", links: [shop.amazon("burr coffee grinder")], photoHue: 25 },
+  ],
+  [
+    { title: "Sample: Running shoes", starred: true, links: [shop.rei("running shoes")], notes: "Size 9", photoHue: 190 },
+    { title: "Sample: Novel", mode: "choice", links: [shop.amazon("bestselling novel"), shop.target("novel"), shop.etsy("signed book")] },
+    { title: "Sample: Plant pot", links: [shop.etsy("ceramic plant pot")], photoHue: 100 },
+  ],
+  [
+    { title: "Sample: Camera bag", links: [shop.bestbuy("camera bag")], photoHue: 260 },
+    { title: "Sample: Puzzle", links: [shop.target("1000 piece puzzle")] },
+  ],
+  [
+    { title: "Sample: Hiking backpack", starred: true, links: [shop.rei("hiking backpack 30L")], notes: "30 litres or so", photoHue: 120 },
+    { title: "Sample: Trail snacks", mode: "choice", links: [shop.rei("trail snacks"), shop.amazon("trail mix")] },
+    { title: "Sample: Water bottle", links: [shop.rei("insulated water bottle")], photoHue: 195 },
+    { title: "Sample: Headlamp", links: [shop.rei("headlamp")] },
+  ],
+  [
+    { title: "Sample: Watercolor paint set", starred: true, mode: "choice", links: [shop.amazon("watercolor paint set"), shop.etsy("watercolor palette"), shop.target("watercolor set")], photoHue: 300 },
+    { title: "Sample: Sketchbook", links: [shop.amazon("sketchbook a5")], photoHue: 35 },
+    { title: "Sample: Art print", links: [], description: "Any small framed print of the coast" },
+    { title: "Sample: Tote bag", links: [shop.etsy("canvas tote bag")], visibility: "some", photoHue: 170 },
+  ],
+  [
+    { title: "Sample: Bluetooth speaker", starred: true, links: [shop.bestbuy("bluetooth speaker")], photoHue: 230 },
+    { title: "Sample: Throw blanket", mode: "choice", links: [shop.target("throw blanket"), shop.etsy("knit throw")], photoHue: 350 },
+    { title: "Sample: Mystery novels", links: [shop.amazon("mystery novel box set")] },
+    { title: "Sample: Coffee mug", links: [shop.etsy("handmade coffee mug")], photoHue: 20 },
+    { title: "Sample: Bookshop gift card", links: [], description: "Any local bookshop" },
+    { title: "Sample: Plant stand", links: [shop.target("plant stand")] },
+  ],
 ];
 
-/** A fresh preview: sample items for up to four other people, with a few claims to show every state. */
+/** A fresh preview: a sample list for every other joined person, with claims that show every state. */
 export function seed(people: Person[], now = Date.now()): PreviewState {
   const me = people.find((p) => p.me)!;
   const others = people.filter((p) => !p.me && p.joined);
   const items: PItem[] = [];
   const claims: PClaim[] = [];
-  const mk = (ownerId: string, title: string, over: Partial<PItem> = {}): PItem => {
+  const mk = (ownerId: string, x: SampleItem): PItem => {
+    const { photoHue, ...rest } = x;
     const it: PItem = {
-      id: uid(), ownerId, title, mode: "exact", links: ["https://example.com/product"], description: "", notes: "",
-      visibility: "everyone", visibleTo: [], starred: false, status: "active", removedAt: null, updatedAt: now - 3 * DAY, sample: true, ...over,
+      id: uid(), ownerId, mode: "exact", links: [], description: "", notes: "", visibility: "everyone", visibleTo: [],
+      starred: false, status: "active", removedAt: null, updatedAt: now - 3 * DAY, sample: true,
+      photo: photoHue === undefined ? null : samplePhoto(x.title.replace(/^Sample: /, ""), photoHue), ...rest,
     };
     items.push(it);
     return it;
   };
-  others.slice(0, 4).forEach((p, i) => {
-    SAMPLE_TITLES[i]!.forEach((title, j) => {
-      const it = mk(p.id, title, {
-        starred: j === 0,
-        mode: j === 1 ? "choice" : "exact",
-        links: j === 1 ? ["https://example.com/a", "https://example.com/b"] : ["https://example.com/product"],
-        notes: j === 0 ? "Sample note: any colour" : "",
-      });
-      const someoneElse = others.find((o) => o.id !== p.id);
-      if (i === 0 && j === 1 && someoneElse) claims.push({ itemId: it.id, claimerId: someoneElse.id, bought: false, seenUpdateAt: now });
-      // 5 items, 2 of them mine: picking one more reaches the fair-share threshold (G45).
-      if (i === 0 && j >= 3) claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now });
-      if (i === 1 && j === 0) claims.push({ itemId: it.id, claimerId: me.id, bought: true, seenUpdateAt: now });
-      if (i === 2 && j === 0) { claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now - 2 * DAY }); it.updatedAt = now - DAY; }
-      if (i === 2 && j === 2) it.race = true;
-      if (i === 3 && j === 1) { it.status = "removed"; it.removedAt = now - 5 * DAY; claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now }); }
-    });
+  const claim = (it: PItem, claimerId: string, over: Partial<PClaim> = {}) => claims.push({ itemId: it.id, claimerId, bought: false, seenUpdateAt: now, ...over });
+  others.forEach((p, i) => {
+    const list = LISTS[i % LISTS.length]!.map((x) => mk(p.id, x));
+    const someoneElse = others.find((o) => o.id !== p.id);
+    const another = others.find((o) => o.id !== p.id && o.id !== someoneElse?.id);
+    if (i % LISTS.length === 0) {
+      if (someoneElse) claim(list[1]!, someoneElse.id);            // someone else is getting the cookbook
+      claim(list[3]!, me.id); claim(list[4]!, me.id);               // 2 of 5 mine: one more reaches fair share (G45)
+    }
+    if (i % LISTS.length === 1) claim(list[0]!, me.id, { bought: true }); // bought
+    if (i % LISTS.length === 2) { claim(list[0]!, me.id, { seenUpdateAt: now - 2 * DAY }); list[0]!.updatedAt = now - DAY; list[2]!.race = true; }
+    if (i % LISTS.length === 3) { list[1]!.status = "removed"; list[1]!.removedAt = now - 5 * DAY; claim(list[1]!, me.id); }
+    if (i % LISTS.length === 5) list[3]!.visibleTo = [me.id, ...(someoneElse ? [someoneElse.id] : [])]; // "only these people", including me
+    if (i % LISTS.length === 6) { if (someoneElse) claim(list[2]!, someoneElse.id); if (another) claim(list[5]!, another.id); }
   });
   // One of my own items from last year, to show "Last season" (T-29).
-  mk(me.id, "Sample: last year's wish", { status: "lastseason" });
+  mk(me.id, { title: "Sample: last year's wish", status: "lastseason", links: [shop.amazon("gift idea")] });
   const tombstones: Tombstone[] = others[1] ? [{ id: uid(), claimerId: me.id, recipientName: others[1].displayName, title: "Sample: Old item, deleted for good" }] : [];
   return { v: 1, items, claims, tombstones };
 }

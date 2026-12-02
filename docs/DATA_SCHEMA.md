@@ -314,7 +314,7 @@ CREATE INDEX idx_admin_changes_planned ON admin_changes(planned_at);
 ### 3.14 `review_comments` *(migration 0004, DEV_REVIEW.md)*
 The SQL is in `migrations/0004_review_comments.sql`. Key points:
 - `kind` (`change`, `question`, `bug`) and `scope` (`here`, `screen`, `all`) mirror the prototype's flags.
-- `path` has any group code replaced by `<code>`; query strings are dropped.
+- `path` has any group code replaced by `<code>`; of the query string only `sheet` and `item` are kept (round P3), everything else is dropped.
 - `status` `open` → `done` / `wontfix` (with `resolution` and `resolved_at`, set only through the admin protocol's `comment.resolve`) → `confirmed_at` set by the TPM, or back to `open` on re-open (`reopened_count` + 1, history appended to `note`, up to 4,000 characters).
 - `author_token_hash` is the SHA-256 of the browser's `rv` cookie; `author_member_id` and `author_name` are the group member signed in when it was sent, if any.
 - Written only where the tool is switched on (dev). Comments can quote the TPM's real data (G38), so they never leave the database.

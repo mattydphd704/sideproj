@@ -66,7 +66,8 @@ test("[GRP-02] Everyone, item details, fair share, someone faster; My claims; In
   await page.getByRole("button", { name: "Sample: Wool scarf" }).click();
   const details = page.getByRole("dialog", { name: "Sample: Wool scarf" });
   await expect(details.getByText(/On Ann's list/)).toBeVisible();
-  await expect(details.getByRole("link", { name: "Open link" })).toHaveAttribute("href", "https://example.com/product");
+  await expect(details.getByRole("link", { name: "Open link · etsy.com" })).toHaveAttribute("href", "https://www.etsy.com/search?q=wool%20scarf");
+  await expect(details.getByRole("img", { name: "Photo of Sample: Wool scarf" })).toBeVisible(); // sample photo
   await details.getByRole("button", { name: "Close" }).click();
 
   // Fair share (G45): Ann has 5 items and Pat already has 2. A 3rd (60%) warns; Cancel keeps it available (T-32, T-33).
@@ -172,7 +173,7 @@ test("[GRP-04] TPM comments round P1: pictures, centred details, off-list gifts,
   await page.getByRole("button", { name: "Sample: Wireless headphones" }).click();
   const details = page.getByRole("dialog", { name: "Sample: Wireless headphones" });
   await expect(details.getByText("Get me this specific product.")).toBeVisible();
-  await expect(details.getByRole("link", { name: "Open link · example.com" })).toBeVisible();
+  await expect(details.getByRole("link", { name: "Open link · bestbuy.com" })).toBeVisible();
   const box = await details.boundingBox(); const vp = page.viewportSize()!;
   expect(Math.abs(box!.y + box!.height / 2 - vp.height / 2)).toBeLessThan(vp.height * 0.15); // centred, not a bottom sheet
   await details.getByRole("button", { name: "Close" }).click();
@@ -264,4 +265,32 @@ test("[GRP-05] TPM comments round P2b: add a photo to an item; purchase details 
   await expect(buy.getByLabel("Link to what you bought")).toHaveAttribute("placeholder", "e.g. https://www.store.com/item");
   await expect(buy.getByLabel("Order or confirmation number")).toHaveAttribute("placeholder", "e.g. 112-4455667");
   await expect(buy.getByLabel(/Amount spent/)).toHaveAttribute("placeholder", "e.g. 24.99");
+});
+
+test("[GRP-06] TPM comments round P3: photo on off-list gifts, no photo heading, bought grouped below claimed", async ({ page, request }) => {
+  const g = await seed.group("Order Family");
+  await othersJoin(request, g.display, ["Ann", "Ben"]);
+  await joinAs(page, g.display, "Pat");
+  await page.getByRole("button", { name: "My claims" }).click();
+  const ann = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Ann" }) });
+  // Off-list form has the same photo option.
+  await ann.getByRole("button", { name: "Add something not on Ann's list" }).click();
+  const off = page.getByRole("dialog", { name: "Something not on Ann's list" });
+  await expect(off.getByRole("button", { name: "Add a photo" })).toBeVisible();
+  await expect(off.getByText("Add a photo", { exact: true })).toHaveCount(1); // the button only, no heading
+  await off.getByLabel("What is it?").fill("Lamp");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
+  await page.locator("#off-photo").setInputFiles({ name: "lamp.png", mimeType: "image/png", buffer: png });
+  await expect(off.getByRole("img", { name: "Photo of Lamp" })).toBeVisible();
+  await off.getByRole("button", { name: "Save" }).click();
+  await expect(ann.getByRole("img", { name: "Photo of Lamp" })).toBeVisible();
+  // Claimed first; ticking Bought moves an item into the Bought group below.
+  const titles = () => ann.locator("li h3").allInnerTexts();
+  const before = await titles();
+  const first = before[0]!.replace(/^★?\s*/, "");
+  await ann.locator("li", { hasText: first }).getByRole("switch", { name: "Bought" }).check();
+  await expect(ann.getByRole("heading", { name: /^Bought \(\d\)$/ })).toBeVisible();
+  const after = await titles();
+  expect(after.at(-1)).toContain(first);
+  expect(await ann.getByRole("list", { name: "Still to buy" }).locator("li").count()).toBe(before.length - 1);
 });

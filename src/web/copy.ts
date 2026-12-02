@@ -224,6 +224,8 @@ export const COPY = {
   "C-CLM-23": "Nothing yet.",
   "C-CLM-26": "Yes, remove from my claimed list for {name}",
   "C-CLM-27": "No, keep as claimed for {name}",
+  "C-CLM-28": "Bought ({n})",
+  "C-CLM-29": "Still to buy",
   // Off-list gifts (PR-008, TPM comment)
   "C-OFF-01": "Something not on {whose} list",
   "C-OFF-02": "{name} will not see this item on their list. Only you can see it.",

@@ -40,6 +40,9 @@ test("[REV-02] a comment is saved with what was tapped; the group code is remove
   expect(r.status).toBe(201);
   expect(r.json.comment).toMatchObject({ kind: "change", scope: "here", state: "open", path: "/j/<code>", copyId: "C-JOIN-14", element: "Join Smith Family" });
   expect(c.cookies.has("rv")).toBe(true);
+  // Which pop-up and item it was on are kept (for "Review changes"); anything else in the address is dropped.
+  const sheet = await c.post("/api/review/comments", comment({ path: "/g/abc/everyone?sheet=item&item=x1y2&code=K7QM4XTR&token=zzz" }));
+  expect(sheet.json.comment.path).toBe("/g/abc/everyone?sheet=item&item=x1y2");
   const row = await db.prepare("SELECT * FROM review_comments WHERE id = ?").bind(r.json.comment.id).first<any>();
   expect(JSON.stringify(row)).not.toContain("SMTH");
   expect(row.author_token_hash).not.toBe(c.cookies.get("rv"));
