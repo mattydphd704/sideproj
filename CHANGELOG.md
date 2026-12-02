@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### MVP defined, and the full plan for the MVP build (2026-12-02)
+- **docs/MVP.md (G56):** the MVP = the first release to prod: features M1–M14 (built: getting in, prod joining rule, several groups, admin protocol, security, layout; to build: My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy), dev-only tools, acceptance (new release item **REL-11**), open questions MVP-Q1 to Q6 (archive/restore, auto-fill, change PIN / sign out, extra PIN protection, small Getting-in points, testing personas) and the post-MVP list.
+- UI_INTERACTION_MAPS: the MVP build plan now covers **My list (§3), Everyone (§4) and My claims (§5)**, with the shared API, prototype scenarios SC-20 to SC-37 and tests (§6). New wording C-GRP-08.
+- Brief v1.13 (§0 MVP), glossary (MVP, G56), test plan (REL-11), handbook (doc map, working agreement item 11).
+
 ### Drafted: Section 2 final maps, My list (2026-12-02), for TPM approval
 - UI_INTERACTION_MAPS "Section 2 final" (§3.0–§3.9): scope (in: real list, links, who can see, star, remove/restore/delete forever, nightly clean-up; out: photos, auto-fill, claims, Last season until archive), group-screen rules GR-9 to GR-14 from the reviewed preview, screens, field rules, API and errors, accessibility, prototype scenarios SC-20 to SC-27, tests ITM-09 to ITM-13 and UI-25 to UI-30.
 - New wording C-ITEM-34 to 38, C-LIST-25 to 28. Decisions needed: G49 to G54 (renumbered so G50 is the freshness decision).

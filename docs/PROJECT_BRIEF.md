@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.12, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.13, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.13 | **MVP defined (TPM, 2026-12-02, G56):** §0 points to MVP.md; everything built and planned for the current build is the MVP; archive/restore, auto-fill and a few PRs are open MVP questions. |
 | v1.12 | **G55:** no automatic deletion: removed items stay until restored or deleted forever by the owner; data clean-up comes with group expiry (B-010). FR-7.1–7.4, NFR-10, success criterion 8. **G54:** typing a price goes to the backlog (B-020). |
 | v1.11 | **G53:** remove, restore, delete forever and what others see are built in the same step as My list, Everyone and My claims. |
 | v1.10 | **G52:** item order: starred first, then newest first (FR-3.5). |
@@ -31,6 +32,9 @@
 | v1.2 | TPM UI review round 3: the Join screen's dropdown lists everyone in the group. Returning people choose their name and enter only their PIN, with "I don't have a PIN yet" / "I can't remember my PIN" help after a wrong PIN. New people who type a name already in use are asked "Is that you?" (FR-1.7, FR-2.2, FR-1.11). |
 | v1.1 | TPM UI review round 1: PINs are exactly 4 numbers, shown while typing, with an optional hint (FR-1.4, FR-1.7, NFR-4, G29). The pre-added names dropdown shows only people who haven't signed in yet (FR-2.2). Open security trade-off G30. |
 | v1.0 | NFR-9 is now advisory (architecture AD-06; the exact version is backlog B-012). Invite links use the `/j/<code>` short path (FR-1.10). |
+
+## 0. MVP
+The **MVP** (first release to prod) is defined in **[MVP.md](MVP.md)**: features M1–M14, how they're accepted (REL-11), open questions MVP-Q1 to Q6, and what comes after prod. Requirements below marked as built or decided for this build are MVP unless MVP.md says otherwise.
 
 ## 1. Problem
 

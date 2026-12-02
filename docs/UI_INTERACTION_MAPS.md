@@ -555,7 +555,10 @@ These are added to TEST_PLAN.md when the section is approved.
 
 ---
 
-# Section 2 final: My list, built for real (T-20 to T-28; numbered §3.x)
+# MVP build: My list (§3), Everyone (§4), My claims (§5)
+*Part of the **MVP** (docs/MVP.md): everything in §3–§5 ships in the first release to prod. Built in one step (G49), then reviewed in the prototype and on dev.*
+
+# My list (§3) — MVP (T-20 to T-28)
 
 | | |
 |---|---|
@@ -680,6 +683,121 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 | G53 | Remove / restore / delete forever | **Decided by TPM (2026-12-02): all in this step** — Remove, Restore, Delete forever **and what others see** (no automatic deletion, G55): "Removed by [Name]" on an item they're getting, and a "No longer on [Name's] list" note if it's deleted forever. |
 | G54 | Typing a price yourself | **Decided by TPM (2026-12-02): backlog (B-020).** |
 | G55 | Automatic deletion | **Decided by TPM (2026-12-02): none.** Items persist; Removed items stay until restored or deleted forever; clean-up comes with group expiry (B-010). |
+
+---
+
+# Everyone (§4) — MVP (T-30 to T-34)
+| | |
+|---|---|
+| **Status** | **DRAFT v0.1 for TPM approval** (2026-12-02), with §3 and §5. No code until approved. |
+| **From** | Preview rounds P1–P3 as confirmed (§2.0a–§2.0c); brief FR-3.2, FR-3.4, FR-4, FR-5, FR-6 (G45), FR-5.9 (G48); decisions G49–G55 |
+
+## 4.1 Everyone (`/g/<id>/everyone`)
+```
+┌────────────────────────────────────┐
+│ Everyone                                │
+│ ┌ Adam ─────────────────────── [⌄] ┐ │  ← one section per joined person except you, A–Z; bold name; Hide/Show items (C-GRP-06/07)
+│ │ ┌ item block ─────────────────────┐ │ │
+│ │ │ [pic] ★ Wireless headphones       │ │ │  ← name opens the item pop-up (§4.2); starred first, then newest (G52)
+│ │ │       bestbuy.com ↗ · Describe it… │ │ │  ← link on every view, clickable (G51)
+│ │ ├──────────────────────────────────┤ │ │
+│ │ │ [I'll get this]                   │ │ │  ← or "You're getting this" / "Julie is getting this" (greyed) / "Removed by Adam" (greyed)
+│ │ └──────────────────────────────────┘ │ │
+│ └────────────────────────────────────┘ │
+└────────────────────────────────────┘
+```
+| Rule | Detail | Wording |
+|---|---|---|
+| **Who's shown** | Every **joined** person except you (FR-5.8), A–Z; sections never disappear, an empty one says so | C-ALL-01, C-ALL-02 |
+| **Which items** | Only items you're allowed to see (FR-3.2): "only these people" items are invisible to everyone else, with no hint they exist (VIS-02). Current and removed items; not archived ones (Section 4) | — |
+| **Item block** | Picture spot (auto-fill later), bold name, ★, link with site name (clickable), "Describe it" text (G51) | C-ITEM-27, C-LIST-05 |
+| **State line** | Available: **I'll get this**. Yours: **You're getting this**. Someone else's: **[Name] is getting this**, greyed. Removed by the owner: **Removed by [Name]**, greyed, can't be picked (FR-7.1) | C-ALL-03 to 06 |
+| **Your off-list gifts** | Gifts you added for this person (FR-5.9) appear in their section **for you only**, marked "Not on their list" | C-ALL-16 |
+| **Freshness** | Your own action shows instantly; others' within 5 s; latest on every tab switch (G50) | — |
+| **Didn't load** | C-GRP-08 with Try again | C-GRP-08, C-LIST-26 |
+
+## 4.2 Item pop-up (centred; from Everyone, My claims and My list)
+Picture spot; **whose list** (C-ALL-14); the item type and its meaning (C-ITEM-05 to 08); "Describe it" text; **each link** with its site name and address, clickable (C-ALL-07); note that price and picture come with auto-fill (C-ALL-17); and the same state line / action as the item block. Off-list gifts show C-OFF-02 instead of the type.
+
+## 4.3 "I'll get this" (T-32 to T-34)
+1. Tap **I'll get this** → the server checks fair share (**G45**): would you then have **3 or more and 60% or more** of this person's items, and do they have **5 or more** items (current, on their list, that you can see; off-list gifts never count)?
+2. **Over the threshold:** "Leave some for others?" — "You'd be getting {mine} of {whose} {total} items. Consider leaving some for others." **Get it anyway** / **Cancel** (C-ALL-08 to 11). A warning, never a block; shown on **every** claim that's over (FR-6.4).
+3. **Saved:** "Added to My claims" (C-ALL-13); the block shows "You're getting this"; the item appears in My claims.
+4. **Someone was faster** (simultaneous claim, NFR-2): C-ALL-12; the screen refreshes showing who's getting it.
+5. **The owner removed it in the meantime:** the refreshed block shows "Removed by [Name]".
+- The owner never learns anything about claims on their items, or about fair share (FR-3.4, FR-6.6).
+
+---
+
+# My claims (§5) — MVP (T-35 to T-41)
+| | |
+|---|---|
+| **Status** | **DRAFT v0.1 for TPM approval** (2026-12-02), with §3 and §4. |
+
+## 5.1 My claims (`/g/<id>/claims`)
+```
+┌────────────────────────────────────┐
+│ My claims                               │
+│ ┌ For Adam ──────────────────── [⌄] ┐ │  ← every joined person except you, A–Z (FR-5.3, P2-2)
+│ │ 3 items · 1 bought                    │ │  ← count stays visible when collapsed (P1-6, P2-6)
+│ │ [item: Candle set]       Bought ☐ · I'm not getting this │ │  ← still to buy first
+│ │ BOUGHT (1)                            │ │
+│ │ [item: Headphones]       Bought ☑ · I'm not getting this │ │  ← bought grouped below; ticking glides it down (P3-3, P3-6)
+│ │ + Add something not on Adam's list    │ │  ← FR-5.9, last action in the section
+│ │ Leave some for others · You have 3 of 5 items. │ │  ← one line, only when G45 holds
+│ └────────────────────────────────────┘ │
+│ [note] Old item · No longer on Ben's list  [Dismiss] │  ← tombstones (FR-7.2)
+└────────────────────────────────────┘
+```
+| Rule | Detail | Wording |
+|---|---|---|
+| **Sections** | Every joined person except you, A–Z, even with nothing claimed ("Nothing yet."); bold "For [Name]" with "n items · m bought"; collapse hides items only | C-CLM-01 to 03, 16 to 18, 23; C-GRP-06/07 |
+| **Order inside** | Still to buy first, then "Bought (n)"; each part starred first, then newest | C-CLM-28, 29 |
+| **Item block** | Picture spot, bold name (opens the item pop-up, P2-1), link, "Describe it"; badges **Updated** (with "Got it"), **Removed by [Name]** (with its note), **Not on their list** | C-CLM-06 to 10, C-ALL-16 |
+| **Bought** | Switch; only you ever see it (FR-5.5); the item glides to/from the Bought group (reduced motion: instant) | C-CLM-04 |
+| **I'm not getting this** | Releases it. If it's **bought** or an **off-list gift**: "Are you sure?" with **Yes, remove from my claimed list for [Name]** / **No, keep as claimed for [Name]** (P2-4); off-list gifts are deleted (C-CLM-21) | C-CLM-05, 15, 19 to 21, 26, 27 |
+| **Add something not on [Name's] list** | Form: **What is it?**, **Link** (optional), **Describe it** (optional) — the same fields as items (G51); C-OFF-02 note; saved straight into your claims; only you ever see it; never counts for fair share (FR-5.9) | C-CLM-22, C-OFF-01 to 03, C-ITEM-03/04/09/13 |
+| **Reminder** | One line at the end of the section while your claims meet G45 | C-CLM-13, 14 |
+| **Notes for deleted items** | "No longer on [Name's] list" with Dismiss (FR-7.2) | C-CLM-11, 12 |
+| **Not in the MVP** | Purchase details (B-018), photos (B-019), typing a price (B-020) | — |
+
+---
+
+# MVP build: shared API, scenarios and tests (§6) — MVP
+
+## 6.1 API (all need the member cookie for the group; changes need the CSRF header; every change bumps the group version)
+| Call | Purpose | Results |
+|---|---|---|
+| `GET /api/groups/:gid/version` | "Anything changed?" every 5 s while visible (G50) | `{version}` (one row read) |
+| `GET /api/groups/:gid/my-items` | My list (§3.5) | — |
+| `GET /api/groups/:gid/everyone` | Everyone: per joined person except me, the items I may see, with state: available / mine / taken by [name] / removed; my off-list gifts for them. **Never** claim info about my own items; **never** hidden items | 200 |
+| `POST /api/items/:id/claim {acknowledgeFairShare?}` | I'll get this (with fair share, G45) | 201 / 409 `fair_share_warning {mine,total}` / 409 `already_claimed {by}` / 409 `item_removed` / 404 (hidden, own, or missing: same answer, CLM-07/08) |
+| `DELETE /api/items/:id/claim` | I'm not getting this (off-list gift: deleted) | 200 |
+| `PATCH /api/claims/:id {bought?, seenUpdate?}` | Bought switch; "Got it" on Updated | 200 |
+| `GET /api/groups/:gid/my-claims` | My claims: sections, counts, items (still to buy / bought), reminders, tombstones | 200 |
+| `POST /api/groups/:gid/offlist {recipientId, title, link?, notes?}` | Add something not on [Name's] list | 201 / 400 / 404 (recipient not a joined member) |
+| `DELETE /api/tombstones/:id` | Dismiss a note | 200 |
+Plus the My list calls in §3.5. **Schema:** off-list gifts need one new column, `items.private_for_member_id` (migration 0006, DATA_SCHEMA §7a); everything else exists.
+
+## 6.2 Prototype scenarios (Smith Family data, GR-8) — in addition to SC-20 to SC-27
+| Scenario | Expected outcome |
+|---|---|
+| SC-28 Alex sees Sam's items on Everyone, starred first | Order and links as on Sam's list |
+| SC-29 Jo can't see an item Sam shared only with Alex | No sign of it for Jo; Alex sees it |
+| SC-30 Alex gets an item | "You're getting this"; in Alex's My claims; Jo sees "Alex is getting this"; Sam sees nothing |
+| SC-31 Alex and Jo tap the same item at once | One gets it; the other sees "Someone just said they'll get this" |
+| SC-32 Alex picks a 3rd of Sam's 5 items | "Leave some for others?"; Cancel keeps it available; Get it anyway saves; one-line reminder in My claims |
+| SC-33 Alex marks it bought, then changes their mind | Glides into Bought; "Are you sure?" Yes/No |
+| SC-34 Sam edits an item Alex is getting | Alex sees "Updated", taps Got it |
+| SC-35 Sam removes, then deletes forever, an item Alex is getting | "Removed by Sam", then a "No longer on Sam's list" note Alex can dismiss |
+| SC-36 Alex adds something not on Grandma's list | Only Alex sees it; Grandma and Jo don't; no fair-share effect |
+| SC-37 Another member's change appears for Alex | Within 5 seconds, and at once on a tab switch (G50) |
+
+## 6.3 Tests (TEST_PLAN)
+ITM-01 to ITM-14 (My list), VIS-01 to VIS-10 (what each viewer sees: **success criteria 5 and 6**), CLM-06 to CLM-13 (claims, including simultaneous claims), FS-01 to FS-04 and FS-06/07 (G45), LIF-01 to LIF-03 (remove, restore, delete forever with notes), DSH-01 to DSH-03 (Everyone and version), OFF-01/02 (off-list gifts), plus browser tests UI-25 onwards for SC-20 to SC-37.
+
+## 6.4 What happens to the preview
+When this ships, the preview screens and sample data are removed: all three tabs show only what people have actually added (G49). The preview-only features not in the MVP (purchase details, photos) go with them; they're kept in the backlog (B-018, B-019).
 
 ---
 
@@ -926,7 +1044,7 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-BUY-15 | Placeholder | e.g. 112-4455667 |
 | C-BUY-16 | Placeholder | e.g. 24.99 |
 
-### Section 2, My list: added for the real build (draft, UI_INTERACTION_MAPS §3)
+### MVP build: added for the real My list, Everyone and My claims (UI_INTERACTION_MAPS §3–§5)
 | ID | Element | Text |
 |---|---|---|
 | C-ITEM-34 | Error: link isn't a web address | That link doesn't look right. Paste the full address, starting with https:// |
@@ -937,3 +1055,4 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-LIST-25 | List didn't load | Couldn't load your list. Check your connection and try again. |
 | C-LIST-26 | Button | Try again |
 | C-LIST-27 | Item nobody else can see (G13) | No one else can see this. Edit it to choose who can. |
+| C-GRP-08 | Everyone or My claims didn't load | Couldn't load the lists. Check your connection and try again. |

@@ -137,6 +137,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Off-list gift** | *(In v1, FR-5.9, PR-008)* Something a giver tracks for a person that isn't on that person's list. Only the giver can see it; it doesn't count for fair share. |
 | **Item photo** | *(After v1, B-019, PR-010)* A photo the owner adds to an item from their camera, photos or computer. Shown instead of the picture from the link. |
 | **Purchase details** | *(After v1, B-018, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
+| **MVP** | The first release to prod: exactly the features in MVP.md (M1–M14). Everything else is post-MVP. ("v1" in older docs.) |
 | **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. **Not allowed on prod** (G47). |
 | **Prod joining rule** | On prod every person joins themselves: link (or group code) → choose their name → create their own PIN (G47, FR-1.12). |
 | **Preview data** | Sample items and claims for the Sections 2–4 screens, kept in one browser only and never sent to the server; **Reset preview** starts again. Every person has a sample list with sample photos on some items and working store-search links. |
@@ -478,4 +479,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G53 | Remove / restore / delete forever | **TPM, 2026-12-02:** all in this step, with what others see ("Removed by [Name]"; "No longer on [Name's] list" notes). |
 | G54 | Typing a price | **TPM, 2026-12-02:** backlog (B-020). Prices come with auto-fill (PR-002) or B-020 later. |
 | G55 | Automatic deletion | **TPM, 2026-12-02:** none. Items persist; removed items stay in Removed until restored or deleted forever by the owner. Data clean-up happens when a group expires (later feature, B-010). Replaces the 90-day rule (FR-7.1, FR-7.2, NFR-10). |
+| G56 | MVP | **TPM, 2026-12-02:** everything built so far and everything in the current build (My list, Everyone, My claims, fair share, off-list gifts, remove/restore, freshness) is the **MVP**, recorded in MVP.md, so we can refer back to it and expand after the push to prod. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

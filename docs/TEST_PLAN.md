@@ -426,6 +426,7 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 | REL-08 | **Dev review comments (G40)** (`npm run admin -- comments open` and `… recheck` both empty): no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
 | REL-09 | **Workarounds resolved (G41, G42):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out), PR-007 (added already joined) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
 | REL-10 | **Prod joining rule (G47, FR-1.12):** on prod, a new browser joins only by link or code → choosing a name → creating its own PIN (UI-04, UI-05, ADM-21); no `joined_via = admin` members exist; `REVIEW_TOOL` isn't set; nobody has been told a default PIN. |
+| REL-11 | **MVP complete (G56):** every MVP feature M1–M14 in MVP.md is built and passing, and every open question MVP-Q1 to Q6 is decided. |
 
 ---
 

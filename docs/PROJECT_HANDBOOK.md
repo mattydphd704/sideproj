@@ -32,6 +32,7 @@
 8. **Admin changes are reviewed before they happen.** Every change to groups or people goes through the admin protocol: plan, TPM review, apply ([ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md), [ADR-17](DECISIONS/ADR-17.md)).
 9. **Dev is the testbed; prod waits.** The TPM tests design, flow and function on dev with real data and leaves comments. Nothing goes to prod while any comment is open, and whether dev data moves to prod is decided at checkpoint REL-07 ([DEV_REVIEW.md](DEV_REVIEW.md)).
 10. **Prod joining rule (G47).** On prod, a person on a new browser joins themselves: open the link (or enter the group code), choose their name, create their own PIN. Test/beta shortcuts (adding people already joined, a default PIN, signing in as others) are dev only and are refused or removed before prod (FR-1.12, REL-09, REL-10).
+11. **The MVP is the reference.** [MVP.md](MVP.md) lists exactly what ships in the first release to prod. New ideas go to the backlog as post-MVP unless the TPM adds them to the MVP (G56).
 
 ---
 
@@ -109,6 +110,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 ### 4.1 Requirements and design
 | File | What it holds | Status |
 |---|---|---|
+| [MVP.md](MVP.md) | **What ships in the first release to prod** (M1–M14), how it's accepted (REL-11), open MVP questions, and what comes after | v1.0 |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | Problem, goals, roles, functional and non-functional requirements (FR-1–FR-7, NFR-1–NFR-11), success criteria, decision log Q1–Q31 | v1.3, approved |
 | [GLOSSARY.md](GLOSSARY.md) | Every term (Part A), field catalogue for every table (Part B), status lifecycles (Part C), **what each viewer sees** (Part D), field decisions (Part E). G-numbers are shared across documents: G1–G17 and G34–G37 are logged here, G18–G23 in UI_TASK_MAP, G24–G33 in UI_INTERACTION_MAPS. | Rev 5 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cloudflare Workers + D1 design, plan compatibility, key designs (identity, PINs, response shaping, claims, archive, admin), API outline, capacity and cost, **access requests AR-01–AR-09** | v1.1 |
@@ -202,6 +204,8 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - G30 (extra protection for 4-digit PINs), G31 ("Already here" line), G32 (pre-choose "No, I'm new here").
 - PR-003: repurpose or remove the fair-share buffer setting.
 - Whether to open a pull request from the work branch.
+
+**MVP:** see [MVP.md](MVP.md) for exactly what ships in the first release to prod (G56).
 
 **Next, as recommended:**
 1. **Section 2, My list, built for real:** final maps and wording from the reviewed preview → TPM approval → items API, visibility, stars, delete/restore with tests → prototype scenarios → dev (the preview's My list switches to real data). Replaces B-016.
