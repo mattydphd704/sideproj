@@ -19,6 +19,8 @@ This plan lists **every test we run or will run**, what each one proves, and whi
 
 ## 1. How testing works
 
+> **Review and sign-off is part of this test approach** (TPM, 2026-12-02): every screen and workflow passes the owner's review in the clickable prototype (flags and per-scenario results, tracked live in a shared store, PROTO-nn walkthroughs keep the cards honest) and then on dev (in-app Comment button, open → re-check → confirmed, resolutions audited), before the release gate counts them (REL-02, REL-08). See **[REVIEW_PROCESS.md](REVIEW_PROCESS.md)**; reusable as the `ui-review-signoff` skill.
+
 ### 1.1 Levels
 
 | Level | What it checks | Tool | Where it runs | Who runs it |

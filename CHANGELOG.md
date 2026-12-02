@@ -4,6 +4,10 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Review and sign-off process written up, and packaged as a skill (2026-12-02, TPM request)
+- **docs/REVIEW_PROCESS.md:** the loop (map → approve → build → prototype → dev → release), the gates, and the **real-time tracking** at each stage (prototype flags and scenario results in a shared store with Re-check; dev Comment tool with open → re-check → confirmed and audited resolutions; release gate). Linked from TEST_PLAN §1 as part of the test approach, and from the handbook.
+- **Skill `ui-review-signoff`** (`.claude/skills/ui-review-signoff/`), for other projects: SKILL.md, references for each phase including **how to build the interactive review page and the in-app Comment tool**, templates (interaction map, scenario card, review round, releases), and this project's working code as examples.
+
 ### prod-push1 additions: set-up, sign out, forgotten PIN (2026-12-02, UI_INTERACTION_MAPS §7, approved)
 - **Code at request time (§7.1):** the group code is reserved when someone asks for a group and shown on the Waiting screen to save with their PIN; before approval it says "This group is waiting for approval" (S-1); on approval the group uses that code. Migration 0007.
 - **Creator adds names (§7.2):** asked the first time the creator opens the group alone, and from a person-plus next to People: 5 boxes, Add more, Next → Share the link. Names are "Not joined yet"; each person makes their own PIN (G47).
