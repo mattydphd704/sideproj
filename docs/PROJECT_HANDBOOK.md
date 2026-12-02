@@ -115,6 +115,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 | [GLOSSARY.md](GLOSSARY.md) | Every term (Part A), field catalogue for every table (Part B), status lifecycles (Part C), **what each viewer sees** (Part D), field decisions (Part E). G-numbers are shared across documents: G1–G17 and G34–G37 are logged here, G18–G23 in UI_TASK_MAP, G24–G33 in UI_INTERACTION_MAPS. | Rev 5 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cloudflare Workers + D1 design, plan compatibility, key designs (identity, PINs, response shaping, claims, archive, admin), API outline, capacity and cost, **access requests AR-01–AR-09** | v1.1 |
 | [DATA_SCHEMA.md](DATA_SCHEMA.md) | 14 tables as SQL, key queries, lifecycle mapping, migration history | v1.0 + migrations 0002–0005 (0005: `members.joined_via`, G42) |
+| [VISUAL_DESIGN.md](VISUAL_DESIGN.md) | **Brand refresh proposal (G57):** colours for light and dark, fonts, layout tweaks; review page with before/after screenshots | Proposal, awaiting TPM |
 | [DEV_REVIEW.md](DEV_REVIEW.md) | Dev as the testbed: the comment loop (DR-1–DR-5), the prod data checkpoint (REL-07, G39), and **how to use the Comment button** on dev | Decided; comment tool built |
 | [ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md) | How the admin reviews, approves and builds groups and people without screens: rules AP-1–AP-10, admin key, operations, plan, apply, audit log | v1.0 |
 | [DECISIONS/](DECISIONS/README.md) | ADR-01 to ADR-17: platform, plans, stack, admin sign-in (superseded for now by ADR-17), PIN hashing, advisory fair share, refresh, auto-fill, view builder, URLs, ownership, schema conventions, dependency policy, branching, shadcn/ui, dev deploy, admin protocol | All accepted |
@@ -203,6 +204,8 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - **Q17:** timeline.
 - G30 (extra protection for 4-digit PINs), G31 ("Already here" line), G32 (pre-choose "No, I'm new here").
 - PR-003: repurpose or remove the fair-share buffer setting.
+- **G57 visual refresh** (VISUAL_DESIGN.md) and **AR-11** (heading font package).
+- Approval of the MVP build plan (UI_INTERACTION_MAPS §3–§6): TPM said "not yet" on 2026-12-02.
 - Whether to open a pull request from the work branch.
 
 **MVP:** see [MVP.md](MVP.md) for exactly what ships in the first release to prod (G56).

@@ -480,4 +480,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G54 | Typing a price | **TPM, 2026-12-02:** backlog (B-020). Prices come with auto-fill (PR-002) or B-020 later. |
 | G55 | Automatic deletion | **TPM, 2026-12-02:** none. Items persist; removed items stay in Removed until restored or deleted forever by the owner. Data clean-up happens when a group expires (later feature, B-010). Replaces the 90-day rule (FR-7.1, FR-7.2, NFR-10). |
 | G56 | MVP | **TPM, 2026-12-02:** everything built so far and everything in the current build (My list, Everyone, My claims, fair share, off-list gifts, remove/restore, freshness) is the **MVP**, recorded in MVP.md, so we can refer back to it and expand after the push to prod. |
+| G57 | Visual design refresh | **Proposed 2026-12-02, awaiting TPM:** teal palette (light and dark), Fraunces headings, pill buttons, flat cards and small padding changes; same components, wording and flows. See [VISUAL_DESIGN.md](VISUAL_DESIGN.md). |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

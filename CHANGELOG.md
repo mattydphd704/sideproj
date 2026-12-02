@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Proposed: visual design refresh (2026-12-02), for TPM approval
+- **docs/VISUAL_DESIGN.md (G57):** teal palette for light and dark mode (contrast checked), Fraunces headings with the device font for body text, pill buttons, flat cards, soft filled fields and small padding changes. Same components, wording and flows. Before/after review page with screenshots of the real screens (test data only).
+- Access request **AR-11** (heading font package). No code changed.
+- Session resumed on `claude/beautiful-brown-z7s8tq`; `npm run verify` PASS; MVP build plan approval: "not yet" (TPM).
+
 ### MVP defined, and the full plan for the MVP build (2026-12-02)
 - Open MVP questions MVP-Q1 to Q6 added to the backlog as **B-021 to B-026**, each marked "decide before prod (REL-11)".
 - **docs/MVP.md (G56):** the MVP = the first release to prod: features M1–M14 (built: getting in, prod joining rule, several groups, admin protocol, security, layout; to build: My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy), dev-only tools, acceptance (new release item **REL-11**), open questions MVP-Q1 to Q6 (archive/restore, auto-fill, change PIN / sign out, extra PIN protection, small Getting-in points, testing personas) and the post-MVP list.
