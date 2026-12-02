@@ -32,13 +32,13 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | Gate | State today | Needed |
 |---|---|---|
 | REL-01 tests and audit | ✅ `npm run verify` PASS | — |
-| REL-02 UAT sign-off | ⏳ | TPM sign-off for this scope |
+| REL-02 UAT sign-off | ✅ TPM, 2026-12-02: screen review done (prototype SC-20 to SC-37 and dev) | — |
 | REL-03 Workers Paid ($5/mo, ADR-02) | ⏳ | TPM upgrades in the Cloudflare dashboard, or waives for push1 (PP1-2) |
 | REL-04 prod secrets | ⏳ | New `PIN_PEPPER` (engineer generates; never shown) and a new prod `ADMIN_KEY` (TPM creates, AR-07) |
 | REL-05 export and restore tested | ⏳ | Engineer restores a dev export into a scratch database and checks counts |
 | REL-06 prod go-ahead (AR-07) | ⏳ | TPM, for this exact scope |
 | REL-07 data checkpoint | ⏳ | Start prod empty (recommended) or promote dev data (PP1-4) |
-| REL-08 no open comments | ⏳ 2 waiting for re-check | TPM confirms or re-opens them |
+| REL-08 no open comments | ✅ 2026-12-02: all 20 dev comments confirmed by the TPM, none open or waiting | — |
 | REL-09 test workarounds | ⏳ | Prod refuses joined-bypass and default PINs already; change PIN / sign out (MVP-Q3) not built: accept for push1 or build first |
 | REL-10 prod joining rule | ✅ in code (ADM-21) | Checked live after deploy |
 | REL-11 MVP complete | ⏳ M5–M12 built and on dev; MVP-Q1–Q6 still open | MVP-Q1–Q6 decided (B-021–B-026); MVP-Q3 and Q4 are recommended **in** the MVP, so they would be built before push1 |
@@ -50,7 +50,9 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | PP1-2 | Upgrade to Workers Paid before push1 (REL-03)? | — | open |
 | PP1-3 | Prod access (AR-07): prod Worker and database `giftlist-prod`; prod admin key; prod host added to this environment for live checks | — | open |
 | PP1-4 | Data on prod (REL-07) | Start empty | open |
-| PP1-5 | Change PIN / sign out (MVP-Q3, REL-09) | — | open |
+| PP1-5 | Change PIN / sign out (MVP-Q3, REL-09) | — | **TPM, 2026-12-02:** Sign out (with a "you'll need the group code and your PIN" message) and an in-app "Ask for a PIN reset" request join push1's scope; Change my PIN after. |
+| PP1-6 | MVP-Q1, Q2, Q4 (archive, auto-fill, extra PIN protection) | After | **TPM, 2026-12-02: all after the MVP.** |
+| PP1-7 | MVP-Q5: Getting-in set-up details (G31, G32) | Keep | **Under review**: the TPM expects set-up changes; workflow and docs updated after. MVP-Q6 (B-026) still to ask. |
 
 ### 2.4 Deploy log
 *(prod: empty until approved)*
