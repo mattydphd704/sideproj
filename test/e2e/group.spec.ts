@@ -288,9 +288,23 @@ test("[GRP-06] TPM comments round P3: photo on off-list gifts, no photo heading,
   const titles = () => ann.locator("li h3").allInnerTexts();
   const before = await titles();
   const first = before[0]!.replace(/^★?\s*/, "");
+  // The move glides (tiles animate to their new places), unless the device asks for reduced motion (P3-3 re-opened).
+  await page.evaluate(() => {
+    const w = window as unknown as { __vt: number }; w.__vt = 0;
+    const orig = Element.prototype.animate;
+    Element.prototype.animate = function (...args: Parameters<Element["animate"]>) { w.__vt++; return orig.apply(this, args); };
+  });
+  await expect(ann.locator("li", { hasText: first })).toHaveAttribute("data-motion-id", /.+/);
   await ann.locator("li", { hasText: first }).getByRole("switch", { name: "Bought" }).check();
   await expect(ann.getByRole("heading", { name: /^Bought \(\d\)$/ })).toBeVisible();
+  const animated = await page.evaluate(() => (window as unknown as { __vt: number }).__vt);
+  expect(animated).toBeGreaterThan(0); // the moved tile (and the ones closing the gap) glide
   const after = await titles();
   expect(after.at(-1)).toContain(first);
   expect(await ann.getByRole("list", { name: "Still to buy" }).locator("li").count()).toBe(before.length - 1);
+  // Reduced motion: no animation, the item still moves back up straight away.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ann.locator("li", { hasText: first }).getByRole("switch", { name: "Bought" }).uncheck();
+  expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(animated); // no new animations
+  expect((await titles())[0]).toContain(first);
 });

@@ -145,3 +145,4 @@ body.has-tabbar .review-banner { top: 0; }
 @keyframes review-pulse { 50% { outline-color: transparent; } }
 @media (prefers-reduced-motion: reduce) { .review-target { animation: none; } }
 .review-callout { background: color-mix(in oklch, var(--brand) 12%, transparent); border: 1px solid var(--brand); }
+

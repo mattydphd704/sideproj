@@ -209,9 +209,9 @@ function PersonSection({ id, name, meta, children, footer }: { id: string; name:
 }
 
 /** One item, clearly separated (TPM comment): a prominent name, details, then its actions in their own strip. */
-function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb }: {
+function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, motionId }: {
   title: string; onOpen?: () => void; starred?: boolean; badges?: React.ReactNode; meta?: React.ReactNode;
-  actions?: React.ReactNode; dim?: boolean; thumb?: React.ReactNode;
+  actions?: React.ReactNode; dim?: boolean; thumb?: React.ReactNode; motionId?: string;
 }) {
   const name = (
     <span className="text-base font-semibold leading-snug break-words">
@@ -219,7 +219,8 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb }
     </span>
   );
   return (
-    <li className={cn("bg-card rounded-lg border shadow-xs", dim && "opacity-60")}>
+    <li className={cn("bg-card rounded-lg border shadow-xs", dim && "opacity-60")}
+      data-motion-id={motionId}>
       <div className="flex items-start gap-3 p-3">
         {thumb}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -618,6 +619,33 @@ function ClaimsTab() {
   // Every person gets a section (TPM, P2), so an off-list gift can be added for anyone; sorted by name (FR-5.3).
   const people = ctx.people.filter((p) => !p.me && p.joined).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const tombs = ctx.s.tombstones.filter((tb) => tb.claimerId === ctx.me.id);
+  /**
+   * Bought moves an item between "still to buy" and "Bought" (P3-3). The move glides instead of jumping
+   * (TPM, P3-3 re-opened), using FLIP: note where every tile is, update straight away (so the switch
+   * responds instantly), then animate each tile from its old place to its new one. Devices that ask for
+   * reduced motion get the instant move.
+   */
+  const flipFrom = React.useRef<Map<string, DOMRect> | null>(null);
+  const setBought = (itemId: string, bought: boolean) => {
+    const before = new Map<string, DOMRect>();
+    document.querySelectorAll<HTMLElement>("[data-motion-id]").forEach((el) => before.set(el.dataset.motionId!, el.getBoundingClientRect()));
+    flipFrom.current = before;
+    setClaim(itemId, { bought });
+  };
+  React.useLayoutEffect(() => {
+    const before = flipFrom.current;
+    if (!before) return;
+    flipFrom.current = null;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll<HTMLElement>("[data-motion-id]").forEach((el) => {
+      const was = before.get(el.dataset.motionId!);
+      if (!was || typeof el.animate !== "function") return;
+      const now = el.getBoundingClientRect();
+      const dx = was.left - now.left, dy = was.top - now.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    });
+  });
   const setClaim = (itemId: string, patch: Partial<{ bought: boolean; seenUpdateAt: number; details: PurchaseDetails }>) =>
     ctx.update((s) => ({ ...s, claims: s.claims.map((c) => (c.itemId === itemId && c.claimerId === ctx.me.id ? { ...c, ...patch } : c)) }));
   /** Stop getting it. An off-list gift exists only as my claim, so it's deleted with it (PR-008). */
@@ -661,7 +689,7 @@ function ClaimsTab() {
                   const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
                   const d = c.details;
                   return (
-                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)} thumb={<Thumb it={it} />}
+                    <ItemBlock key={it.id} motionId={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)} thumb={<Thumb it={it} />}
                       badges={(it.privateFor || updated || it.status === "removed") ? <>
                         {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
                         {updated && <Badge>{t("C-CLM-06")}</Badge>}
@@ -678,7 +706,7 @@ function ClaimsTab() {
                         )}
                       </>}
                       actions={<>
-                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setClaim(it.id, { bought: e.target.checked })} />{t("C-CLM-04")}</label>
+                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setBought(it.id, e.target.checked)} />{t("C-CLM-04")}</label>
                         {c.bought && <Button size="sm" variant="outline" onClick={() => setDetailsFor(it)}><Receipt />{t(d ? "C-BUY-02" : "C-BUY-01")}</Button>}
                         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (c.bought || it.privateFor ? setConfirmRelease(it) : release(it))}>{t("C-CLM-05")}</Button>
                       </>} />

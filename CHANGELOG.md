@@ -5,6 +5,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Changed: TPM review round P3 (2026-12-02)
+- P3-6 (re-opened): moving an item between "still to buy" and "Bought" now glides (FLIP animation, 380 ms; the switch responds instantly; instant under reduced motion). A first attempt with the browser's View Transitions made the switch flicker back for a moment; the tests caught it before release.
 - Photo option on off-list gifts too (one shared photo control, same rules); the "Add a photo" heading removed everywhere.
 - My claims: per person, items still to buy first, bought items grouped below under "Bought (n)"; ticking Bought moves an item down.
 - **Review changes** in the comment tool: a walkthrough of comments waiting for a re-check that goes to each one's screen (reopening its pop-up), points at the element, and shows the comment and resolution, with Confirmed / Still not right / Show me again / Skip; "Show me" on each comment. Comments keep which pop-up and item they were on.
