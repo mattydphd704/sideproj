@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed: TPM review round P2 (2026-12-02)
+- **Fair-share threshold (G45, brief v1.4):** a warning only when the person has 5+ items and you'd have 3+ and 60%+ of them. Replaces the waiting-givers rule; the buffer setting no longer applies (PR-003 decides its future). The My claims reminder is one line: "Leave some for others · You have 3 of 5 items."
+- Off-list gifts (PR-008) move to My claims: every person has a section ending with "Add something not on [Name's] list".
+- Item pop-up opens from My claims too; "Are you sure?" with "Yes, remove from my claimed list for [Name]" / "No, keep as claimed for [Name]".
+- Design: items as bordered blocks with bold, larger names and a separate action strip; bold person names with collapse/expand (items only).
+- Samples: one person has 5 items so the new threshold can be seen (Reset preview). Log: UI_INTERACTION_MAPS §2.0b. Tests GRP-02, GRP-04 updated.
+
 ### Changed: TPM review round P1, 8 comments on the dev preview (2026-12-01)
 - Picture spot on items (real pictures with auto-fill, PR-002); item details as a centred pop-up with more details.
 - New candidates in the preview: **PR-008** off-list gifts (only the giver sees them) and **PR-009** purchase details after Bought (only the claimer sees them).

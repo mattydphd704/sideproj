@@ -69,15 +69,20 @@ test("[GRP-02] Everyone, item details, fair share, someone faster; My claims; In
   await expect(details.getByRole("link", { name: "Open link" })).toHaveAttribute("href", "https://example.com/product");
   await details.getByRole("button", { name: "Close" }).click();
 
-  // Claim one of Ann's items, then the last one: fair share warns (T-32, T-33).
+  // Fair share (G45): Ann has 5 items and Pat already has 2. A 3rd (60%) warns; Cancel keeps it available (T-32, T-33).
+  const scarfRow = page.locator("li", { hasText: "Sample: Wool scarf" });
+  await scarfRow.getByRole("button", { name: "I'll get this" }).click();
+  const warn = page.getByRole("alertdialog", { name: "Leave some for others?" });
+  await expect(warn).toContainText("You'd be getting 3 of Ann's 5 items. Consider leaving some for others.");
+  await warn.getByRole("button", { name: "Cancel" }).click();
+  await expect(scarfRow.getByRole("button", { name: "I'll get this" })).toBeVisible();
   const ann = page.locator("li", { hasText: "Sample: Wireless headphones" });
   await ann.getByRole("button", { name: "I'll get this" }).click();
+  await page.getByRole("alertdialog", { name: "Leave some for others?" }).getByRole("button", { name: "Get it anyway" }).click();
   await expect(ann.getByText("You're getting this")).toBeVisible();
-  await page.locator("li", { hasText: "Sample: Wool scarf" }).getByRole("button", { name: "I'll get this" }).click();
-  const warn = page.getByRole("alertdialog", { name: "Leave some for others?" });
-  await expect(warn).toContainText("other people haven't picked anything for Ann yet");
-  await warn.getByRole("button", { name: "Get it anyway" }).click();
-  await expect(page.locator("li", { hasText: "Sample: Wool scarf" }).getByText("You're getting this")).toBeVisible();
+  // Below the threshold there's no warning: Ben has only 2 items.
+  await page.locator("li", { hasText: "Sample: Coffee grinder" }).getByRole("button", { name: "I'll get this" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
 
   // Someone was faster (T-34).
   await page.locator("li", { hasText: "Sample: Plant pot" }).getByRole("button", { name: "I'll get this" }).click();
@@ -86,22 +91,40 @@ test("[GRP-02] Everyone, item details, fair share, someone faster; My claims; In
   // My claims (T-35 to T-40).
   await page.getByRole("button", { name: "My claims" }).click();
   await expect(page.getByRole("heading", { name: "For Ann" })).toBeVisible();
-  // The nudge shows on each person's card where the fair-share rule says so (here Ann's and Ben's).
+  // The reminder shows only where the threshold is met (Ann: 3 of 5), as one line, last in the section.
   const annCard = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Ann" }) });
-  await expect(annCard.getByText("Leave some for others?")).toBeVisible();
+  await expect(annCard.getByRole("status")).toHaveText("Leave some for others · You have 3 of 5 items.");
+  expect((await annCard.getByRole("status").boundingBox())!.height).toBeLessThan(40); // one line on a phone
+  const benCard = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Ben" }) });
+  await expect(benCard.getByRole("status")).toHaveCount(0);
+  await expect(annCard.getByText("3 items · 0 bought")).toBeVisible();
+  // Item details open from My claims too (TPM comment P2).
+  await annCard.getByRole("button", { name: "Sample: Candle set" }).click();
+  await expect(page.getByRole("dialog", { name: "Sample: Candle set" })).toContainText("On Ann's list");
+  await page.getByRole("dialog", { name: "Sample: Candle set" }).getByRole("button", { name: "Close" }).click();
+  // Collapse hides only the items; the name and count stay.
+  await annCard.getByRole("button", { name: "Hide items: For Ann" }).click();
+  await expect(annCard.getByText("Sample: Candle set")).toBeHidden();
+  await expect(annCard.getByText("3 items · 0 bought")).toBeVisible();
+  await annCard.getByRole("button", { name: "Show items: For Ann" }).click();
+  await expect(annCard.getByText("Sample: Candle set")).toBeVisible();
   const shoes = page.locator("li", { hasText: "Sample: Running shoes" });
   await expect(shoes.getByText("Updated")).toBeVisible();
   await shoes.getByRole("button", { name: "Got it" }).click();
   await expect(shoes.getByText("Updated")).toHaveCount(0);
-  const scarf = page.locator("li", { hasText: "Sample: Wool scarf" });
-  await scarf.getByRole("switch", { name: "Bought" }).check();
-  await expect(scarf.getByRole("switch", { name: "Bought" })).toBeChecked();
-  await scarf.getByRole("button", { name: "I'm not getting this" }).click();
-  // It's marked Bought, so it asks first (TPM comment).
-  const stop = page.getByRole("alertdialog", { name: 'Stop getting "Sample: Wool scarf"?' });
+  const phones = annCard.locator("li", { hasText: "Sample: Wireless headphones" });
+  await phones.getByRole("switch", { name: "Bought" }).check();
+  await expect(phones.getByRole("switch", { name: "Bought" })).toBeChecked();
+  await phones.getByRole("button", { name: "I'm not getting this" }).click();
+  // It's marked Bought, so it asks first, with explicit Yes/No (TPM comment P2).
+  const stop = page.getByRole("alertdialog", { name: "Are you sure?" });
   await expect(stop).toContainText("goes back on Ann's list");
-  await stop.getByRole("button", { name: "I'm not getting this" }).click();
+  await stop.getByRole("button", { name: "No, keep as claimed for Ann" }).click();
+  await expect(phones).toBeVisible();
+  await phones.getByRole("button", { name: "I'm not getting this" }).click();
+  await page.getByRole("alertdialog", { name: "Are you sure?" }).getByRole("button", { name: "Yes, remove from my claimed list for Ann" }).click();
   await expect(page.getByText("You're not getting this any more")).toBeVisible();
+  await expect(annCard.getByText("Sample: Wireless headphones")).toHaveCount(0);
   await expect(page.getByText("No longer on Ben's list")).toBeVisible();
   await expectNoSideScroll(page);
 
@@ -156,14 +179,18 @@ test("[GRP-04] TPM comments round P1: pictures, centred details, off-list gifts,
 
   // 5. Possessive names read correctly.
   await expect(page.getByText("Nothing on Christina & Kids' list yet.")).toHaveCount(0); // C&K has sample items
-  // 3. Something not on their list: only the giver sees it.
-  const ck = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "Christina & Kids" }) });
-  await ck.getByRole("button", { name: "Add something not on their list" }).click();
+  // 3. Something not on their list: added from My claims (TPM, P2); only the giver sees it.
+  await expect(page.getByRole("button", { name: /^Add something not on/ })).toHaveCount(0); // not on Everyone any more
+  await page.getByRole("button", { name: "My claims" }).click();
+  const ckSection = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Christina & Kids" }) });
+  await ckSection.getByRole("button", { name: "Add something not on Christina & Kids' list" }).click();
   const off = page.getByRole("dialog", { name: "Something not on Christina & Kids' list" });
   await expect(off).toContainText("Christina & Kids will not see this item on their list. Only you can see it.");
   await off.getByLabel("What is it?").fill("Lego set");
   await off.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Added. Only you can see it.")).toBeVisible();
+  await page.getByRole("button", { name: "Everyone" }).click();
+  const ck = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "Christina & Kids", exact: true }) });
   await expect(ck.getByText("Lego set")).toBeVisible();
   await expect(ck.getByText("Not on their list", { exact: true })).toBeVisible();
 
@@ -189,16 +216,13 @@ test("[GRP-04] TPM comments round P1: pictures, centred details, off-list gifts,
   // Stopping an off-list gift deletes it, after asking.
   await lego.getByRole("button", { name: "I'm not getting this" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("This isn't on Christina & Kids' list, so it will be deleted.");
-  await page.getByRole("alertdialog").getByRole("button", { name: "I'm not getting this" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Yes, remove from my claimed list for Christina & Kids" }).click();
   await expect(page.getByText("Lego set")).toHaveCount(0);
-  // The nudge, where shown, comes after the person's items.
-  const withNudge = page.locator("[data-slot=card]", { has: page.getByText("Leave some for others?") }).first();
-  if (await withNudge.count()) {
-    const order = await withNudge.evaluate((card) => {
-      const list = card.querySelector("ul")!; const nudge = [...card.querySelectorAll("[role=status]")].at(-1)!;
-      return list.compareDocumentPosition(nudge) & Node.DOCUMENT_POSITION_FOLLOWING;
-    });
-    expect(order).toBeTruthy();
-  }
+  // Every person has a section, even with nothing claimed yet, so an off-list gift can be added for anyone.
+  const benSection = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Ben" }) });
+  await expect(benSection.getByRole("button", { name: "Add something not on Ben's list" })).toBeVisible();
+  // The reminder (Ann: 2 of 5 is under the threshold) isn't shown; order in a section is items, then the add option.
+  const annSection = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Ann" }) });
+  await expect(annSection.getByRole("status")).toHaveCount(0);
   await expectNoSideScroll(page);
 });

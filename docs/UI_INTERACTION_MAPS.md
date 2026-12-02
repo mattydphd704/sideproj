@@ -596,6 +596,19 @@ The TPM chose to review the rest of the workflow **on the real dev app** first: 
 | P1-7 | My claims: move the "Leave some for others?" warning below the person's last item | Moved below the items. |
 | P1-8 | My claims: confirm before "I'm not getting this" on something marked Bought | Asks first: "Stop getting "…"?" (C-CLM-19, 20). Off-list gifts always ask, because stopping deletes them (C-CLM-21). |
 
+## 2.0b TPM review round P2 (re-checks and new comments, 2026-12-02): changes made
+Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Decisions in this round: off-list gifts move to My claims for every person; the fair-share reminder becomes one line; **new fair-share threshold (G45)**.
+
+| # | Comment | Change |
+|---|---|---|
+| P2-1 | Re-opened P1-2: items tapped in **My claims** must open the owner's entry (to reach links and buy) | Item names in My claims open the same centred item pop-up as on Everyone. |
+| P2-2 | Re-opened P1-3 and new comment: "Add something not on their list" belongs in **My claims**, the bottom-most action in each person's section | Moved from Everyone to My claims. **Every person now has a section in My claims** (with "Nothing yet." if you aren't getting them anything), so an off-list gift can be added for anyone (TPM decision). Wording: "Add something not on [Name's] list". |
+| P2-3 | Re-opened P1-7: the reminder was still under the name | The live code already had it below the items (P1); the TPM's tab most likely still had the page from before that deploy. Now it's the **very last line** of each section, below the add option, and **one line** (TPM decision): "Leave some for others · You have 3 of 5 items." |
+| P2-4 | Re-opened P1-8: explicit "Are you sure?" choices | Title "Are you sure?"; buttons **"Yes, remove from my claimed list for [Name]"** and **"No, keep as claimed for [Name]"** (C-CLM-19, 26, 27). |
+| P2-5 | Item names more prominent everywhere; clearer separation between items and their actions | Each item is its own bordered block (shadcn card pattern): a larger, bold name (still a heading), details, then its actions in a separate strip. Everyone, My list and My claims. |
+| P2-6 | Person's names more prominent; collapse/expand that hides only the items | Larger, bold names, with a collapse control beside the name (Hide items / Show items). The name and its count stay visible. Applied in My claims and on Everyone. |
+| P2-7 | (TPM decision) Fair-share threshold | Warning on "I'll get this" and the My claims reminder only when the person has **5 or more items** and you'd have **3 or more and 60% or more** of them (G45). Replaces FR-6.3's "waiting givers" rule. Samples: one person now has 5 items, 2 of them yours, so the next one triggers it. **Reset preview** to see the new samples. |
+
 ## 2.1 Wording (placeholder, for comments)
 Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in Section 1; UI-13 keeps this table and `copy.ts` identical. `{whose}` is a name in its possessive form ("Adam's", "Christina & Kids'").
 
@@ -614,6 +627,8 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-PREV-02 | Preview banner button | Reset preview |
 | C-PREV-03 | Toast after reset | Preview reset |
 | C-SHEET-01 | Close button on every sheet | Close |
+| C-GRP-06 | Collapse a person's items (header stays) | Hide items |
+| C-GRP-07 | Expand a person's items | Show items |
 
 ### Invite and people (T-11, T-12)
 | ID | Element | Text |
@@ -697,13 +712,12 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-ALL-06 | Item the owner removed (greyed) | Removed by {name} |
 | C-ALL-07 | Button in item details | Open link |
 | C-ALL-08 | Fair-share warning title (L18) | Leave some for others? |
-| C-ALL-09 | Fair-share warning body (FR-6.4) | You'd be getting {mine} of {whose} {total} items. {waiting} other people haven't picked anything for {name} yet. Consider leaving more for them. |
+| C-ALL-09 | Fair-share warning body (FR-6.4) | You'd be getting {mine} of {whose} {total} items. Consider leaving some for others. |
 | C-ALL-10 | Fair-share button | Get it anyway |
 | C-ALL-11 | Fair-share button | Cancel |
 | C-ALL-12 | Someone was faster (T-34) | Someone just said they'll get this. The list has been updated. |
 | C-ALL-13 | Toast | Added to My claims |
 | C-ALL-14 | Details: whose list | On {whose} list |
-| C-ALL-15 | Button on each person's card (PR-008) | Add something not on their list |
 | C-ALL-16 | Badge on an off-list gift | Not on their list |
 | C-ALL-17 | Item details: picture placeholder caption (PR-002) | Price, picture and details will come from the link once auto-fill is built. |
 
@@ -722,15 +736,19 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-CLM-10 | Removed note | {name} removed this from their list. Keep it if you've already bought it. |
 | C-CLM-11 | Tombstone (FR-7.2) | No longer on {whose} list |
 | C-CLM-12 | Button | Dismiss |
-| C-CLM-13 | Nudge title (FR-6.5) | Leave some for others? |
-| C-CLM-14 | Nudge body | You're getting most of what's left for {name}. {waiting} other people haven't picked anything for {name} yet. |
+| C-CLM-13 | Reminder, one line with C-CLM-14 (FR-6.5, G45) | Leave some for others |
+| C-CLM-14 | Reminder detail (short, so the line fits a phone) | You have {mine} of {total} items. |
 | C-CLM-15 | Toast | You're not getting this any more |
 | C-CLM-16 | Count next to the name (one) | {n} item |
 | C-CLM-17 | Count next to the name (several) | {n} items |
 | C-CLM-18 | Count next to the name | {n} bought |
-| C-CLM-19 | Confirm title when it's marked Bought | Stop getting "{title}"? |
+| C-CLM-19 | Confirm title (bought, or an off-list gift) | Are you sure? |
 | C-CLM-20 | Confirm body (on their list) | You've marked this as bought. If you stop getting it, it goes back on {whose} list for someone else to pick. |
 | C-CLM-21 | Confirm body (off-list gift) | This isn't on {whose} list, so it will be deleted. |
+| C-CLM-22 | Last thing in each person's section (PR-008) | Add something not on {whose} list |
+| C-CLM-23 | A person you're not getting anything for yet | Nothing yet. |
+| C-CLM-26 | Confirm: yes | Yes, remove from my claimed list for {name} |
+| C-CLM-27 | Confirm: no | No, keep as claimed for {name} |
 
 ### Off-list gifts (PR-008, TPM comment)
 | ID | Element | Text |

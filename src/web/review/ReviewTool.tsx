@@ -15,7 +15,7 @@ const STATE_LABEL = { open: "Open", recheck: "Please re-check", confirmed: "Conf
 const SCREEN_LABEL: Record<string, string> = {
   home: "Home", join: "Join", new: "Start a group", group: "Inside the group",
   list: "My list", "list-add": "Add item", "list-edit": "Edit item", everyone: "Everyone", "everyone-item": "Item details",
-  claims: "My claims", "list-invite": "Invite", "everyone-invite": "Invite", "claims-invite": "Invite",
+  claims: "My claims", "claims-item": "Item details", "list-invite": "Invite", "everyone-invite": "Invite", "claims-invite": "Invite",
   "list-people": "People", "everyone-people": "People", "claims-people": "People",
 };
 const TOOL = "[data-review-tool]";

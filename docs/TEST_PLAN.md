@@ -198,14 +198,14 @@ One test for each cell of glossary Part D, for each viewer role.
 ### 2.8 Fair share (FS): 🟡 initial logic, tuned in PR-003
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| FS-01 | Rule (a): warning when available items < waiting givers × buffer, using the brief's Sam/Alex example | FR-6.3 | 🟡 |
-| FS-02 | Rule (b): warning when a waiting giver has no visible available item | FR-6.3 | 🟡 |
+| FS-01 | **Threshold (G45):** warning at 3 of 5, 6 of 10, 4 of 6; none at 2 of 5, 5 of 10, or on lists of 4 or fewer | FR-6.3 | 🟡 (rule shown in the preview, GRP-02) |
+| FS-02 | Removed items and off-list gifts don't count towards the 5 or the share | FR-6.3, PR-008 | 🟡 |
 | FS-03 | Warning shown on **every** claim that breaches, not just the first | FR-6.4, Q29 | 🟡 |
 | FS-04 | "Claim anyway" proceeds and records the override | FR-6.4 | 🟡 |
-| FS-05 | Pending members aren't counted | FR-6.1, Q28 | 🟡 |
+| FS-05 | *(Superseded by G45: waiting givers no longer counted.)* | — | — |
 | FS-06 | Nudge on the Claimed list appears and clears as conditions change | FR-6.5 | 🟡 |
 | FS-07 | The recipient never receives fair-share information | FR-6.6 | 🟡 |
-| FS-08 | The per-group buffer setting is respected | G3 | 🟡 |
+| FS-08 | *(Superseded by G45: the buffer no longer applies.)* The three threshold settings (5, 3, 60%) are read from configuration | G45 | 🟡 |
 
 ### 2.9 Delete, archive and restore (LIF): 🟡
 | ID | Test | Requirement | Status |
@@ -266,9 +266,9 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | ID | Test | Status |
 |---|---|---|
 | GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove, 90 days left, restore; Last season re-add | ✅ |
-| GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning and "Get it anyway", someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
+| GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
-| GRP-04 | TPM comments round P1: picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
+| GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 
 ### 2.11 Dashboard (DSH): 🟡
 | ID | Test | Requirement | Status |

@@ -107,16 +107,16 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Deleted by owner** | The flag that other members, and the claimer, see on a soft-deleted item. | FR-7.1 |
 | **Available item** | An item that is active, unclaimed and not deleted or archived. | FR-6.2 |
 
-## A6. Fair share (initial logic, to be tuned in test: PR-003)
+## A6. Fair share (threshold set by the TPM, G45; tuned in PR-003)
 
 | Term | Definition | Ref |
 |---|---|---|
 | **Fair share** | The rule that one member shouldn't claim so many of a person's items that others have nothing left to give that person. | FR-6 |
-| **Waiting giver** | For a recipient, a joined member who isn't the recipient or the current claimer and hasn't claimed anything for that recipient yet. | FR-6.1 |
-| **Fair-share threshold** | A limit that's recalculated on every claim. A claim breaches it if, once the claim is made: **(a)** the available items number fewer than waiting givers × buffer, or **(b)** any waiting giver has no available item they're allowed to see. | FR-6.3 |
-| **Fair-share buffer** | The multiplier in rule (a). Defaults to 1.0, and the admin can change it. | FR-6.3 |
+| **Waiting giver** | *(No longer used since G45.)* For a recipient, a joined member who isn't the recipient or the current claimer and hasn't claimed anything for that recipient yet. | FR-6.1 |
+| **Fair-share threshold** | **Since G45:** a claim breaches it if the recipient has at least **5** current items on their list and the claimer would have at least **3** of them **and** at least **60%**. Settings: minimum items 5, minimum claims 3, share 60%. *(Before G45: available items fewer than waiting givers × buffer, or a waiting giver with nothing visible.)* | FR-6.3, G45 |
+| **Fair-share buffer** | *(No longer used since G45.)* The multiplier in the old rule (a). The per-group setting and `group.setFairShare` remain but don't affect anything until PR-003 decides whether to repurpose or remove them. | FR-6.3, G3 |
 | **Fair-share alert** | A warning shown before **every** claim that breaches the threshold, with **Claim anyway** or **Cancel**. It's a warning, not a block, and it's **advisory**: near-simultaneous claims can occasionally skip it (NFR-9, B-012). | FR-6.4, Q29 |
-| **Fair-share nudge** | A banner on the claimer's Claimed list, for a recipient they're over the threshold for, suggesting they unclaim some items. | FR-6.5 |
+| **Fair-share nudge** | One line at the end of a recipient's section in the claimer's My claims, while their claims meet the threshold: "Leave some for others · You have 3 of 5 items." | FR-6.5 |
 
 ## A7. Process and environments
 
@@ -452,4 +452,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G42 | Add test/beta people already joined? | **Yes, as an explicit option** (TPM, 2026-12-01): `member.add` keeps both values, `"as": "pending"` (default, "Not joined yet") and `"as": "joined"` (protocol 1.1). The bypass is recorded in the new field `joined_via = admin`, so `joined_at` keeps one meaning and the bypass can be found and undone later. Workaround **PR-007**. |
 | G43 | Off-list gifts (TPM comment P1-3) | **In preview as candidate PR-008**; private to the giver, never counted for fair share. Brief updated if accepted. |
 | G44 | Purchase details (TPM comment P1-4) | **In preview as candidate PR-009**; private to the claimer like Bought. Brief updated if accepted. |
+| G45 | Fair-share threshold | **TPM, 2026-12-02:** warn only when the person has 5+ items and the claimer would have 3+ and 60%+ of them (5 → 3, 10 → 6). Replaces the waiting-givers rule; the buffer setting (G3) no longer applies. The reminder in My claims is one line. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

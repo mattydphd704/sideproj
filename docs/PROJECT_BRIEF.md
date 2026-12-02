@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.3, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17) |
+| **Status** | v1.4, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build: Section 1 (Getting in) on dev; admin protocol built (ADR-17) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.4 | **FR-6 fair-share threshold changed by the TPM (G45, review round P2):** a warning only when the person has at least 5 items and the claimer would have at least 3 and at least 60% of them. Replaces the "waiting givers × buffer" rule; the per-group buffer no longer applies. |
 | v1.3 | No admin screens for now (G34). The admin works through the **admin protocol** (plan → review → apply) with an **admin key** instead of signing in to an admin area (roles, FR-2, NFR-7; ADR-17, `ADMIN_PROTOCOL.md`). Admin screens are backlog B-017. |
 | v1.2 | TPM UI review round 3: the Join screen's dropdown lists everyone in the group. Returning people choose their name and enter only their PIN, with "I don't have a PIN yet" / "I can't remember my PIN" help after a wrong PIN. New people who type a name already in use are asked "Is that you?" (FR-1.7, FR-2.2, FR-1.11). |
 | v1.1 | TPM UI review round 1: PINs are exactly 4 numbers, shown while typing, with an optional hint (FR-1.4, FR-1.7, NFR-4, G29). The pre-added names dropdown shows only people who haven't signed in yet (FR-2.2). Open security trade-off G30. |
@@ -111,13 +112,14 @@ The goal is to stop one member from claiming most of a person's list and leaving
 
 - FR-6.1: **Waiting givers.** For a recipient R, these are the members of R's group who could give to R but haven't claimed anything for R yet. That excludes R and the current claimer. Only **joined** members count. A pending member who has never visited is neither a giver nor a recipient (see FR-5.8).
 - FR-6.2: **Available items.** These are R's items that are unclaimed, not deleted and not archived.
-- FR-6.3: **Floating threshold.** A claim **breaches fair share** if, once it's made, either of these is true:
+- FR-6.3: **Threshold (TPM, 2026-12-02, G45; replaces the rule below).** A claim **breaches fair share** if, once it's made, the recipient has **at least 5** items on their list (current, not removed, not off-list gifts) **and** the claimer would have **at least 3** of them **and at least 60%** of them. *Examples: 3 of 5 breaches; 2 of 5 doesn't; 6 of 10 breaches, 5 of 10 doesn't; any number of 4 or fewer items never breaches.* The three numbers (5, 3, 60%) are settings, not hard-coded, so PR-003 can tune them. FR-6.1 (waiting givers) and FR-6.2 no longer decide anything.
+- *Superseded (kept for the record):* FR-6.3 v1.0 — **Floating threshold.** A claim **breaches fair share** if, once it's made, either of these is true:
   - **(a)** the number of available items is less than the number of waiting givers, multiplied by a buffer (default **1.0**, a setting the admin can change); or
   - **(b)** any waiting giver would have **no** available items they're allowed to see, because of item visibility.
 
   The threshold floats: it's recalculated from the current list size, group size and claims every time it's checked. *Example: Sam has 6 items and 4 other members. Alex has claimed 2 and the other 3 haven't claimed anything. If Alex claims a 3rd item, 3 items are left for 3 waiting givers, which is fine. If Alex claims a 4th, 2 items are left for 3 givers, which breaches fair share and triggers the alert.*
-- FR-6.4: **Alert on claim.** Before a claim that breaches fair share goes through, the claimer sees a warning, for example: *"You've claimed 4 of Sam's 6 items. 3 other people haven't picked anything for Sam yet. Consider leaving more for them."* The claimer can **Claim anyway** or **Cancel**. This is a warning, not a block. The check runs on **every** claim, so each further claim that still breaches fair share shows the warning again. Choosing "Claim anyway" doesn't silence later warnings.
-- FR-6.5: **Ongoing nudge.** While the condition holds, the claimer's Claimed list shows a banner on that recipient's section suggesting they release some claims, with an **Unclaim** button on each item. The condition can start holding later, for example when a new member joins, the owner deletes items, or someone else claims.
+- FR-6.4: **Alert on claim.** Before a claim that breaches fair share goes through, the claimer sees a warning, for example: *"You'd be getting 4 of Sam's 6 items. Consider leaving some for others."* The claimer can **Claim anyway** or **Cancel**. This is a warning, not a block. The check runs on **every** claim, so each further claim that still breaches fair share shows the warning again. Choosing "Claim anyway" doesn't silence later warnings.
+- FR-6.5: **Ongoing nudge.** While the claimer's existing claims meet the threshold, their Claimed list shows **one line** at the end of that recipient's section ("Leave some for others · You have 3 of 5 items."); each item already has its own release button. The condition can start holding later, for example when a new member joins, the owner deletes items, or someone else claims.
 - FR-6.6: The surprise rule still applies. The recipient never sees fair-share information.
 
 ### FR-7: Deleting, archiving and restoring items

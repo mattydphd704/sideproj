@@ -61,7 +61,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 
 **Idea.** FR-6 ships in v1 with initial logic. We test it in the test environment and tune the threshold and the wording of the alert.
 
-**Baseline v1 behaviour:** A warning appears on every claim that breaches fair share. The threshold is: available items < waiting givers × buffer (1.0), or any waiting giver has no available item they're allowed to see.
+**Baseline v1 behaviour (since G45, TPM 2026-12-02):** a warning appears on every claim that breaches fair share: the recipient has at least 5 items and the claimer would have at least 3 and at least 60% of them. *(Earlier baseline: available items < waiting givers × buffer, or a waiting giver with nothing visible.)* To decide here: whether the per-group buffer setting is repurposed (for example as the share) or removed.
 
 **Scenarios to test:**
 1. Small group (3 members), short list (2 items).
@@ -70,7 +70,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 4. A new member joins after claims were made. The nudge appears for existing over-claimers.
 5. The owner deletes items, which pushes a claimer over the threshold.
 6. Rapid repeated claims: the warning appears every time.
-7. Different buffer values (0.5, 1.0, 1.5).
+7. Different threshold settings (minimum items 4–6, share 50–75%).
 8. **Near-simultaneous claims:** two members claim different items for the same recipient at the same instant. Record how often a warning is skipped or misfires (NFR-9). If it matters, promote B-012.
 
 **Output:** The tuned threshold rule and default settings, written back into brief FR-6.
@@ -124,7 +124,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 
 ## PR-008: Off-list gifts *(TPM comment P1-3)*
 
-**Idea.** On Everyone, each person's card has **Add something not on their list**. A giver records a gift idea or purchase for that person that isn't on their list: title, optional link, notes. **Only the giver sees it**: on that person's card (marked "Not on their list") and in My claims, where it has Bought and purchase details like any claim. The person it's for never sees it, and neither does anyone else.
+**Idea.** In My claims, every person's section ends with **Add something not on [Name's] list** (moved from Everyone in review round P2). A giver records a gift idea or purchase for that person that isn't on their list: title, optional link, notes. **Only the giver sees it**: on that person's card (marked "Not on their list") and in My claims, where it has Bought and purchase details like any claim. The person it's for never sees it, and neither does anyone else.
 
 **Relation to backlog B-008 (group ideas):** B-008 is ideas shared with the other givers and claimable by them; this is private to one giver. Both can exist.
 

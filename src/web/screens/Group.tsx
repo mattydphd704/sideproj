@@ -3,7 +3,7 @@
 // this browser (src/web/preview/store.ts) so the TPM can walk every mapped step and comment on it.
 import * as React from "react";
 import { toast } from "sonner";
-import { Gift, ImageIcon, Link2, Plus, Receipt, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
+import { ChevronDown, Gift, ImageIcon, Link2, Plus, Receipt, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent } from "../components/ui/card";
@@ -151,17 +151,18 @@ function Sheet({ title, children, onClose, centered }: { title: string; children
   );
 }
 
-function Confirm({ title, body, action, destructive, onConfirm, onCancel }: {
-  title: string; body: string; action: string; destructive?: boolean; onConfirm: () => void; onCancel: () => void;
+function Confirm({ title, body, action, cancel, destructive, onConfirm, onCancel }: {
+  title: string; body: string; action: string; cancel?: string; destructive?: boolean; onConfirm: () => void; onCancel: () => void;
 }) {
   return (
     <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/40 p-4">
       <section role="alertdialog" aria-modal="true" aria-label={title} data-screen-sheet="" className="bg-card flex w-full max-w-[400px] flex-col gap-3 rounded-xl p-5 shadow-2xl">
         <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-muted-foreground text-sm">{body}</p>
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onCancel}>{t("C-LIST-19")}</Button>
-          <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm} autoFocus>{action}</Button>
+        <div className={cn("flex gap-2", cancel ? "flex-col" : "justify-end")}>
+          {cancel && <Button className="h-auto min-h-11 whitespace-normal" variant={destructive ? "destructive" : "default"} onClick={onConfirm}>{action}</Button>}
+          <Button className={cn(cancel && "h-auto min-h-11 whitespace-normal")} variant={cancel ? "outline" : "ghost"} onClick={onCancel} autoFocus={!!cancel}>{cancel ?? t("C-LIST-19")}</Button>
+          {!cancel && <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm} autoFocus>{action}</Button>}
         </div>
       </section>
     </div>
@@ -177,6 +178,55 @@ function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
       <ImageIcon className={size === "lg" ? "size-8" : "size-5"} aria-hidden />
       {size === "lg" && <span>{t("C-ITEM-27")}{it.links[0] && hostOf(it.links[0]) ? ` · ${hostOf(it.links[0])}` : ""}</span>}
     </div>
+  );
+}
+
+/**
+ * One person's section (TPM comment): a prominent name, a summary beside it, and a control that
+ * collapses only the items. The header and anything in `footer` stay visible.
+ */
+function PersonSection({ id, name, meta, children, footer }: { id: string; name: string; meta?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
+  const [open, setOpen] = React.useState(true);
+  const bodyId = `person-${id}-items`;
+  return (
+    <Card className="gap-3 py-4"><CardContent className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-bold leading-tight">{name}</h2>
+          {meta && <p className="text-muted-foreground text-sm">{meta}</p>}
+        </div>
+        <Button size="icon" variant="ghost" aria-expanded={open} aria-controls={bodyId} aria-label={`${t(open ? "C-GRP-06" : "C-GRP-07")}: ${name}`} title={t(open ? "C-GRP-06" : "C-GRP-07")} onClick={() => setOpen(!open)}>
+          <ChevronDown className={cn("transition-transform", !open && "-rotate-90")} />
+        </Button>
+      </div>
+      <div id={bodyId} hidden={!open}>{children}</div>
+      {footer}
+    </CardContent></Card>
+  );
+}
+
+/** One item, clearly separated (TPM comment): a prominent name, details, then its actions in their own strip. */
+function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb }: {
+  title: string; onOpen?: () => void; starred?: boolean; badges?: React.ReactNode; meta?: React.ReactNode;
+  actions?: React.ReactNode; dim?: boolean; thumb?: React.ReactNode;
+}) {
+  const name = (
+    <span className="text-base font-semibold leading-snug break-words">
+      {starred && <Star className="mr-1 inline size-4 fill-[var(--brand)] align-[-2px] text-[var(--brand)]" aria-label={t("C-LIST-05")} />}{title}
+    </span>
+  );
+  return (
+    <li className={cn("bg-card rounded-lg border shadow-xs", dim && "opacity-60")}>
+      <div className="flex items-start gap-3 p-3">
+        {thumb}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h3>{onOpen ? <button type="button" className="text-left underline-offset-2 hover:underline" onClick={onOpen}>{name}</button> : name}</h3>
+          {badges && <div className="flex flex-wrap gap-1.5">{badges}</div>}
+          {meta}
+        </div>
+      </div>
+      {actions && <div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-3 py-2">{actions}</div>}
+    </li>
   );
 }
 
@@ -238,23 +288,18 @@ function ListTab() {
       ) : (
         <ul className="flex flex-col gap-2">
           {active.map((it) => (
-            <li key={it.id}><Card><CardContent className="flex flex-col gap-2">
-              <div className="flex items-start justify-between gap-2">
-                <Thumb it={it} />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-medium break-words">{it.title}</h3>
-                  <p className="text-muted-foreground text-xs">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")} · {it.visibility === "everyone" ? t("C-LIST-06") : t("C-LIST-07", { names: listNames(it.visibleTo.map((id) => nameOf(ctx, id))) })}</p>
-                </div>
-                <Button size="icon" variant="ghost" aria-pressed={it.starred} aria-label={t("C-LIST-05")} title={t("C-LIST-05")} onClick={() => set(it.id, { starred: !it.starred })}>
-                  <Star className={cn(it.starred && "fill-[var(--brand)] text-[var(--brand)]")} />
-                </Button>
-              </div>
-              {it.notes && <p className="text-sm">{it.notes}</p>}
-              <div className="flex gap-2">
+            <ItemBlock key={it.id} title={it.title} thumb={<Thumb it={it} />}
+              meta={<>
+                <p className="text-muted-foreground text-xs">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")} · {it.visibility === "everyone" ? t("C-LIST-06") : t("C-LIST-07", { names: listNames(it.visibleTo.map((id) => nameOf(ctx, id))) })}</p>
+                {it.notes && <p className="text-sm">{it.notes}</p>}
+              </>}
+              actions={<>
                 <Button size="sm" variant="outline" onClick={() => ctx.open("edit", it.id)}>{t("C-LIST-08")}</Button>
                 <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: "remove", item: it })}><Trash2 />{t("C-LIST-09")}</Button>
-              </div>
-            </CardContent></Card></li>
+                <Button size="sm" variant="ghost" className="ml-auto" aria-pressed={it.starred} aria-label={t("C-LIST-05")} title={t("C-LIST-05")} onClick={() => set(it.id, { starred: !it.starred })}>
+                  <Star className={cn(it.starred && "fill-[var(--brand)] text-[var(--brand)]")} />{t("C-LIST-05")}
+                </Button>
+              </>} />
           ))}
         </ul>
       )}
@@ -420,7 +465,7 @@ function ClaimLine({ it }: { it: PItem }) {
       toast(t("C-ALL-12"));
       return;
     }
-    const fs = fairShare(ctx.s, ctx.people, it, ctx.me.id);
+    const fs = fairShare(ctx.s, it.ownerId, ctx.me.id, 1); // the claim about to be made (G45)
     if (fs.breach) setWarn(fs); else doClaim();
   };
   if (it.status === "removed") return <p className="text-muted-foreground text-sm">{t("C-ALL-06", { name: owner })}</p>;
@@ -429,7 +474,7 @@ function ClaimLine({ it }: { it: PItem }) {
     <>
       <Button size="sm" onClick={tryClaim}>{t("C-ALL-03")}</Button>
       {warn && (
-        <Confirm title={t("C-ALL-08")} body={t("C-ALL-09", { mine: warn.mine, whose: possessive(owner), name: owner, total: warn.total, waiting: warn.waiting })}
+        <Confirm title={t("C-ALL-08")} body={t("C-ALL-09", { mine: warn.mine, whose: possessive(owner), total: warn.total })}
           action={t("C-ALL-10")} onCancel={() => setWarn(null)} onConfirm={doClaim} />
       )}
     </>
@@ -438,7 +483,6 @@ function ClaimLine({ it }: { it: PItem }) {
 
 function EveryoneTab() {
   const ctx = useG();
-  const [offFor, setOffFor] = React.useState<string | null>(null);
   const others = ctx.people.filter((p) => !p.me && p.joined);
   return (
     <section className="flex flex-col gap-3">
@@ -448,29 +492,22 @@ function EveryoneTab() {
           .filter((i) => i.ownerId === p.id && (i.status === "active" || i.status === "removed") && canSee(i, ctx.me.id))
           .sort((a, b) => Number(b.starred) - Number(a.starred));
         return (
-          <Card key={p.id}><CardContent className="flex flex-col gap-2">
-            <h2 className="font-semibold">{p.displayName}</h2>
+          <PersonSection key={p.id} id={p.id} name={p.displayName}>
             {items.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-ALL-02", { whose: possessive(p.displayName) })}</p> : (
-              <ul className="flex flex-col divide-y">
+              <ul className="flex flex-col gap-2">
                 {items.map((it) => {
                   const taken = it.status === "removed" || ctx.s.claims.some((c) => c.itemId === it.id && c.claimerId !== ctx.me.id);
                   return (
-                    <li key={it.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-2", taken && "opacity-60")}>
-                      <button type="button" className="min-w-0 text-left text-sm underline-offset-2 hover:underline" onClick={() => ctx.open("item", it.id)}>
-                        {it.starred && <Star className="mr-1 inline size-3.5 fill-[var(--brand)] text-[var(--brand)]" aria-label={t("C-LIST-05")} />}{it.title}
-                        {it.privateFor && <Badge variant="outline" className="ml-2">{t("C-ALL-16")}</Badge>}
-                      </button>
-                      <ClaimLine it={it} />
-                    </li>
+                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={taken} onOpen={() => ctx.open("item", it.id)}
+                      badges={it.privateFor ? <Badge variant="outline">{t("C-ALL-16")}</Badge> : undefined}
+                      actions={<ClaimLine it={it} />} />
                   );
                 })}
               </ul>
             )}
-            <Button size="sm" variant="ghost" className="self-start" onClick={() => setOffFor(p.id)}><Plus />{t("C-ALL-15")}</Button>
-          </CardContent></Card>
+          </PersonSection>
         );
       })}
-      {offFor && <OffListForm recipientId={offFor} onClose={() => setOffFor(null)} />}
     </section>
   );
 }
@@ -547,9 +584,8 @@ function ClaimsTab() {
   const ctx = useG();
   const mine = ctx.s.claims.filter((c) => c.claimerId === ctx.me.id)
     .map((c) => ({ c, it: ctx.s.items.find((i) => i.id === c.itemId)! })).filter((x) => x.it);
-  const byOwner = new Map<string, typeof mine>();
-  for (const x of mine) byOwner.set(x.it.ownerId, [...(byOwner.get(x.it.ownerId) ?? []), x]);
-  const owners = [...byOwner.keys()].sort((a, b) => nameOf(ctx, a).localeCompare(nameOf(ctx, b))); // sorted by recipient (FR-5.3)
+  // Every person gets a section (TPM, P2), so an off-list gift can be added for anyone; sorted by name (FR-5.3).
+  const people = ctx.people.filter((p) => !p.me && p.joined).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const tombs = ctx.s.tombstones.filter((tb) => tb.claimerId === ctx.me.id);
   const setClaim = (itemId: string, patch: Partial<{ bought: boolean; seenUpdateAt: number; details: PurchaseDetails }>) =>
     ctx.update((s) => ({ ...s, claims: s.claims.map((c) => (c.itemId === itemId && c.claimerId === ctx.me.id ? { ...c, ...patch } : c)) }));
@@ -562,8 +598,9 @@ function ClaimsTab() {
     }));
     toast(t("C-CLM-15"));
   };
-  const [confirmRelease, setConfirmRelease] = React.useState<{ it: PItem; bought: boolean } | null>(null);
+  const [confirmRelease, setConfirmRelease] = React.useState<PItem | null>(null);
   const [detailsFor, setDetailsFor] = React.useState<PItem | null>(null);
+  const [offFor, setOffFor] = React.useState<string | null>(null);
   const money = (amount: string) => {
     try { return new Intl.NumberFormat(undefined, { style: "currency", currency: ctx.currency }).format(Number(amount)); } catch { return amount; }
   };
@@ -571,76 +608,78 @@ function ClaimsTab() {
     <section className="flex flex-col gap-3">
       <h1 className="text-xl font-semibold">{t("C-CLM-01")}</h1>
       {!mine.length && !tombs.length && <p className="text-muted-foreground text-sm">{t("C-CLM-02")}</p>}
-      {owners.map((ownerId) => {
-        const name = nameOf(ctx, ownerId);
-        const entries = byOwner.get(ownerId)!;
-        const sample = entries[0]!.it;
-        const recipientItems = ctx.s.items.filter((i) => i.ownerId === ownerId && i.status === "active" && !i.privateFor);
-        const claimed = new Set(ctx.s.claims.map((c) => c.itemId));
-        const available = recipientItems.filter((i) => !claimed.has(i.id)).length;
-        const nudge = fairShare(ctx.s, ctx.people, sample, ctx.me.id);
-        const showNudge = available < nudge.waiting && nudge.waiting > 0;
+      {people.map((person) => {
+        const name = person.displayName;
+        const entries = mine.filter((x) => x.it.ownerId === person.id);
         const bought = entries.filter((x) => x.c.bought).length;
+        const fs = fairShare(ctx.s, person.id, ctx.me.id); // G45: 5+ items, and 3+ and 60%+ of them mine
         return (
-          <Card key={ownerId}><CardContent className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-semibold">{t("C-CLM-03", { name })}</h2>
-              <p className="text-muted-foreground text-sm">{t(entries.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: entries.length })} · {t("C-CLM-18", { n: bought })}</p>
-            </div>
-            <ul className="flex flex-col divide-y">
-              {entries.map(({ c, it }) => {
-                const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
-                const d = c.details;
-                return (
-                  <li key={it.id} className="flex flex-col gap-1.5 py-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={cn("text-sm font-medium", it.status === "removed" && "opacity-60")}>{it.title}</span>
-                      {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
-                      {updated && <Badge>{t("C-CLM-06")}</Badge>}
-                      {it.status === "removed" && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
-                    </div>
-                    {updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => setClaim(it.id, { seenUpdateAt: Date.now() })}>{t("C-CLM-08")}</Button></p>}
-                    {it.status === "removed" && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
-                    {c.bought && d && (d.store || d.amount || d.order || d.url) && (
-                      <p className="text-muted-foreground text-sm">
-                        {[d.store && t("C-BUY-12", { store: d.store }), d.amount && money(d.amount), d.order && t("C-BUY-13", { order: d.order })].filter(Boolean).join(" · ")}
-                        {d.url && <> · <a className="underline" href={d.url} target="_blank" rel="noopener noreferrer">{hostOf(d.url) || d.url}</a></>}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setClaim(it.id, { bought: e.target.checked })} />{t("C-CLM-04")}</label>
-                      {c.bought && <Button size="sm" variant="outline" onClick={() => setDetailsFor(it)}><Receipt />{t(d ? "C-BUY-02" : "C-BUY-01")}</Button>}
-                      <Button size="sm" variant="ghost" onClick={() => (c.bought || it.privateFor ? setConfirmRelease({ it, bought: c.bought }) : release(it))}>{t("C-CLM-05")}</Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            {showNudge && (
-              <div role="status" className="preview-nudge rounded-md p-3 text-sm">
-                <p className="font-semibold">{t("C-CLM-13")}</p>
-                <p>{t("C-CLM-14", { name, waiting: nudge.waiting })}</p>
-              </div>
+          <PersonSection key={person.id} id={`claims-${person.id}`} name={t("C-CLM-03", { name })}
+            meta={`${t(entries.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: entries.length })} · ${t("C-CLM-18", { n: bought })}`}
+            footer={<>
+              <Button size="sm" variant="ghost" className="self-start" onClick={() => setOffFor(person.id)}><Plus />{t("C-CLM-22", { whose: possessive(name) })}</Button>
+              {fs.breach && (
+                <p role="status" className="preview-nudge rounded-md px-3 py-1.5 text-xs">
+                  <span className="font-semibold">{t("C-CLM-13")}</span> · {t("C-CLM-14", { mine: fs.mine, total: fs.total })}
+                </p>
+              )}
+            </>}>
+            {entries.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-CLM-23")}</p> : (
+              <ul className="flex flex-col gap-2">
+                {entries.map(({ c, it }) => {
+                  const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
+                  const d = c.details;
+                  return (
+                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)}
+                      badges={(it.privateFor || updated || it.status === "removed") ? <>
+                        {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
+                        {updated && <Badge>{t("C-CLM-06")}</Badge>}
+                        {it.status === "removed" && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
+                      </> : undefined}
+                      meta={<>
+                        {updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => setClaim(it.id, { seenUpdateAt: Date.now() })}>{t("C-CLM-08")}</Button></p>}
+                        {it.status === "removed" && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
+                        {c.bought && d && (d.store || d.amount || d.order || d.url) && (
+                          <p className="text-muted-foreground text-sm">
+                            {[d.store && t("C-BUY-12", { store: d.store }), d.amount && money(d.amount), d.order && t("C-BUY-13", { order: d.order })].filter(Boolean).join(" · ")}
+                            {d.url && <> · <a className="underline" href={d.url} target="_blank" rel="noopener noreferrer">{hostOf(d.url) || d.url}</a></>}
+                          </p>
+                        )}
+                      </>}
+                      actions={<>
+                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setClaim(it.id, { bought: e.target.checked })} />{t("C-CLM-04")}</label>
+                        {c.bought && <Button size="sm" variant="outline" onClick={() => setDetailsFor(it)}><Receipt />{t(d ? "C-BUY-02" : "C-BUY-01")}</Button>}
+                        <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (c.bought || it.privateFor ? setConfirmRelease(it) : release(it))}>{t("C-CLM-05")}</Button>
+                      </>} />
+                  );
+                })}
+              </ul>
             )}
-          </CardContent></Card>
+          </PersonSection>
         );
       })}
-      {confirmRelease && (
-        <Confirm title={t("C-CLM-19", { title: confirmRelease.it.title })}
-          body={t(confirmRelease.it.privateFor ? "C-CLM-21" : "C-CLM-20", { whose: whoseOf(ctx, confirmRelease.it.ownerId) })}
-          action={t("C-CLM-05")} destructive onCancel={() => setConfirmRelease(null)}
-          onConfirm={() => { release(confirmRelease.it); setConfirmRelease(null); }} />
+      {tombs.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {tombs.map((tb) => (
+            <ItemBlock key={tb.id} title={tb.title} dim meta={<p className="text-muted-foreground text-sm">{t("C-CLM-11", { whose: possessive(tb.recipientName) })}</p>}
+              actions={<Button size="sm" variant="ghost" onClick={() => ctx.update((s) => ({ ...s, tombstones: s.tombstones.filter((x) => x.id !== tb.id) }))}>{t("C-CLM-12")}</Button>} />
+          ))}
+        </ul>
       )}
+      {confirmRelease && (() => {
+        const name = nameOf(ctx, confirmRelease.ownerId);
+        return (
+          <Confirm title={t("C-CLM-19")}
+            body={t(confirmRelease.privateFor ? "C-CLM-21" : "C-CLM-20", { whose: possessive(name) })}
+            action={t("C-CLM-26", { name })} cancel={t("C-CLM-27", { name })} destructive
+            onCancel={() => setConfirmRelease(null)} onConfirm={() => { release(confirmRelease); setConfirmRelease(null); }} />
+        );
+      })()}
       {detailsFor && (
         <PurchaseForm it={detailsFor} initial={ctx.s.claims.find((c) => c.itemId === detailsFor.id && c.claimerId === ctx.me.id)?.details}
           onClose={() => setDetailsFor(null)} onSave={(details) => { setClaim(detailsFor.id, { details }); setDetailsFor(null); toast(t("C-BUY-10")); }} />
       )}
-      {tombs.map((tb) => (
-        <Card key={tb.id}><CardContent className="flex flex-wrap items-center justify-between gap-2 opacity-70">
-          <span className="text-sm"><span className="font-medium">{tb.title}</span> · {t("C-CLM-11", { whose: possessive(tb.recipientName) })}</span>
-          <Button size="sm" variant="ghost" onClick={() => ctx.update((s) => ({ ...s, tombstones: s.tombstones.filter((x) => x.id !== tb.id) }))}>{t("C-CLM-12")}</Button>
-        </CardContent></Card>
-      ))}
+      {offFor && <OffListForm recipientId={offFor} onClose={() => setOffFor(null)} />}
     </section>
   );
 }

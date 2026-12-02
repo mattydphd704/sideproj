@@ -39,7 +39,7 @@ function save(groupId: string, s: PreviewState) {
 }
 
 const SAMPLE_TITLES = [
-  ["Sample: Wireless headphones", "Sample: Cookbook", "Sample: Wool scarf"],
+  ["Sample: Wireless headphones", "Sample: Cookbook", "Sample: Wool scarf", "Sample: Candle set", "Sample: Phone case"],
   ["Sample: Board game", "Sample: Coffee grinder"],
   ["Sample: Running shoes", "Sample: Novel", "Sample: Plant pot"],
   ["Sample: Camera bag", "Sample: Puzzle"],
@@ -69,6 +69,8 @@ export function seed(people: Person[], now = Date.now()): PreviewState {
       });
       const someoneElse = others.find((o) => o.id !== p.id);
       if (i === 0 && j === 1 && someoneElse) claims.push({ itemId: it.id, claimerId: someoneElse.id, bought: false, seenUpdateAt: now });
+      // 5 items, 2 of them mine: picking one more reaches the fair-share threshold (G45).
+      if (i === 0 && j >= 3) claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now });
       if (i === 1 && j === 0) claims.push({ itemId: it.id, claimerId: me.id, bought: true, seenUpdateAt: now });
       if (i === 2 && j === 0) { claims.push({ itemId: it.id, claimerId: me.id, bought: false, seenUpdateAt: now - 2 * DAY }); it.updatedAt = now - DAY; }
       if (i === 2 && j === 2) it.race = true;
@@ -92,20 +94,22 @@ export const canSee = (it: PItem, viewerId: string) =>
 /** "Adam's", "Christina & Kids'": the possessive used in "{whose} list". */
 export const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 
+/** Fair-share threshold (TPM, 2026-12-02, G45; replaces FR-6.3's "waiting givers" rule). */
+export const FAIR_SHARE = { minItems: 5, minClaims: 3, share: 0.6 } as const;
+
 /**
- * Fair share, rule (a) of FR-6.3, buffer 1.0: after this claim, would the recipient have fewer available
- * items than people still waiting to pick something for them? Waiting = joined members other than the
- * recipient and the claimer who haven't claimed anything of the recipient's.
+ * Is a giver getting too much of one person's list? Only when the list has at least 5 items AND the
+ * giver is getting at least 3 of them AND at least 60% (5 items → 3, 10 → 6). `extra` = 1 tests a claim
+ * about to be made (the warning on "I'll get this"); 0 tests claims already made (the My claims reminder).
+ * Counts the person's current items the giver can see; off-list gifts and removed items don't count.
  */
-export function fairShare(s: PreviewState, people: Person[], item: PItem, claimerId: string) {
-  // Off-list gifts aren't on the person's list, so they don't count either way (PR-008).
-  const recipientItems = s.items.filter((i) => i.ownerId === item.ownerId && i.status === "active" && !i.privateFor);
-  const claimedIds = new Set(s.claims.map((c) => c.itemId));
-  const available = recipientItems.filter((i) => !claimedIds.has(i.id) && i.id !== item.id).length;
-  const claimersOfRecipient = new Set(s.claims.filter((c) => recipientItems.some((i) => i.id === c.itemId)).map((c) => c.claimerId));
-  const waiting = people.filter((p) => p.joined && p.id !== item.ownerId && p.id !== claimerId && !claimersOfRecipient.has(p.id)).length;
-  const mine = s.claims.filter((c) => c.claimerId === claimerId && recipientItems.some((i) => i.id === c.itemId)).length + 1;
-  return { breach: available < waiting, available, waiting, mine, total: recipientItems.length };
+export function fairShare(s: PreviewState, ownerId: string, claimerId: string, extra = 0) {
+  const items = s.items.filter((i) => i.ownerId === ownerId && i.status === "active" && !i.privateFor && canSee(i, claimerId));
+  const ids = new Set(items.map((i) => i.id));
+  const mine = s.claims.filter((c) => c.claimerId === claimerId && ids.has(c.itemId)).length + extra;
+  const total = items.length;
+  const breach = total >= FAIR_SHARE.minItems && mine >= FAIR_SHARE.minClaims && mine >= FAIR_SHARE.share * total;
+  return { breach, mine, total };
 }
 
 /** The preview store for one group, as a React hook. */
