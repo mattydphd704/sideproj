@@ -158,8 +158,8 @@ npm run verify
 ### 2.5 Items and links (ITM): 🟡
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| ITM-01 | Exact product: exactly 1 link, a URL or a description | FR-3.1a | 🟡 |
-| ITM-02 | Giver's choice: 1–5 links; a 6th is rejected | FR-3.1a, G8 | 🟡 |
+| ITM-01 | Exact product: 0 or 1 link (G51) | FR-3.1a | 🟡 |
+| ITM-02 | Giver's choice: 0–5 links; a 6th is rejected | FR-3.1a, G8 | 🟡 |
 | ITM-03 | API validation matches database limits (G1–G17) with friendly errors | Glossary Part E | 🟡 |
 | ITM-04 | Editing an item updates its "last changed" time (drives the updated flag) | FR-5.7 | 🟡 |
 | ITM-05 | Star and unstar, any number of items | FR-3.5 | 🟡 |
@@ -169,7 +169,7 @@ npm run verify
 | ITM-09 | My list order: starred first, then newest (G52) | FR-3.5 | 🟡 |
 | ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed | FR-7.1, FR-7.2 | 🟡 |
 | ITM-11 | Nightly clean-up deletes items removed over 90 days ago, skips archived ones, idempotent | NFR-10 | 🟡 |
-| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused | FR-3.1a, G51, G17 | 🟡 |
+| ITM-12 | Link rules: links optional; exact up to 1, something like this up to 5; bad addresses refused; the link is in every item view, clickable for others | FR-3.1a, G51, G17 | 🟡 |
 | ITM-13 | Every item change bumps the group version (refresh) | FR-4.3, ADR-07 | 🟡 |
 | ITM-14 | **Freshness (G50):** a change by one member shows for another within 5 s while the tab is open, and at once on a tab switch; your own change shows instantly (browser test with two people) | FR-4.3 | 🟡 |
 

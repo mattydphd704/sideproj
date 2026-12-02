@@ -592,7 +592,7 @@ Carried over from the reviewed preview so all later sections look and behave the
 │ │ [pic]  ★ Griddle                    │ │  ← picture spot (C-ITEM-27), bold name
 │ │        Something like this ·         │ │  ← C-ITEM-06 · C-LIST-06 / C-LIST-07
 │ │        Everyone can see this         │ │
-│ │        Notes…                        │ │
+│ │        Describe it… · example.com ↗      │ │
 │ ├─────────────────────────────────────┤ │
 │ │ [Edit] [Remove]          [★ Really want] │  ← C-LIST-08, C-LIST-09, C-LIST-05
 │ └─────────────────────────────────────┘ │
@@ -666,7 +666,7 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 | ITM-09 | My list order: starred first, then newest (G52) |
 | ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed |
 | ITM-11 | Nightly clean-up deletes items removed over 90 days ago, keeps archived ones, and running it twice changes nothing (NFR-10, LIF-04 to 06) |
-| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused (G51, G17) |
+| ITM-12 | Link rules (G51): links optional; exact = at most 1, something like this = at most 5; bad addresses refused (G17); "Describe it" up to 500 characters |
 | ITM-13 | Every change bumps the group version |
 | UI-25 to UI-30 | Browser: SC-20 to SC-27 end to end on phone and desktop; wording sync (UI-13) |
 

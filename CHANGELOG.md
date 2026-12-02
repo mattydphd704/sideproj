@@ -7,6 +7,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 ### Drafted: Section 2 final maps, My list (2026-12-02), for TPM approval
 - UI_INTERACTION_MAPS "Section 2 final" (§3.0–§3.9): scope (in: real list, links, who can see, star, remove/restore/delete forever, nightly clean-up; out: photos, auto-fill, claims, Last season until archive), group-screen rules GR-9 to GR-14 from the reviewed preview, screens, field rules, API and errors, accessibility, prototype scenarios SC-20 to SC-27, tests ITM-09 to ITM-13 and UI-25 to UI-30.
 - New wording C-ITEM-34 to 38, C-LIST-25 to 28. Decisions needed: G49 to G54 (renumbered so G50 is the freshness decision).
+- **G51 decided:** item fields are "What is it?" (the name everywhere), an optional link shown on every view of the item (clickable for others), and one optional "Describe it" box replacing "Or describe it" and "Notes". Brief v1.9; no database change.
 - **G50 decided:** your own changes show instantly (and are saved); every tab switch loads the latest; others' changes appear within 5 seconds (was 30). Nothing is pre-filled. Brief v1.8 FR-4.3; `DASHBOARD_REFRESH_SECONDS` 5; architecture capacity re-estimated (about $1 extra in an all-peak month on prod); test ITM-14 planned.
 - **G49 decided (option A):** My list, Everyone and My claims go real together in one step; saved items appear on Everyone straight away; My claims fills as people tap "I'll get this".
 

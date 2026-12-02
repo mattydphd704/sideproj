@@ -187,6 +187,7 @@ Rules enforced by the API and covered by tests:
 - When a member is removed, their rows are deleted. If that leaves a `specific_members` item with no rows, the item is visible only to its owner until edited (G13).
 
 ### 3.7 `product_links`
+*G51 (2026-12-02): links are optional (an item may have none); `description` isn't used in v1. The item's "Describe it" text is `items.notes`.*
 ```sql
 CREATE TABLE product_links (
   id                    TEXT PRIMARY KEY,
