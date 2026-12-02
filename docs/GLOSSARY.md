@@ -475,4 +475,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G50 | How fresh the tabs are | **TPM, 2026-12-02:** your own changes instantly (saved on the server); the latest on every tab switch; everyone else's changes within 5 seconds. Nothing is pre-filled. Live push stays in backlog B-005. |
 | G51 | Item fields | **TPM, 2026-12-02:** "What is it?" (required) is the item's name everywhere; the link is optional and shown on every view of the item, clickable for others; "Describe it" is one optional box replacing the separate description and notes (stored as `items.notes`). |
 | G52 | Order of items | **TPM, 2026-12-02:** starred first, then newest first, on My list and for each person on Everyone. No manual reordering in v1. |
+| G53 | Remove / restore / delete forever | **TPM, 2026-12-02:** all in this step, including the 90-day nightly clean-up and what others see ("Removed by [Name]"; "No longer on [Name's] list" notes). |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

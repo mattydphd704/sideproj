@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.10, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.11, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.11 | **G53:** remove, restore, delete forever, the 90-day clean-up and what others see are built in the same step as My list, Everyone and My claims. |
 | v1.10 | **G52:** item order: starred first, then newest first (FR-3.5). |
 | v1.9 | **G51:** item fields: "What is it?" (the name everywhere), optional link shown on every view, one optional "Describe it" box (FR-3.1, FR-3.1a). |
 | v1.8 | **G49:** My list, Everyone and My claims go real together; nothing is pre-filled. **G50:** FR-4.3 freshness: own changes instant, latest on every tab switch, others' changes within 5 seconds. |
