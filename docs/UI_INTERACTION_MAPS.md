@@ -559,7 +559,7 @@ These are added to TEST_PLAN.md when the section is approved.
 
 | | |
 |---|---|
-| **Status** | **DRAFT v0.1 for TPM approval** (2026-12-02). No code until approved. |
+| **Status** | **DRAFT v0.2 for TPM approval** (2026-12-02). G49 decided: this step now also makes **Everyone and My claims real** (feature Sections 2 and 3 together); their final maps are added before building. No code until approved. |
 | **From** | The preview screens as reviewed and confirmed in rounds P1–P3 (§2.0a–§2.0c), brief FR-3 and FR-7.1/7.2, glossary B5–B6 and Part D, schema §3.5–§3.7 |
 | **Tasks** | T-20 add "this exact item", T-21 add "something like this", T-22 link details, T-23 who can see it, T-24 star, T-25 edit, T-26 remove, T-27 restore, T-28 delete forever. *(T-29 re-add from Last season comes with archive, Section 4.)* |
 
@@ -568,7 +568,7 @@ These are added to TEST_PLAN.md when the section is approved.
 |---|---|
 | Your **real** list, saved on the server: add, edit, star, choose who can see each item, remove (90 days), restore, delete forever | **Photos** (after v1, B-019) — the preview's "Add a photo" goes away when this ships |
 | Link handling: site name shown, picture placeholder until auto-fill | **Auto-fill** of name, price and picture from links (PR-002, needs AR-03 and a spike) |
-| The **nightly clean-up** that deletes items 90 days after removal (NFR-10) | **Claims, Everyone, My claims for real** — Section 3. Until then they stay preview screens (G49) |
+| The **nightly clean-up** that deletes items 90 days after removal (NFR-10) | *(Changed by G49: Everyone and My claims go real **in the same step** — see below)* |
 | Prototype scenarios for every step, then dev with the Comment button | **Last season / Re-add** — needs archive (Section 4); the section appears automatically once an archive exists |
 
 ## 3.1 Rules for every group screen (GR-9 to GR-14)
@@ -674,7 +674,7 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 ## 3.9 Decisions needed from the TPM
 | # | Point | Recommendation |
 |---|---|---|
-| G49 | When My list ships for real, what happens to the preview? | **My list uses real data; Everyone and My claims stay preview screens** (sample data) until Section 3 is built. Your real items become visible to others in Section 3. |
+| G49 | When My list ships for real, what happens to the other tabs? | **Decided by TPM (2026-12-02): all three tabs go real together, in one step (option A).** Saving an item on My list makes it appear straight away on **Everyone** for the people allowed to see it. **My claims** shows what you've chosen to get: an item appears there once you tap "I'll get this"; until then a person's section shows "Nothing yet." and "Add something not on [Name's] list". "I'll get this", Bought, fair share and off-list gifts are built in the same step, so nothing is half-working. No sample data once this ships. |
 | G50 | A link **and** a description on the same item? | **Either/or:** a link, or a description when there's no link (matches the brief and the database). The description box appears only when the link is empty. |
 | G51 | Order of My list | **Starred first, then newest first.** (Drag-to-reorder: backlog if wanted.) |
 | G52 | Do remove / restore / delete forever and the 90-day nightly clean-up ship now? | **Yes, with My list** (the owner's side). What claimers see for removed items comes with Section 3. |
