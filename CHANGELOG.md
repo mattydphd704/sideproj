@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **BUG-013 logged (TPM, 2026-12-02):** tapping outside a form sheet (Add item and others) closes it and loses what was typed; open, fix approach to be decided.
+
 - **BUG-012 logged (TPM, 2026-12-02):** prod has no way to add a photo to an item; open, to be resolved via B-019 in prod-push2.
 
 - **Admin requests method (TPM, 2026-12-02):** project skill `admin-requests` is the fixed procedure for every admin request; a log-only `admin` branch holds a names-free `ADMIN_LOG.md` (G38). ADMIN_PROTOCOL §8 updated.

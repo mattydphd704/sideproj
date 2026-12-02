@@ -84,6 +84,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | Bug | What | Fix planned |
 |---|---|---|
 | BUG-012 | No "Add a photo" on items (photos deferred, G48) | B-019, candidate for prod-push2 |
+| BUG-013 | Tapping outside Add item (or any form sheet) closes it and loses what was typed | Fix on dev, prod-push2 |
 
 ### 2.5 Retro
 - **Went well:** the gate caught every open item before deploy; the deploy guard and REL-12 make a prod deploy impossible without a recorded go-ahead; secrets were never shown or stored.
