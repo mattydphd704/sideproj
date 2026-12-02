@@ -110,6 +110,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 ### 4.1 Requirements and design
 | File | What it holds | Status |
 |---|---|---|
+| [RELEASES.md](RELEASES.md) | **Dev vs prod:** environment ledger and each prod push (prod-push1, …) with scope, gate, decisions and deploy log | Started 2026-12-02 |
 | [MVP.md](MVP.md) | **What ships in the first release to prod** (M1–M14), how it's accepted (REL-11), open MVP questions, and what comes after | v1.0 |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | Problem, goals, roles, functional and non-functional requirements (FR-1–FR-7, NFR-1–NFR-11), success criteria, decision log Q1–Q31 | v1.3, approved |
 | [GLOSSARY.md](GLOSSARY.md) | Every term (Part A), field catalogue for every table (Part B), status lifecycles (Part C), **what each viewer sees** (Part D), field decisions (Part E). G-numbers are shared across documents: G1–G17 and G34–G37 are logged here, G18–G23 in UI_TASK_MAP, G24–G33 in UI_INTERACTION_MAPS. | Rev 5 |
@@ -206,7 +207,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - G30 (extra protection for 4-digit PINs), G31 ("Already here" line), G32 (pre-choose "No, I'm new here").
 - PR-003: repurpose or remove the fair-share buffer setting.
 - Review the **brand theme (G57)** in the prototype and on dev (live since 2026-12-02); leave comments with the Comment button.
-- Approval of the MVP build plan (UI_INTERACTION_MAPS §3–§6): TPM said "not yet" on 2026-12-02.
+- **prod-push1** (RELEASES.md): decisions PP1-2 to PP1-5 and the release gate, once the lists are built.
 - Whether to open a pull request from the work branch.
 
 **MVP:** see [MVP.md](MVP.md) for exactly what ships in the first release to prod (G56).

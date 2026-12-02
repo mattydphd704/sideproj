@@ -4,6 +4,10 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Releases: dev and prod split; prod-push1 started (2026-12-02)
+- New **docs/RELEASES.md**: environment ledger (what's on dev vs prod) and each prod push managed like a sprint (scope, gate, decisions, deploy log).
+- **prod-push1:** the TPM asked to push the MVP so far, then decided (**PP1-1**) to build My list, Everyone and My claims for real first. **The MVP build plan (UI_INTERACTION_MAPS §3–§6) is approved.** Gate status and open decisions PP1-2 to PP1-5 recorded.
+
 ### Test data cleared on dev (2026-12-02, TPM request)
 - **Sample lists off on dev:** the preview screens start empty in the build deployed to dev, and sample items, claims and notes saved in a browser by earlier versions are removed (people's own items stay). Samples stay on locally and in the prototype for tests and scenarios. New test GRP-08.
 - **7 test people removed** from Christmas List BETA (change set `2026-12-02-clear-test-people`, approved by the TPM, dev database exported first). Only Matt D remains.

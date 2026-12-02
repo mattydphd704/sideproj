@@ -562,7 +562,7 @@ These are added to TEST_PLAN.md when the section is approved.
 
 | | |
 |---|---|
-| **Status** | **DRAFT v0.3 for TPM approval** (2026-12-02). Decisions G49–G55 made. G49 decided: this step now also makes **Everyone and My claims real** (feature Sections 2 and 3 together); their final maps are added before building. No code until approved. |
+| **Status** | **APPROVED by the TPM (2026-12-02, with prod-push1 decision PP1-1); in build.** Was DRAFT v0.3. Decisions G49–G55 made. G49 decided: this step now also makes **Everyone and My claims real** (feature Sections 2 and 3 together); their final maps are added before building. No code until approved. |
 | **From** | The preview screens as reviewed and confirmed in rounds P1–P3 (§2.0a–§2.0c), brief FR-3 and FR-7.1/7.2, glossary B5–B6 and Part D, schema §3.5–§3.7 |
 | **Tasks** | T-20 add "this exact item", T-21 add "something like this", T-22 link details, T-23 who can see it, T-24 star, T-25 edit, T-26 remove, T-27 restore, T-28 delete forever. *(T-29 re-add from Last season comes with archive, Section 4.)* |
 
