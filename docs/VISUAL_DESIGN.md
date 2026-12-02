@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Approved by the TPM (G57, 2026-12-02) and built.** Font package AR-11 granted; Home wordmark: yes. In the prototype for review; not yet on dev. |
+| **Status** | **Approved by the TPM (G57, 2026-12-02), built, in the prototype and live on Cloudflare dev.** Font package AR-11 granted; Home wordmark: yes. |
 | **Date** | 2026-12-02 |
 | **Review page** | Private artifact with before/after screenshots in light and dark mode: https://claude.ai/artifact/JBCmpvp1wRaKVobBnpoiiE |
 | **Scope** | Colour, font, corner rounding and spacing only. **No change to workflow, features, wording (C- IDs), order of things or steps.** Same shadcn/ui components (ADR-15). |

@@ -108,3 +108,12 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | `REVIEW_TOOL = "on"` live; `/api/review/config` answers `enabled` | ✅ |
 | Send, list (mine and admin), delete a comment on the live app; nothing left behind | ✅ |
 | Phone-size browser on the live app: Comment button shows and opens; no sideways scroll; no page errors | ✅ |
+
+## Brand theme deploy (2026-12-02, commit `a6455f0`, G57)
+| Check | Result |
+|---|---|
+| Dev database exported before the deploy (kept outside the repo, G38): 1 group, 8 people, 16 review comments | ✅ |
+| No migrations pending (`wrangler d1 migrations list --remote`); real data untouched | ✅ |
+| Deployed version `83b042ad-fafd-41a5-81cf-3206cfa85b63`; `/api/health` answers ok | ✅ |
+| Live Home in light and dark: teal wordmark and Continue button, Fraunces font served by the Worker (200, `font/woff2`), Comment button present, no sideways scroll at 390 px, no page errors | ✅ |
+| Checked without signing in, so no real rows were read | ✅ |
