@@ -59,6 +59,6 @@ export const app = createApp();
 
 export default {
   fetch: app.fetch,
-  // Nightly job (NFR-10): permanently delete items past the 90-day window. Built in a later step.
+  // Nightly job (NFR-10, changed by G55): never deletes items; it will clear old rate-limit counters. Built with My list.
   async scheduled(_controller, _env, _ctx) {},
 } satisfies ExportedHandler<Env>;

@@ -42,8 +42,7 @@ test("[GRP-01] My list: empty state, add with checks, who can see it, star, remo
 
   await page.getByRole("button", { name: "Remove" }).first().click();
   await page.getByRole("alertdialog", { name: 'Remove "Camera"?' }).getByRole("button", { name: "Remove" }).click();
-  await expect(page.getByText("Removed (can be restored for 90 days)")).toBeVisible();
-  await expect(page.getByText("90 days left")).toBeVisible();
+  await expect(page.getByText("Removed (you can restore these any time)")).toBeVisible(); // no time limit (G55)
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();
   // Last season (T-29): re-add a copy.

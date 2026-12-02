@@ -132,13 +132,13 @@ export const COPY = {
   "C-LIST-07": "Only {names} can see this",
   "C-LIST-08": "Edit",
   "C-LIST-09": "Remove",
-  "C-LIST-10": "Removed (can be restored for 90 days)",
+  "C-LIST-10": "Removed (you can restore these any time)",
   "C-LIST-11": "Restore",
   "C-LIST-12": "Delete forever",
   "C-LIST-13": "Last season",
   "C-LIST-14": "Re-add to my list",
   "C-LIST-15": "Remove \"{title}\"?",
-  "C-LIST-16": "It moves to Removed, where you can restore it for 90 days. If someone is already getting it, they'll see it was removed.",
+  "C-LIST-16": "It moves to Removed, where you can restore it any time. If someone is already getting it, they'll see it was removed.",
   "C-LIST-17": "Delete \"{title}\" forever?",
   "C-LIST-18": "This can't be undone. Anyone who was getting it keeps a note that it's no longer on your list.",
   "C-LIST-19": "Cancel",
@@ -146,7 +146,6 @@ export const COPY = {
   "C-LIST-21": "Item restored",
   "C-LIST-22": "Deleted forever",
   "C-LIST-23": "Added back to your list",
-  "C-LIST-24": "{n} days left",
   // Add or edit an item (T-20 to T-25)
   "C-ITEM-01": "Add item",
   "C-ITEM-02": "Edit item",
@@ -256,7 +255,6 @@ export const COPY = {
   "C-LIST-25": "Couldn't load your list. Check your connection and try again.",
   "C-LIST-26": "Try again",
   "C-LIST-27": "No one else can see this. Edit it to choose who can.",
-  "C-LIST-28": "This item can't be restored any more.",
 } as const;
 
 export type CopyId = keyof typeof COPY;

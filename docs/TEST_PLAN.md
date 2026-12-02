@@ -167,8 +167,8 @@ npm run verify
 | ITM-07 | Item left with no viewers is visible only to its owner, with a note | G13 interim (B-014) | 🟡 |
 | ITM-08 | Only the owner can edit or delete an item | FR-3.3 | 🟡 |
 | ITM-09 | Item order: starred first, then newest, on My list and on Everyone (G52) | FR-3.5 | 🟡 |
-| ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed | FR-7.1, FR-7.2 | 🟡 |
-| ITM-11 | Nightly clean-up deletes items removed over 90 days ago, skips archived ones, idempotent | NFR-10 | 🟡 |
+| ITM-10 | Remove → restore at any time; delete forever only from Removed; nothing deleted automatically (G55) | FR-7.1, FR-7.2 | 🟡 |
+| ITM-11 | *(Withdrawn by G55)* No automatic deletion: a removed item is still there after any time; the nightly job only clears rate-limit counters | NFR-10 | 🟡 |
 | ITM-12 | Link rules: links optional; exact up to 1, something like this up to 5; bad addresses refused; the link is in every item view, clickable for others | FR-3.1a, G51, G17 | 🟡 |
 | ITM-13 | Every item change bumps the group version (refresh) | FR-4.3, ADR-07 | 🟡 |
 | ITM-14 | **Freshness (G50):** a change by one member shows for another within 5 s while the tab is open, and at once on a tab switch; your own change shows instantly (browser test with two people) | FR-4.3 | 🟡 |
@@ -217,11 +217,11 @@ One test for each cell of glossary Part D, for each viewer role.
 | ID | Test | Requirement | Status |
 |---|---|---|---|
 | LIF-01 | Soft delete → Deleted section; claim kept | FR-7.1 | 🟡 |
-| LIF-02 | Restore within 90 days → active, claim intact | FR-7.1 | 🟡 |
+| LIF-02 | Restore (any time) → active, claim intact | FR-7.1, G55 | 🟡 |
 | LIF-03 | Owner's permanent delete → gone for everyone; claimer gets a tombstone | FR-7.2 | 🟡 |
-| LIF-04 | Nightly job purges items deleted more than 90 days ago (simulated clock) | NFR-10, SC-8 | 🟡 |
-| LIF-05 | Nightly job run twice → no extra effect | NFR-10 | 🟡 |
-| LIF-06 | Nightly job skips archived items | FR-7.3 | 🟡 |
+| LIF-04 | *(Superseded by G55: no purge.)* | — | — |
+| LIF-05 | *(Superseded by G55.)* | — | — |
+| LIF-06 | *(Superseded by G55.)* | — | — |
 | LIF-07 | Archive is all-or-nothing: a failure part-way changes nothing | NFR-11 | 🟡 |
 | LIF-08 | **Archive then restore → every item and claim exactly as before** | FR-7.4, SC-9 | 🟡 |
 | LIF-09 | Deleted items keep their remaining days through archive and restore | FR-7.3 | 🟡 |
@@ -273,7 +273,7 @@ One test for each cell of glossary Part D, for each viewer role.
 Placeholder screens with browser-only preview data, for TPM comments. They don't replace the planned ITM, VIS, CLM, FS, LIF and DSH tests, which come with the real build.
 | ID | Test | Status |
 |---|---|---|
-| GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove, 90 days left, restore; Last season re-add | ✅ |
+| GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove (no time limit), restore; Last season re-add | ✅ |
 | GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
 | GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked, with a gliding animation that's skipped under reduced motion (P3-6) | ✅ |
@@ -452,7 +452,7 @@ Every requirement must map to at least one test before v1 ships.
 | NFR-7 Admin credential (admin key) | ADM-01–02, DEV-04 |
 | NFR-8 Environments | ENV-*, DEV-*, REL-* |
 | NFR-9 Advisory fair share | FS-01–04, PR-003 scenario 8 |
-| NFR-10 Nightly job | LIF-04–06, DEV-07 |
+| NFR-10 No automatic deletion (G55) | ITM-10, ITM-11, DEV-07 (rate-limit clean-up) |
 | NFR-11 All-or-nothing archive | LIF-07–08 |
 
 ### Success criteria (brief §9) → tests
@@ -465,7 +465,7 @@ Every requirement must map to at least one test before v1 ships.
 | 5 | Owner never receives claim info | VIS-01, E2E-03 |
 | 6 | Hidden items never sent to excluded members | VIS-02, CLM-08 |
 | 7 | Fair-share warning always shown on breach | FS-01–03 |
-| 8 | 90-day restore and purge with tombstones | LIF-01–06 |
+| 8 | Restore any time; delete forever only by the owner, with tombstones (G55) | LIF-01–03, ITM-10 |
 | 9 | Archive then restore returns the exact prior state | LIF-08 |
 | 10 | Dev/test pass and TPM review before prod | REL-01–06 |
 

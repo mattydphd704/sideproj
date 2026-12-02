@@ -158,7 +158,7 @@ CREATE TABLE items (
   starred                INTEGER NOT NULL DEFAULT 0 CHECK (starred IN (0,1)),
   status                 TEXT NOT NULL DEFAULT 'active'
                            CHECK (status IN ('active','deleted','archived')),
-  deleted_at             INTEGER,                         -- starts the 90-day countdown
+  deleted_at             INTEGER,                         -- when removed (no countdown since G55)
   archive_batch_id       TEXT REFERENCES archive_batches(id),
   readded_from_item_id   TEXT REFERENCES items(id) ON DELETE SET NULL,
   created_at             INTEGER NOT NULL,
@@ -170,6 +170,8 @@ CREATE INDEX idx_items_dashboard ON items(group_id, status, owner_member_id);
 CREATE INDEX idx_items_owner     ON items(owner_member_id, status);
 CREATE INDEX idx_items_purge     ON items(status, deleted_at);          -- nightly purge job
 ```
+*G55 (2026-12-02): with no automatic deletion there's no countdown, so `deleted_days_remaining` isn't needed; it's left in place until archive is built (Section 4) and can be dropped then.*
+
 **Change from glossary B5:** `deleted_days_remaining` moves from `items` to `archive_batch_items`, because it only matters while an item is archived. On Restore archive, `deleted_at` is set back by however much of the 90 days had already passed, which keeps exactly the days that were left. *(The glossary will be updated to match when this document is approved.)*
 
 ### 3.6 `item_visibility`
@@ -376,13 +378,13 @@ UPDATE groups SET last_archived_at=:now, version=version+1 WHERE id=:g;
 - claims go from `frozen` back to `active`;
 - the batch's `restored_at` is set.
 
-### 4.4 Nightly purge (NFR-10)
-For items where `status='deleted' AND deleted_at < :now - 90 days`, in batches of 100:
+### 4.4 Permanent delete ("Delete forever", owner only)
+*G55 (2026-12-02): there is **no automatic purge**; this runs only when the owner deletes a removed item forever. Clearing data when a group expires is a later feature (B-010).* For the item:
 1. Insert tombstones for live claims, using a snapshot of the title and recipient name.
 2. Delete the item. Its links, visibility rows and **all** of its claims, live or released, are removed automatically (G14).
 3. Increase the group's version.
 
-Running it again does nothing, because purged items no longer match.
+Deleting an item that's already gone does nothing.
 
 ### 4.5 Remove a member (FR-2.3)
 Done by the admin protocol's `member.remove` operation (ADR-17), as part of the change set's single `batch()`:
@@ -402,14 +404,14 @@ Done by the admin protocol's `member.remove` operation (ADR-17), as part of the 
 |---|---|
 | Item: active → deleted | `status`, `deleted_at`, `content_updated_at` unchanged, group `version`+1 |
 | Item: deleted → active (restore) | `status='active'`, `deleted_at=NULL` |
-| Item: deleted → gone | Purge job (§4.4) |
+| Item: deleted → gone | Owner's Delete forever (§4.4); never automatic (G55) |
 | Item: → archived / restored | §4.3 |
 | Item: archived → re-add | New `items` row (+ copied links) with `readded_from_item_id` set |
 | Member: pending → joined | `pin_hash`, `pin_salt`, `joined_at`, `joined_via = 'pin'`, new token |
 | Member: (new) → joined, no PIN (G42) | `status = 'joined'`, `added_by = 'admin'`, `joined_via = 'admin'`, `joined_at`; PIN empty until first entered. Full table: glossary C2 |
 | Member: → removed | §4.5 |
 | Claim: active ⇄ frozen | Archive / restore (§4.3) |
-| Claim: → released | Unclaim, member removal or purge |
+| Claim: → released | Unclaim, member removal or Delete forever |
 | Request: pending → approved | One `batch()` (admin protocol `request.approve`): create the group and the requester as a joined member, using the request's PIN hash; set the request to `approved` and record its `group_id` |
 | Admin change: planned → applied | Apply's guard statement, in the same `batch()` as the change set's statements (§3.13) |
 
@@ -425,14 +427,14 @@ At 100 groups × 15 members × 20 items × 2 links, plus claims and history, the
 
 | Key | Default | Ref |
 |---|---|---|
-| `SOFT_DELETE_DAYS` | 90 | FR-7.1 |
+| `SOFT_DELETE_DAYS` | *(unused since G55: no automatic deletion)* | FR-7.1 |
 | `PIN_MAX_ATTEMPTS` / `PIN_LOCKOUT_MINUTES` | 5 / 15 | NFR-4 |
 | `DASHBOARD_REFRESH_SECONDS` | 5 (was 30; G50) | FR-4.3 |
 | `FAIR_SHARE_BUFFER_DEFAULT` | 1.0 | FR-6.3 |
 | `JOIN_RATE_LIMIT` | 10 **failed** attempts per IP per 15 minutes; 30 attempts (any result) per group code per hour (G15). Counting only failures per IP means a household on one network can all join without tripping it. | NFR-3 |
 | `PIN_PEPPER` *(secret)* | — | AD-05 |
 
-Note that 90 also appears in the archive SQL (§4.3); in code it comes from `SOFT_DELETE_DAYS`.
+*(G55: the 90-day rule is gone; archive no longer needs days remaining.)*
 
 ---
 

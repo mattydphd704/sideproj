@@ -44,7 +44,7 @@ At v1 scale (fewer than 100 groups), the $5 plan's included usage covers prod wi
  │   │                   fair share, delete/archive/restore                  │
  │   ├─ View builder  ◄── the ONLY code that shapes responses (glossary Part D)
  │   ├─ Auto-fill: fetches retailer pages, guarded and time-limited          │
- │   └─ Scheduled handler (nightly): purge items deleted over 90 days ago    │
+ │   └─ Scheduled handler (nightly): clears old rate-limit counters (G55)   │
  │                                                                           │
  │  D1 (SQLite) ── one database per environment                              │
  │                                                                           │
@@ -112,7 +112,7 @@ At v1 scale (fewer than 100 groups), the $5 plan's included usage covers prod wi
 | Fair-share check (FR-6, NFR-9) | Calculated on the server at claim time | ⚠️ | ⚠️ | D1 has no interactive transactions. See AD-06: the warning is advisory and the claim itself is still atomic. |
 | Refresh: own changes instant, latest on tab switch, others' changes every 5 s (FR-4.3, G50) | Lightweight "has anything changed?" endpoint, only when the tab is visible | ⚠️ | ✅ | **Free: 100,000 requests a day**, shared by everyone. Estimate in §9. |
 | Archive and restore all at once (FR-7.3, FR-7.4, NFR-11) | D1 `batch()`, which runs all its statements as a single transaction | ✅ | ✅ | |
-| 90-day permanent delete job (NFR-10) | Nightly Cron Trigger with an idempotent SQL delete | ✅ | ✅ | Free allows 5 Cron Triggers and we need 1. |
+| *(G55: no automatic deletion)* Nightly rate-limit clean-up (NFR-10) | Nightly Cron Trigger with an idempotent SQL delete | ✅ | ✅ | Free allows 5 Cron Triggers and we need 1. |
 | Backups and disaster recovery | D1 Time Travel (point-in-time restore) | ⚠️ 7 days | ✅ 30 days | Plus a manual export before every prod deploy. |
 | Storage | D1 | ✅ 500 MB per DB | ✅ 10 GB per DB | v1 is estimated at under 50 MB. |
 | Separate dev, test and prod (NFR-8) | Separate Workers and databases | ✅ | ✅ | Free allows 10 D1 databases. |
@@ -164,7 +164,7 @@ Steps 2 and 4 aren't in one transaction (AD-06), so a simultaneous claim by some
   5. increase the group version.
 
   Restore archive is the reverse, also in one `batch()`. At v1 scale, a group has well under 1,000 items, within D1's batch limits. **[verify]** the statement limit for each batch.
-- **Nightly purge (Cron Trigger at 03:17 UTC):**
+- **Nightly job (Cron Trigger at 03:17 UTC):** *(G55, 2026-12-02: it no longer deletes items; items persist until their owner deletes them forever, and group expiry is a later feature, B-010. It only clears rate-limit counters older than 24 hours. The steps below are kept for when group expiry is designed.)*
   1. Select items with `status='deleted'` and `deleted_at` more than 90 days ago. Archived items are excluded automatically because their status is `archived`.
   2. For each one, write tombstones for claimed items, then delete the claim, links, visibility rows and item.
   3. Running it twice does nothing extra (idempotent).
@@ -212,7 +212,7 @@ Steps 2 and 4 aren't in one transaction (AD-06), so a simultaneous claim by some
 
 ### 6.9 Observability
 - Workers Logs: structured JSON logs. **No PINs, tokens or full product URLs in logs.**
-- The nightly job logs how many items it deleted. Errors are logged with a request ID.
+- The nightly job logs how many rate-limit rows it cleared. Errors are logged with a request ID.
 
 ---
 

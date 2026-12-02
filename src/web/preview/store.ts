@@ -4,7 +4,7 @@
 //
 // The people are the group's real members (from /api/groups/:id/members); the items are samples.
 // The rules shown follow the brief: the owner never sees claims on their own items (FR-3.4), hidden
-// items aren't shown to people they're hidden from (FR-3.2), fair share (FR-6.3 rule a), 90-day removal.
+// items aren't shown to people they're hidden from (FR-3.2), fair share (FR-6.3, G45), no automatic deletion (G55).
 import * as React from "react";
 
 export type Person = { id: string; displayName: string; joined: boolean; me: boolean };
@@ -150,9 +150,6 @@ export function seed(people: Person[], now = Date.now()): PreviewState {
   const tombstones: Tombstone[] = others[1] ? [{ id: uid(), claimerId: me.id, recipientName: others[1].displayName, title: "Sample: Old item, deleted for good" }] : [];
   return { v: 1, items, claims, tombstones };
 }
-
-/** Days left before a removed item is deleted for good (FR-7.1). */
-export const daysLeft = (it: PItem, now = Date.now()) => Math.max(0, 90 - Math.floor((now - (it.removedAt ?? now)) / DAY));
 
 /** Can this person see this item? Owners always; otherwise everyone, or only the people chosen (FR-3.2). */
 export const canSee = (it: PItem, viewerId: string) =>

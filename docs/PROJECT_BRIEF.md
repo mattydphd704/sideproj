@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.11, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
+| **Status** | v1.12, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
 | **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
@@ -18,7 +18,8 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
-| v1.11 | **G53:** remove, restore, delete forever, the 90-day clean-up and what others see are built in the same step as My list, Everyone and My claims. |
+| v1.12 | **G55:** no automatic deletion: removed items stay until restored or deleted forever by the owner; data clean-up comes with group expiry (B-010). FR-7.1–7.4, NFR-10, success criterion 8. **G54:** typing a price goes to the backlog (B-020). |
+| v1.11 | **G53:** remove, restore, delete forever and what others see are built in the same step as My list, Everyone and My claims. |
 | v1.10 | **G52:** item order: starred first, then newest first (FR-3.5). |
 | v1.9 | **G51:** item fields: "What is it?" (the name everywhere), optional link shown on every view, one optional "Describe it" box (FR-3.1, FR-3.1a). |
 | v1.8 | **G49:** My list, Everyone and My claims go real together; nothing is pre-filled. **G50:** FR-4.3 freshness: own changes instant, latest on every tab switch, others' changes within 5 seconds. |
@@ -147,21 +148,20 @@ The goal is to stop one member from claiming most of a person's list and leaving
 *"The list is the list."* Members never delete their whole list. They manage individual items.
 
 - FR-7.1: **Soft delete.** When the owner deletes an item:
-  - For the owner, it moves to a **Deleted** section at the bottom of their list, greyed out, for up to **90 days**. The owner can **Restore** it to the active list, or **Permanently delete** it.
+  - For the owner, it moves to a **Removed** section at the bottom of their list, greyed out, where it **stays until the owner restores it or deletes it forever** — there's no time limit and nothing is deleted automatically. *(G55, TPM 2026-12-02: no automatic deletion; was "90 days".)* The owner can **Restore** it to the active list at any time, or **Delete it forever**.
   - For other members, it shows greyed out and flagged **"Deleted by owner"**, and can't be claimed.
   - An existing claim **stays** and is flagged **"Deleted by owner"** on the claimer's Claimed list. If the owner restores the item, the claim is still there, and the owner still can't see it.
-- FR-7.2: **Permanent delete** happens when the owner chooses it, or automatically after 90 days in Deleted. *Recommended logic:*
+- FR-7.2: **Permanent delete** happens only when the owner chooses it ("Delete forever", after "Are you sure?"). *(G55, TPM 2026-12-02: no automatic deletion; was "90 days".)* Old data is cleared when a **group expires**, a later feature (backlog B-010). *Logic:*
   - The item disappears from the owner's list and from every other member's dashboard.
   - **No claim:** the item, its links and its visibility settings are removed completely.
   - **Has a claim:** the claimer keeps a read-only **tombstone** on their Claimed list, made of the item title and recipient, marked *"No longer on Sam's list"*. They may already have bought it. The claimer can **Dismiss** it. All other item data, including links, is removed.
   - It can't be undone.
-- FR-7.3: **Archive.** When the admin archives a group's lists, every current item in every list in that group, deleted ones included, moves to an **Archived** section. Each archive is recorded as an **archive batch**: its date, who ran it, and each item's state beforehand (active or deleted, plus any days left in its 90-day deleted period).
+- FR-7.3: **Archive.** When the admin archives a group's lists, every current item in every list in that group, deleted ones included, moves to an **Archived** section. Each archive is recorded as an **archive batch**: its date, who ran it, and each item's state beforehand (active or removed).
   - Members see these items labelled **"Archived"**. They're read-only and can't be claimed.
   - Lists stay in place and members keep adding new items as usual.
   - Claims on archived items are frozen, and they appear under "Archived" on the claimer's Claimed list.
   - An owner can **Re-add** an archived item to their active list as a fresh, unclaimed copy.
-  - The 90-day deletion clock **pauses** while an item is archived. The scheduled deletion job ignores archived items.
-- FR-7.4: **Restore archive.** The admin can restore an archive batch for a group. Every item in the batch goes back to its state before archiving: active items to the active list, deleted items to Deleted with their remaining days, and claims reattached. When there are several batches, the admin chooses one by date.
+- FR-7.4: **Restore archive.** The admin can restore an archive batch for a group. Every item in the batch goes back to its state before archiving: active items to the active list, removed items back to Removed, and claims reattached. When there are several batches, the admin chooses one by date.
   - *Edge case, to test:* If the owner already re-added a copy, restoring creates a duplicate. In v1 both are kept, and the owner can delete one.
 - *Auto-archive is not in v1. It's in the backlog (B-011) and will be applied retroactively later.*
 - FR-7.5: How long claimed items, tombstones and archived items are kept is decided later (B-009).
@@ -185,7 +185,7 @@ The goal is to stop one member from claiming most of a person's list and leaving
 - NFR-6: The app stores as little personal data as possible: display names, item details and links only. No email addresses, phone numbers or passwords.
 - NFR-7: Admin actions are protected by a secret credential that is separate from member PINs: in v1, the **admin key** (ADR-17). Without it configured, admin endpoints are switched off. *(Was: "The admin area is protected by a secret credential that is separate from member PINs.")*
 - NFR-9: The fair-share check runs on the server at the time of each claim and is **advisory**. In rare cases, near-simultaneous claims for the same recipient may skip or misfire a warning, and the Claimed-list nudge catches it afterwards. **The claim itself is always atomic**: two members can never claim the same item. An exact version is in the backlog (B-012) and is tested in PR-003.
-- NFR-10: A scheduled job permanently deletes items once their 90 days in Deleted are up. It skips archived items and is idempotent: running it twice has the same effect as running it once.
+- NFR-10: *(Changed by G55, 2026-12-02.)* **No item is ever deleted automatically.** Items persist until their owner deletes them forever; clearing a group's data when the group expires is a later feature (B-010). The nightly job only clears old rate-limit counters (idempotent).
 - NFR-11: Archive and restore each run as a single transaction, so a group is never left half-archived.
 - NFR-8: Separate dev/test and prod environments. Nothing is deployed to prod without TPM sign-off.
 
@@ -232,7 +232,7 @@ The goal is to stop one member from claiming most of a person's list and leaving
 | Q15 | Can members suggest gifts for others? | **Moved to the backlog (B-008).** |
 | Q16 | Expected scale? | **Small: fewer than 100 groups, fewer than 50 members each.** |
 | Q18 | How long is data kept? | **Groups and PINs persist.** The admin can archive lists, and lists auto-archive after 12 months. Cleanup rules are in the backlog (B-009, B-010). |
-| Q27 | Delete or archive? | **Soft delete for 90 days, then permanent delete with a tombstone for claimers. Archive is a separate action** (FR-7). Agreed by TPM. |
+| Q27 | Delete or archive? | **Soft delete (kept until restored or deleted forever by the owner; no 90-day limit since G55), then permanent delete with a tombstone for claimers. Archive is a separate action** (FR-7). Agreed by TPM. |
 | Q28 | Do pending members count? | **No.** Only joined members can be recipients, givers or visibility targets (FR-5.8). |
 | Q29 | Fair-share alert: warning or block? | **Warning, on every claim that breaches fair share.** The logic will be tuned in test (PR-003). |
 | Q30 | Can owners re-add archived items? | **Yes**, to their active list as a fresh copy. |
@@ -257,7 +257,7 @@ The goal is to stop one member from claiming most of a person's list and leaving
 5. A list's owner never receives claim information about their own items. This is verified at the API level.
 6. Restricted items are never sent to members they're hidden from. This is verified at the API level.
 7. A claim that breaches fair share always shows the warning, including in tests with mixed item visibility.
-8. Soft-deleted items can be restored within 90 days and are permanently deleted after that, with tombstones kept for claimers.
+8. Removed items can be restored at any time and are deleted only when their owner deletes them forever (G55), with tombstones kept for claimers.
 9. Archiving and then restoring a group returns every item and claim to exactly its state before archiving.
 10. Everything passes in dev/test, then gets TPM review, before any prod deploy.
 

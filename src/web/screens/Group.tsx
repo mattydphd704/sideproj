@@ -15,7 +15,7 @@ import { t, type CopyId } from "../copy";
 import { api, type Me, type Members } from "../lib/api";
 import { groupPath, lastGroup, navigate, type GroupSheet, type GroupTab } from "../lib/router";
 import { cn } from "../lib/utils";
-import { canSee, daysLeft, fairShare, newId, possessive, shrinkPhoto, usePreview, type Person, type PItem, type PreviewState, type PurchaseDetails } from "../preview/store";
+import { canSee, fairShare, newId, possessive, shrinkPhoto, usePreview, type Person, type PItem, type PreviewState, type PurchaseDetails } from "../preview/store";
 
 type Ctx = {
   groupId: string; tab: GroupTab; people: Person[]; me: Person; byId: Map<string, Person>; currency: string;
@@ -313,7 +313,7 @@ function ListTab() {
           <ul className="mt-2 flex flex-col gap-2">
             {removed.map((it) => (
               <li key={it.id} className="flex flex-wrap items-center justify-between gap-2 opacity-70">
-                <span className="text-sm">{it.title} <span className="text-muted-foreground text-xs">· {t("C-LIST-24", { n: daysLeft(it) })}</span></span>
+                <span className="text-sm">{it.title}</span>
                 <span className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => { set(it.id, { status: "active", removedAt: null }); toast(t("C-LIST-21")); }}>{t("C-LIST-11")}</Button>
                   <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: "forever", item: it })}>{t("C-LIST-12")}</Button>

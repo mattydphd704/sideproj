@@ -84,9 +84,9 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Visibility** | Who can see an item: **Everyone** in the group, or **Only specific members**, chosen from the joined members. Members an item is hidden from see nothing of it, not even a placeholder. | FR-3.2, Q13 |
 | **Star** | A marker an owner puts on an item to show it's important to them. Any number of items can be starred. Visible to everyone who can see the item. | FR-3.5 |
 | **Item status** | Where an item is in its lifecycle: `active`, `deleted` or `archived`. See C1. | FR-7 |
-| **Delete (soft delete)** | The owner removes an item from the active list. It goes to the Deleted section, greyed out, for up to **90 days**. Other members see it flagged **"Deleted by owner"** and can't claim it. Any claim on it stays. | FR-7.1 |
+| **Delete (soft delete)** | The owner removes an item from the active list. It goes to the **Removed** section, greyed out, and stays there until the owner restores it or deletes it forever (no time limit, G55). Other members see it flagged **"Deleted by owner"** and can't claim it. Any claim on it stays. | FR-7.1 |
 | **Restore (item)** | Moving a soft-deleted item back to the active list. Any claim on it is kept, and the surprise rule still applies. | FR-7.1 |
-| **Permanent delete** | Removing an item for good, either because the owner chooses to or automatically after 90 days in Deleted. It disappears for everyone. Can't be undone. | FR-7.2 |
+| **Permanent delete** | Removing an item for good, only when the owner chooses "Delete forever" (nothing is deleted automatically, G55). It disappears for everyone. Can't be undone. | FR-7.2 |
 | **Tombstone** | What a claimer keeps after an item they'd claimed is permanently deleted: the item's title and the recipient's name, marked *"No longer on <name>'s list"*. The claimer can dismiss it. | FR-7.2 |
 | **Archive** | The admin moves every current item in all of a group's lists, including deleted ones, into the read-only, unclaimable Archived section. Lists stay in place for new items. Admin only in v1. | FR-7.3 |
 | **Archive batch** | The record of one archive: its date, who ran it, and each item's state beforehand. Used to restore the archive. | FR-7.3 |
@@ -223,7 +223,7 @@ These are **logical** fields, meaning the information we need to capture, not th
 | `visible_to` | list of refs → Member | If `specific_members` | User | **Owner only** | At least one joined member, never the owner. Other viewers aren't told who else can see the item. | FR-3.2, Q13 |
 | `starred` | boolean | Yes | User | Viewers of the item | Default false. | FR-3.5 |
 | `status` | enum | Yes | System | Viewers of the item | `active`, `deleted` or `archived`. See C1. | FR-7 |
-| `deleted_at` | timestamp | When deleted | System | Owner | Starts the 90-day countdown. | FR-7.1 |
+| `deleted_at` | timestamp | When removed | System | Owner | When the owner removed it. No countdown (G55). | FR-7.1 |
 | `archive_batch_id` | ref → Archive batch | When archived | System | Internal | | FR-7.3 |
 | `readded_from_item_id` | ref → Item | No | System | Internal | Set on an item copied by Re-add. Lets us spot duplicates after Restore archive. | FR-7.4 |
 | `created_at` | timestamp | Yes | System | Viewers of the item | | |
@@ -292,7 +292,7 @@ The auto-fill experiment (PR-002) will confirm which detail fields matter for ea
 | `group_id` | ref → Group | Yes | System | Admin | | |
 | `archived_at` / `archived_by` | timestamp / ref → Admin | Yes | System | Admin | Members see the date as "Archived <date>". | FR-7.3 |
 | `restored_at` / `restored_by` | timestamp / ref → Admin | No | System | Admin | Empty until the batch is restored. | FR-7.4 |
-| *Per item, recorded at archive time:* `item_id`, `prior_status` (`active` or `deleted`), `deleted_days_remaining` | | Yes | System | Internal | Restore archive puts each item back to its `prior_status`. `deleted_days_remaining` freezes the 90-day countdown while archived. It's stored here rather than on the item (schema §3.5). | FR-7.4 |
+| *Per item, recorded at archive time:* `item_id`, `prior_status` (`active` or `deleted`), `deleted_days_remaining` *(not needed since G55: no countdown)* | | Yes | System | Internal | Restore archive puts each item back to its `prior_status`. `deleted_days_remaining` freezes the 90-day countdown while archived. It's stored here rather than on the item (schema §3.5). | FR-7.4 |
 
 ## B10. Settings and admin
 
@@ -345,7 +345,7 @@ One row per comment left with the dev comment tool (`review_comments`, migration
 
 ### C1. Item status
 ```
-            delete                 permanent delete (owner, or 90 days)
+            remove                 delete forever (owner only, G55)
   active ──────────► deleted ─────────────────────────────► (gone; claimer gets a tombstone if claimed)
      ▲    ◄──────────    │
      │     restore       │
@@ -475,5 +475,7 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G50 | How fresh the tabs are | **TPM, 2026-12-02:** your own changes instantly (saved on the server); the latest on every tab switch; everyone else's changes within 5 seconds. Nothing is pre-filled. Live push stays in backlog B-005. |
 | G51 | Item fields | **TPM, 2026-12-02:** "What is it?" (required) is the item's name everywhere; the link is optional and shown on every view of the item, clickable for others; "Describe it" is one optional box replacing the separate description and notes (stored as `items.notes`). |
 | G52 | Order of items | **TPM, 2026-12-02:** starred first, then newest first, on My list and for each person on Everyone. No manual reordering in v1. |
-| G53 | Remove / restore / delete forever | **TPM, 2026-12-02:** all in this step, including the 90-day nightly clean-up and what others see ("Removed by [Name]"; "No longer on [Name's] list" notes). |
+| G53 | Remove / restore / delete forever | **TPM, 2026-12-02:** all in this step, with what others see ("Removed by [Name]"; "No longer on [Name's] list" notes). |
+| G54 | Typing a price | **TPM, 2026-12-02:** backlog (B-020). Prices come with auto-fill (PR-002) or B-020 later. |
+| G55 | Automatic deletion | **TPM, 2026-12-02:** none. Items persist; removed items stay in Removed until restored or deleted forever by the owner. Data clean-up happens when a group expires (later feature, B-010). Replaces the 90-day rule (FR-7.1, FR-7.2, NFR-10). |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

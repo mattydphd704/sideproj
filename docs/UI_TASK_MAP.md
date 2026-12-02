@@ -96,7 +96,7 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | T-23 | Choose who can see an item | FR-3.2 | Occasional | Inside the item form | "Everyone" or "Only these people" saved |
 | T-24 | Star or unstar an item | FR-3.5 | Frequent | The star on an item card | Star shown to everyone who can see the item |
 | T-25 | Edit an item | FR-3.3 | Occasional | Item card → "Edit" | Changes saved (claimers see "Updated") |
-| T-26 | Delete an item | FR-7.1 | Occasional | Item card → "Delete" | Item moves to the "Deleted" section for 90 days |
+| T-26 | Delete an item | FR-7.1 | Occasional | Item card → "Delete" | Item moves to the "Removed" section until restored or deleted forever (G55); was "for 90 days |
 | T-27 | Restore a deleted item | FR-7.1 | Rare | "Deleted" section | Item back on my list |
 | T-28 | Delete an item for good | FR-7.2 | Rare | "Deleted" section | Item gone, after a confirmation |
 | T-29 | Re-add an archived item | FR-7.3, Q30 | Occasional | "Archived" section | A fresh copy on my list |
@@ -142,7 +142,7 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | S-02 | Too many wrong PINs | "Locked for 15 minutes" message with a countdown |
 | S-03 | Too many attempts from one network | "Too many attempts, wait a few minutes" |
 | S-04 | Browser forgot who they are (cookies cleared) | Home screen, with "I've been here before" shown prominently |
-| S-05 | An item reaches 90 days in Deleted | It disappears; claimers see "No longer on the list" |
+| S-05 | *(Withdrawn by G55: nothing is deleted automatically.)* | — |
 | S-06 | No internet connection | "You're offline. Changes will need a connection." |
 | S-07 | Something unexpected went wrong | "Something went wrong. Please try again." |
 
@@ -188,7 +188,7 @@ flowchart TD
   T32 -->|Someone was faster| T34[T-34 Already claimed]
 
   mylist --> T20[T-20/21 Add item] --> T22[T-22 Check auto-filled details] --> mylist
-  mylist --> T26[T-26 Delete] --> deleted[Deleted section, 90 days]
+  mylist --> T26[T-26 Remove] --> deleted[Removed section, until restored or deleted forever]
   deleted --> T27[T-27 Restore] --> mylist
   deleted --> T28[T-28 Delete for good]
 
@@ -289,7 +289,7 @@ The glossary uses precise internal terms such as "claim" and "Giver's choice". O
 | L8 | Giver's choice (mode) | **"Something like this"** · "Giver's choice" · "Ideas" | Explains itself |
 | L9 | Purchased | **"Bought"** · "Purchased" | Shorter; fits a switch |
 | L10 | Star | **"Really want"** (tooltip on the ★) · "Favourite" · "Top pick" | Says why it's starred |
-| L11 | Soft delete | **"Remove"** (and the section is "Removed, can be restored for 90 days") · "Delete" | "Delete" sounds final; "Remove" fits something that can be undone |
+| L11 | Soft delete | **"Remove"** (and the section is "Removed (you can restore these any time)" since G55; was "…for 90 days") · "Delete" | "Delete" sounds final; "Remove" fits something that can be undone |
 | L12 | Permanent delete | **"Delete forever"** · "Permanently delete" | Clear that it can't be undone |
 | L13 | Archive (members see) | **"Last season"** · "Archived" · "Past items" | Friendlier, and matches how archive will be used (between holidays) |
 | L14 | Group code | **"Group code"** · "Invite code" | Matches the glossary |
