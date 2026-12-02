@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **prod-push1 deployed (2026-12-02):** the MVP (M1–M16) is live at giftlist-prod.mcjdonovan.workers.dev, starting empty, Comment tool off. New: `wrangler.prod.jsonc`, `npm run deploy:prod` with a go-ahead guard (`scripts/prod-guard.mjs`), test REL-12, `npm run admin -- --env prod`. Gate and deploy log in docs/RELEASES.md.
+
 ### Review and sign-off process written up, and packaged as a skill (2026-12-02, TPM request)
 - **docs/REVIEW_PROCESS.md:** the loop (map → approve → build → prototype → dev → release), the gates, and the **real-time tracking** at each stage (prototype flags and scenario results in a shared store with Re-check; dev Comment tool with open → re-check → confirmed and audited resolutions; release gate). Linked from TEST_PLAN §1 as part of the test approach, and from the handbook.
 - **Skill `ui-review-signoff`** (`.claude/skills/ui-review-signoff/`), for other projects: SKILL.md, references for each phase including **how to build the interactive review page and the in-app Comment tool**, templates (interaction map, scenario card, review round, releases), and this project's working code as examples.

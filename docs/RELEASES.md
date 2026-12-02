@@ -11,20 +11,20 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 
 | Item | What | On dev | On prod |
 |---|---|---|---|
-| M1 | Getting in: Home, invite links, Join, PINs, hint, lockout, Start a group, Waiting, Declined | ✅ | prod-push1 (proposed) |
-| M2 | Prod joining rule (server-enforced) | ✅ | prod-push1 (proposed) |
-| M3 | Several groups per browser, switcher, Invite, People | ✅ | prod-push1 (proposed) |
-| M4 | Admin protocol (no screens) | ✅ | prod-push1 (proposed) |
-| M13 | Security and safety (PIN hashing, lockout, rate limits, CSRF, fail-closed secrets) | ✅ | prod-push1 (proposed) |
-| M14 | Phone-first, accessible layout, light and dark | ✅ | prod-push1 (proposed) |
-| G57 | Brand theme (teal, Fraunces, pill buttons) incl. review rounds P4 | ✅ | prod-push1 (proposed) |
-| M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | prod-push1 (planned) |
-| M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | prod-push1 (planned) |
+| M1 | Getting in: Home, invite links, Join, PINs, hint, lockout, Start a group, Waiting, Declined | ✅ | ✅ prod-push1 (2026-12-02) |
+| M2 | Prod joining rule (server-enforced) | ✅ | ✅ prod-push1 (2026-12-02) |
+| M3 | Several groups per browser, switcher, Invite, People | ✅ | ✅ prod-push1 (2026-12-02) |
+| M4 | Admin protocol (no screens) | ✅ | ✅ prod-push1 (2026-12-02) |
+| M13 | Security and safety (PIN hashing, lockout, rate limits, CSRF, fail-closed secrets) | ✅ | ✅ prod-push1 (2026-12-02) |
+| M14 | Phone-first, accessible layout, light and dark | ✅ | ✅ prod-push1 (2026-12-02) |
+| G57 | Brand theme (teal, Fraunces, pill buttons) incl. review rounds P4 | ✅ | ✅ prod-push1 (2026-12-02) |
+| M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | ✅ prod-push1 (2026-12-02) |
+| M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | ✅ prod-push1 (2026-12-02) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
 
 ## 2. prod-push1
 
-**Status:** IN BUILD (2026-12-02). The TPM asked to push the MVP as defined so far, then decided (PP1-1) to **build My list, Everyone and My claims for real first**, so prod-push1 carries working lists. Not deployed.
+**Status:** DEPLOYED (2026-12-02, version `72cdd0ba`). Gate closed: every item ✅ except REL-03 (waived, PP1-2). Was IN BUILD (2026-12-02). The TPM asked to push the MVP as defined so far, then decided (PP1-1) to **build My list, Everyone and My claims for real first**, so prod-push1 carries working lists.
 
 ### 2.1 Scope
 Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTERACTION_MAPS §3–§6, approved by the TPM on 2026-12-02 with PP1-1). The dev preview screens and samples are replaced by the real screens and never go to prod.
@@ -35,13 +35,13 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | REL-01 tests and audit | ✅ `npm run verify` PASS | — |
 | REL-02 UAT sign-off | ✅ TPM, 2026-12-02: screen review done (prototype SC-20 to SC-37 and dev); SC-38 to SC-43 (§7) signed off the same day | — |
 | REL-03 Workers Paid ($5/mo, ADR-02) | ⚠️ **Waived for push1** by the TPM (PP1-2, 2026-12-02) | Revisit for push2 |
-| REL-04 prod secrets | ⏳ | New `PIN_PEPPER` (engineer generates; never shown) and a new prod `ADMIN_KEY` (TPM creates, AR-07) |
+| REL-04 prod secrets | ✅ 2026-12-02: new `PIN_PEPPER` (generated, never shown); new prod `ADMIN_KEY` set by the TPM on the Worker and as this environment's network secret | — |
 | REL-05 export and restore tested | ✅ 2026-12-02: dev export restored into a scratch database with `scripts/restore-data.mjs`, every table's count matches (DEV_ENVIRONMENT.md "Restore procedure") | — |
 | REL-06 prod go-ahead (AR-07) | ✅ TPM, 2026-12-02: go ahead for prod-push1, scope = dev at commit `647a0bc` (M1–M16, Comment tool off, start empty) | — |
 | REL-07 data checkpoint | ✅ TPM, 2026-12-02: start prod empty (PP1-4) | — |
 | REL-08 no open comments | ✅ 2026-12-02: all 20 dev comments confirmed by the TPM, none open or waiting | — |
-| REL-09 test workarounds | ✅ 2026-12-02: PR-004 Change my PIN after the MVP (B-023); PR-005 after (B-026); PR-006 Sign out built (§7.3); PR-007 and the default PIN are refused by the prod server (G47, ADM-21) | Confirm live after deploy (REL-10) |
-| REL-10 prod joining rule | ✅ in code (ADM-21) | Checked live after deploy |
+| REL-09 test workarounds | ✅ 2026-12-02 (Comment tool 404 live on prod): PR-004 Change my PIN after the MVP (B-023); PR-005 after (B-026); PR-006 Sign out built (§7.3); PR-007 and the default PIN are refused by the prod server (G47, ADM-21) | — |
+| REL-10 prod joining rule | ✅ in code (ADM-21); ✅ live 2026-12-02 | — |
 | REL-11 MVP complete | ✅ M1–M16 built and on dev; MVP-Q1–Q6 all decided (2026-12-02) | — |
 | REL-12 prod config safe | ✅ 2026-12-02: `wrangler.prod.jsonc` + deploy guard + test (TEST_PLAN REL-12) | — |
 
@@ -64,10 +64,10 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | 1. D1 `giftlist-prod` created (`22d8c220-…`), migrations 0001–0008 applied | ✅ empty database |
 | 2. `PIN_PEPPER` generated and uploaded with the deploy (`secret_text`; never shown, temp file deleted) | ✅ |
 | 2. Prod `ADMIN_KEY`: network secret saved on this environment for the prod host | ✅ |
-| 2. Prod `ADMIN_KEY` on the Worker (TPM, dashboard) | ⏳ admin answers 503 until set |
+| 2. Prod `ADMIN_KEY` on the Worker (TPM, dashboard) | ✅ admin answers (no groups, no requests) |
 | 3. Deploy `PROD_GO_AHEAD=prod-push1` (guard passed), version `72cdd0ba`, https://giftlist-prod.mcjdonovan.workers.dev | ✅ |
 | 4. Live: health 200 env prod; `/` and `/j/<code>` serve the app; Comment tool 404 (REL-09); unknown API JSON 404 | ✅ |
-| 4. Live: admin lists no groups; joined/default-PIN plan refused (REL-10) | ⏳ needs the Worker key |
+| 4. Live: admin lists no groups or requests; a joined/default-PIN plan is refused with the G47 message and nothing is stored (no change sets) (REL-10) | ✅ |
 
 **Prod steps, once REL-06 is ✅** (each logged here with time and result):
 1. Create D1 `giftlist-prod`; put its id in `wrangler.prod.jsonc`; apply migrations 0001–0008 to it (empty database, nothing to back up).
@@ -79,3 +79,8 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 **Dev, for this push's scope:** 2026-12-02 MVP lists deployed to dev (commit `92ca545`, version `9cb0123c`, migration 0006), after a database export. See DEV_ENVIRONMENT.md.
 
 **Dev:** 2026-12-02 §7 additions (M15, M16) deployed (commit `e4cf52e`, version `2c63f495`, migrations 0007 and 0008), after a database export.
+
+### 2.5 Retro
+- **Went well:** the gate caught every open item before deploy; the deploy guard and REL-12 make a prod deploy impossible without a recorded go-ahead; secrets were never shown or stored.
+- **Watch:** Workers Free limits (PP1-2 waiver) once real use starts; revisit Workers Paid for push2.
+- **Next:** dev keeps moving (B-027 PIN recovery by email/link is top of the backlog). The next prod push starts as `prod-push2` with its own scope and gate.

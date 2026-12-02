@@ -45,6 +45,7 @@ This is how the admin (the TPM) **reviews, approves and builds groups and the pe
 - Every `/api/admin/*` call needs the header **`X-Admin-Key`**, matching the Worker secret **`ADMIN_KEY`**. Each environment has its own key.
 - Wrong or missing key → `401 admin_unauthorized`. **10 wrong keys from one network in 15 minutes** block that network for the rest of the window (`429`), even with the right key.
 - **On dev, the key never touches this session's machine.** The TPM saves it twice: as the `ADMIN_KEY` secret on the `giftlist-dev` Worker, and as a network secret on the `sideproj` cloud environment for host `giftlist-dev.mcjdonovan.workers.dev`, header `X-Admin-Key`. The session's proxy adds the header to requests to that host. The key is never in the repo, the chat or a command line. (AR-09)
+- **On prod** the same arrangement holds with its own key (set 2026-12-02, REL-04): the `ADMIN_KEY` secret on `giftlist-prod` and a network secret for `giftlist-prod.mcjdonovan.workers.dev`. Use `npm run admin -- --env prod …`.
 - Locally, the key comes from `.dev.vars` (`ADMIN_KEY`, see `.dev.vars.example`); it's a placeholder, not a secret.
 - The key is compared by hashing both sides (constant time) and is never logged.
 - Admin calls also send `X-Giftlist-Client: 1`, like every other request that changes data (CSRF rule, architecture §6.1).
