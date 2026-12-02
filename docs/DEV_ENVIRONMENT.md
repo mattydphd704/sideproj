@@ -139,3 +139,12 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | 7 test people removed from Christmas List BETA (change set `2026-12-02-clear-test-people`, plan approved by the TPM); each had 0 items, claims and devices; only Matt D remains | ✅ |
 | Preview sample lists switched off in the dev build (GRP-08); deployed version `ee5d5cac-7e7e-4e60-88f7-1b2cd173bec9`, `/api/health` ok | ✅ |
 | Review comments kept (2 waiting for the TPM's re-check, 18 confirmed); to be cleared only once all are confirmed and the TPM asks | — |
+
+## MVP lists deploy (2026-12-02, commit `92ca545`)
+| Check | Result |
+|---|---|
+| Dev database exported before the migration (outside the repo, G38) | ✅ |
+| Migration 0006 (`items.private_for_member_id`) applied to the remote D1; existing rows untouched | ✅ |
+| Deployed version `9cb0123c-6ed2-4f00-9ae8-734bf18374e8`; `/api/health` ok; Christmas List BETA intact (Matt D) | ✅ |
+| List endpoints answer 404 without the group's cookie (no data to strangers) | ✅ |
+| Real use with the TPM's own group: left to the TPM (no test rows written into real data, G38) | ⏳ |
