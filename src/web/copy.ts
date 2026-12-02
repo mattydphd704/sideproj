@@ -247,6 +247,16 @@ export const COPY = {
   "C-BUY-14": "e.g. https://www.store.com/item",
   "C-BUY-15": "e.g. 112-4455667",
   "C-BUY-16": "e.g. 24.99",
+  // Section 2, My list: added for the real build (draft, UI_INTERACTION_MAPS §3)
+  "C-ITEM-34": "That link doesn't look right. Paste the full address, starting with https://",
+  "C-ITEM-35": "\"Something like this\" can have up to 5 links.",
+  "C-ITEM-36": "{name} can't be chosen any more. Pick someone else.",
+  "C-ITEM-37": "This item was changed somewhere else. Here's the latest version.",
+  "C-ITEM-38": "Saving…",
+  "C-LIST-25": "Couldn't load your list. Check your connection and try again.",
+  "C-LIST-26": "Try again",
+  "C-LIST-27": "No one else can see this. Edit it to choose who can.",
+  "C-LIST-28": "This item can't be restored any more.",
 } as const;
 
 export type CopyId = keyof typeof COPY;

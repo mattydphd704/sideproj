@@ -555,6 +555,133 @@ These are added to TEST_PLAN.md when the section is approved.
 
 ---
 
+# Section 2 final: My list, built for real (T-20 to T-28; numbered §3.x)
+
+| | |
+|---|---|
+| **Status** | **DRAFT v0.1 for TPM approval** (2026-12-02). No code until approved. |
+| **From** | The preview screens as reviewed and confirmed in rounds P1–P3 (§2.0a–§2.0c), brief FR-3 and FR-7.1/7.2, glossary B5–B6 and Part D, schema §3.5–§3.7 |
+| **Tasks** | T-20 add "this exact item", T-21 add "something like this", T-22 link details, T-23 who can see it, T-24 star, T-25 edit, T-26 remove, T-27 restore, T-28 delete forever. *(T-29 re-add from Last season comes with archive, Section 4.)* |
+
+## 3.0 What this section delivers, and what it doesn't
+| In | Not in (and why) |
+|---|---|
+| Your **real** list, saved on the server: add, edit, star, choose who can see each item, remove (90 days), restore, delete forever | **Photos** (after v1, B-019) — the preview's "Add a photo" goes away when this ships |
+| Link handling: site name shown, picture placeholder until auto-fill | **Auto-fill** of name, price and picture from links (PR-002, needs AR-03 and a spike) |
+| The **nightly clean-up** that deletes items 90 days after removal (NFR-10) | **Claims, Everyone, My claims for real** — Section 3. Until then they stay preview screens (G49) |
+| Prototype scenarios for every step, then dev with the Comment button | **Last season / Re-add** — needs archive (Section 4); the section appears automatically once an archive exists |
+
+## 3.1 Rules for every group screen (GR-9 to GR-14)
+Carried over from the reviewed preview so all later sections look and behave the same.
+| Rule | What it means |
+|---|---|
+| **GR-9 Items are blocks** | Each item is its own bordered block: picture spot, **bold name** (a heading), details, then its actions in a separate strip below (P2-5). |
+| **GR-10 Pop-ups** | Forms (Add / Edit) slide up from the bottom; item details and confirmations sit in the middle (P1-2). Each has a title, Close, and Escape closes it. |
+| **GR-11 Confirm what can't be undone, or what loses something** | Remove, Delete forever, and (later) stopping a bought claim ask first, with buttons that say exactly what happens (P2-4). |
+| **GR-12 Problems** | As GR-3: field problems in red under the field when you leave it or press Save; nothing is sent until they're fixed; server problems shown under the field they're about; anything unexpected as a toast (C-ERR-SERVER). |
+| **GR-13 Instant, then saved** | Starring and the like update on screen straight away and save in the background; if saving fails the change is undone with a toast. Moves between groups of items glide (P3-6). |
+| **GR-14 Names** | People's names read correctly in the possessive ("Christina & Kids' list", P1-5). |
+
+## 3.2 My list (`/g/<id>`, the default tab)
+```
+┌────────────────────────────────────┐
+│ [Your groups ▾ Christmas List] [Invite] │
+│ Signed in as Matt D       People (8)    │
+│ My list                   [+ Add item]  │  ← C-LIST-01, C-LIST-02
+│ ┌ item block ────────────────────────┐ │
+│ │ [pic]  ★ Griddle                    │ │  ← picture spot (C-ITEM-27), bold name
+│ │        Something like this ·         │ │  ← C-ITEM-06 · C-LIST-06 / C-LIST-07
+│ │        Everyone can see this         │ │
+│ │        Notes…                        │ │
+│ ├─────────────────────────────────────┤ │
+│ │ [Edit] [Remove]          [★ Really want] │  ← C-LIST-08, C-LIST-09, C-LIST-05
+│ └─────────────────────────────────────┘ │
+│ ▸ Removed (can be restored for 90 days)  │  ← C-LIST-10; each: "n days left", Restore, Delete forever
+│ ▸ Last season                            │  ← C-LIST-13 (only once an archive exists)
+└────────────────────────────────────┘
+```
+- **Empty list:** C-LIST-03, C-LIST-04 and Add item (first visit after joining lands here, UI_TASK_MAP §5).
+- **Order:** starred items first, then newest first (**G51**).
+- **No claim information, ever** (FR-3.4): nothing on this screen says whether an item is claimed.
+- **Nobody else can see it** (G13): if every person an item was shared with has left, it shows C-LIST-27.
+- **Loading:** grey placeholder blocks; if the list can't load: C-LIST-25 with Try again (C-LIST-26).
+
+## 3.3 Add item / Edit item (sheet)
+| Field | Rules | Wording |
+|---|---|---|
+| **Type** | "This exact item" (default) or "Something like this", each with its explanation | C-ITEM-05 to 08 |
+| **What is it?** | Required, 1–100 characters (G6) | C-ITEM-03, 04, 23 |
+| **Link(s)** | Exact: **one** link. Something like this: **up to 5** ("Add another link"). Must be a full web address (`https://…`; `http://` is accepted, G17). The site name is shown on the item | C-ITEM-09 to 11, 22, 34, 35 |
+| **Or describe it** | Shown **only when there's no link** (either a link or a description, **G50**); up to 500 characters (G11) | C-ITEM-12, 26 |
+| **Notes** | Optional, up to 500 characters (G7) | C-ITEM-13, 14 |
+| **Who can see this?** | Everyone in the group (default), or **only these people**: tick-boxes for joined people other than you (FR-5.8); at least one | C-ITEM-15 to 17, 24, 36 |
+| **Really want** | Star (FR-3.5) | C-ITEM-18 |
+| **Save** | "Saving…" while sending; toast "Item added" / "Changes saved"; back to My list | C-ITEM-19 to 21, 38 |
+| *(Edit only)* | Note that people getting it will see it changed | C-ITEM-25 |
+
+**Edit** opens with the item's current values. If someone else changed it in the meantime (another device), C-ITEM-37 and the latest version are shown.
+
+## 3.4 Remove, restore, delete forever (FR-7.1, FR-7.2)
+| Action | Where | Confirmation | Result |
+|---|---|---|---|
+| **Remove** | Item's action strip | C-LIST-15, C-LIST-16 | Moves to Removed for 90 days; toast C-LIST-20 |
+| **Restore** | Removed section | none | Back on the list; toast C-LIST-21. Past 90 days: C-LIST-28 |
+| **Delete forever** | Removed section | C-LIST-17, C-LIST-18 | Gone for good; toast C-LIST-22. (Claimers' notes arrive with Section 3.) |
+| **Nightly clean-up** | Server, 03:17 UTC | — | Items removed more than 90 days ago are deleted for good (NFR-10); idempotent |
+
+## 3.5 API and errors
+All need the member cookie for the group (M) and the CSRF header for changes. Every change bumps the group's version (refresh, ADR-07). The owner's view never contains claim information (FR-3.4, VIS-01).
+| Step | Call | Result | What you see |
+|---|---|---|---|
+| Open My list | `GET /api/groups/:gid/my-items` | 200: active, removed (with days left) and archived items, each with links, who can see it, star | The list |
+| | | 404 (not a member) | Back to Home |
+| Save new | `POST /api/groups/:gid/items {title, mode, links[], description?, notes?, visibility, visibleTo[], starred}` | 201 | Toast C-ITEM-20 |
+| | | 400 `validation` (with the field) | Under that field (C-ITEM-23/24/26/34/35/36) |
+| Save edit | `PATCH /api/items/:id {…same…}` | 200 / 400 / 404 (not yours: same as missing) | Toast C-ITEM-21 / field errors |
+| | | 409 `item_changed` (`If-Match` version stale) | C-ITEM-37 and the latest version |
+| Star | `PATCH /api/items/:id {starred}` | 200 | Instant; undone with C-ERR-SERVER on failure (GR-13) |
+| Remove | `POST /api/items/:id/remove` | 200 / 409 (not on the list) | Toast C-LIST-20 |
+| Restore | `POST /api/items/:id/restore` | 200 / 409 `too_late` | Toast C-LIST-21 / C-LIST-28 |
+| Delete forever | `DELETE /api/items/:id` (removed items only) | 200 / 409 (not removed) | Toast C-LIST-22 |
+| Any | — | offline / unexpected | C-ERR-OFFLINE / C-ERR-SERVER |
+
+## 3.6 Accessibility
+Item names are headings (h3) so screen readers can jump between items; the star is a toggle button with "Really want" and its pressed state; tick-boxes for people are real checkboxes with their names; errors are linked to fields (`aria-describedby`) and announced; focus goes to the first field with a problem; every action works by keyboard; 44 px targets; no sideways scroll at 360 px (NFR-1).
+
+## 3.7 Prototype scenarios (added to the clickable prototype, same Smith Family data, GR-8)
+| Scenario | Who / how | Expected outcome |
+|---|---|---|
+| SC-20 | Sam adds a first item, "this exact item" with a link | Item on My list with the site name; "Item added" |
+| SC-21 | Sam adds "something like this" with 3 links | Item shows the type; 3 links kept |
+| SC-22 | Sam adds an item only Jo and Alex can see | "Only Alex and Jo can see this" |
+| SC-23 | Sam stars and unstars items | Starred items move to the top |
+| SC-24 | Sam edits an item's title and who can see it | "Changes saved"; new values shown |
+| SC-25 | Sam removes an item, then restores it | Removed section with "90 days left", then back on the list |
+| SC-26 | Sam deletes a removed item forever | Gone, after the confirmation |
+| SC-27 | Sam makes every mistake: no title, bad link, "only these people" with nobody | Each problem shown under its field; nothing saved |
+
+## 3.8 Tests
+Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §2.5, §2.6), plus:
+| ID | Test |
+|---|---|
+| ITM-09 | My list order: starred first, then newest (G51) |
+| ITM-10 | Remove → restore within 90 days; restore after 90 days refused; delete forever only from Removed |
+| ITM-11 | Nightly clean-up deletes items removed over 90 days ago, keeps archived ones, and running it twice changes nothing (NFR-10, LIF-04 to 06) |
+| ITM-12 | Link rules: exact = one link or a description; something like this = up to 5 links or a description; bad addresses refused (G50, G17) |
+| ITM-13 | Every change bumps the group version |
+| UI-25 to UI-30 | Browser: SC-20 to SC-27 end to end on phone and desktop; wording sync (UI-13) |
+
+## 3.9 Decisions needed from the TPM
+| # | Point | Recommendation |
+|---|---|---|
+| G49 | When My list ships for real, what happens to the preview? | **My list uses real data; Everyone and My claims stay preview screens** (sample data) until Section 3 is built. Your real items become visible to others in Section 3. |
+| G50 | A link **and** a description on the same item? | **Either/or:** a link, or a description when there's no link (matches the brief and the database). The description box appears only when the link is empty. |
+| G51 | Order of My list | **Starred first, then newest first.** (Drag-to-reorder: backlog if wanted.) |
+| G52 | Do remove / restore / delete forever and the 90-day nightly clean-up ship now? | **Yes, with My list** (the owner's side). What claimers see for removed items comes with Section 3. |
+| G53 | Typing a price yourself | **Not in Section 2.** Prices come with auto-fill from links (PR-002); a manual price can be added later if wanted. |
+
+---
+
 # Sections 2–4: Inside a group, as PREVIEW screens (T-10 to T-40)
 
 ## 2.0 What these are *(TPM, 2026-12-01)*
@@ -798,3 +925,16 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-BUY-14 | Placeholder (example only, TPM comment P2) | e.g. https://www.store.com/item |
 | C-BUY-15 | Placeholder | e.g. 112-4455667 |
 | C-BUY-16 | Placeholder | e.g. 24.99 |
+
+### Section 2, My list: added for the real build (draft, UI_INTERACTION_MAPS §3)
+| ID | Element | Text |
+|---|---|---|
+| C-ITEM-34 | Error: link isn't a web address | That link doesn't look right. Paste the full address, starting with https:// |
+| C-ITEM-35 | Error: too many links (server check; the form stops at 5) | "Something like this" can have up to 5 links. |
+| C-ITEM-36 | Error: someone chosen can't be chosen any more | {name} can't be chosen any more. Pick someone else. |
+| C-ITEM-37 | Item changed elsewhere (409) | This item was changed somewhere else. Here's the latest version. |
+| C-ITEM-38 | Save button while saving | Saving… |
+| C-LIST-25 | List didn't load | Couldn't load your list. Check your connection and try again. |
+| C-LIST-26 | Button | Try again |
+| C-LIST-27 | Item nobody else can see (G13) | No one else can see this. Edit it to choose who can. |
+| C-LIST-28 | Toast: restore too late (past 90 days) | This item can't be restored any more. |
