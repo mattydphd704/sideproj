@@ -37,7 +37,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | REL-03 Workers Paid ($5/mo, ADR-02) | ⚠️ **Waived for push1** by the TPM (PP1-2, 2026-12-02) | Revisit for push2 |
 | REL-04 prod secrets | ⏳ | New `PIN_PEPPER` (engineer generates; never shown) and a new prod `ADMIN_KEY` (TPM creates, AR-07) |
 | REL-05 export and restore tested | ✅ 2026-12-02: dev export restored into a scratch database with `scripts/restore-data.mjs`, every table's count matches (DEV_ENVIRONMENT.md "Restore procedure") | — |
-| REL-06 prod go-ahead (AR-07) | ⏳ | TPM, for this exact scope |
+| REL-06 prod go-ahead (AR-07) | ✅ TPM, 2026-12-02: go ahead for prod-push1, scope = dev at commit `647a0bc` (M1–M16, Comment tool off, start empty) | — |
 | REL-07 data checkpoint | ✅ TPM, 2026-12-02: start prod empty (PP1-4) | — |
 | REL-08 no open comments | ✅ 2026-12-02: all 20 dev comments confirmed by the TPM, none open or waiting | — |
 | REL-09 test workarounds | ✅ 2026-12-02: PR-004 Change my PIN after the MVP (B-023); PR-005 after (B-026); PR-006 Sign out built (§7.3); PR-007 and the default PIN are refused by the prod server (G47, ADM-21) | Confirm live after deploy (REL-10) |
@@ -58,7 +58,16 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | PP1-8 | MVP-Q6 (B-026): testing as others | After | **TPM, 2026-12-02: after the MVP.** All MVP-Q1 to Q6 now decided. |
 
 ### 2.4 Deploy log
-*(prod: empty until approved)*
+**Prod, 2026-12-02 (go-ahead REL-06):**
+| Step | Result |
+|---|---|
+| 1. D1 `giftlist-prod` created (`22d8c220-…`), migrations 0001–0008 applied | ✅ empty database |
+| 2. `PIN_PEPPER` generated and uploaded with the deploy (`secret_text`; never shown, temp file deleted) | ✅ |
+| 2. Prod `ADMIN_KEY`: network secret saved on this environment for the prod host | ✅ |
+| 2. Prod `ADMIN_KEY` on the Worker (TPM, dashboard) | ⏳ admin answers 503 until set |
+| 3. Deploy `PROD_GO_AHEAD=prod-push1` (guard passed), version `72cdd0ba`, https://giftlist-prod.mcjdonovan.workers.dev | ✅ |
+| 4. Live: health 200 env prod; `/` and `/j/<code>` serve the app; Comment tool 404 (REL-09); unknown API JSON 404 | ✅ |
+| 4. Live: admin lists no groups; joined/default-PIN plan refused (REL-10) | ⏳ needs the Worker key |
 
 **Prod steps, once REL-06 is ✅** (each logged here with time and result):
 1. Create D1 `giftlist-prod`; put its id in `wrangler.prod.jsonc`; apply migrations 0001–0008 to it (empty database, nothing to back up).
