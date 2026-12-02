@@ -1,6 +1,6 @@
 // Thin API client. Adds the CSRF header (architecture §6.1) and turns errors into ApiError.
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public retryAfterSec = 0) {
+  constructor(public status: number, public code: string, message: string, public retryAfterSec = 0, public data: Record<string, unknown> = {}) {
     super(message);
   }
 }
@@ -20,9 +20,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   } catch {
     throw new ApiError(0, "offline", "offline");
   }
-  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string } & Record<string, unknown>;
   if (!res.ok) {
-    throw new ApiError(res.status, data.error ?? "server_error", data.message ?? "", Number(res.headers.get("retry-after") ?? 0));
+    throw new ApiError(res.status, data.error ?? "server_error", data.message ?? "", Number(res.headers.get("retry-after") ?? 0), data);
   }
   return data as T;
 }
@@ -42,6 +42,39 @@ export const api = {
     request<{ request: { id: string; status: string; groupName: string } }>("POST", "/api/group-requests", b),
   currentRequest: () => request<RequestStatus>("GET", "/api/group-requests/current"),
   members: (groupId: string) => request<Members>("GET", `/api/groups/${encodeURIComponent(groupId)}/members`),
+};
+
+// My list, Everyone and My claims (UI_INTERACTION_MAPS §3–§6). The server decides what each person may see.
+export type ItemBase = { id: string; title: string; mode: "exact" | "choice"; links: string[]; notes: string | null; starred: boolean; createdAt: number; updatedAt: number };
+export type MyItem = ItemBase & { visibility: "everyone" | "some"; visibleTo: string[]; nobodyElse: boolean; removedAt: number | null };
+export type MyItems = { version: number; items: MyItem[]; removed: MyItem[] };
+export type EveryoneItem = ItemBase & { offList: boolean; state: "available" | "mine" | "taken" | "removed"; by?: string };
+export type Everyone = { version: number; people: { id: string; displayName: string; items: EveryoneItem[] }[] };
+export type ClaimItem = ItemBase & { claimId: string; bought: boolean; offList: boolean; removed: boolean; updated: boolean };
+export type MyClaims = {
+  version: number;
+  people: { id: string; displayName: string; items: ClaimItem[]; count: number; bought: number; reminder: { mine: number; total: number } | null }[];
+  notes: { id: string; name: string; title: string }[];
+};
+export type ItemInput = { title: string; mode: "exact" | "choice"; links: string[]; notes: string; visibility: "everyone" | "some"; visibleTo: string[]; starred: boolean; expectedUpdatedAt?: number };
+const g = (id: string) => `/api/groups/${encodeURIComponent(id)}`;
+const i = (id: string) => `/api/items/${encodeURIComponent(id)}`;
+export const listsApi = {
+  version: (gid: string) => request<{ version: number }>("GET", `${g(gid)}/version`),
+  myItems: (gid: string) => request<MyItems>("GET", `${g(gid)}/my-items`),
+  everyone: (gid: string) => request<Everyone>("GET", `${g(gid)}/everyone`),
+  myClaims: (gid: string) => request<MyClaims>("GET", `${g(gid)}/my-claims`),
+  add: (gid: string, b: ItemInput) => request<{ item: { id: string } }>("POST", `${g(gid)}/items`, b),
+  edit: (id: string, b: ItemInput) => request<{ ok: true }>("PATCH", i(id), b),
+  star: (id: string, starred: boolean) => request<{ ok: true }>("PATCH", i(id), { starred }),
+  remove: (id: string) => request<{ ok: true }>("POST", `${i(id)}/remove`, {}),
+  restore: (id: string) => request<{ ok: true }>("POST", `${i(id)}/restore`, {}),
+  deleteForever: (id: string) => request<{ ok: true }>("DELETE", i(id)),
+  claim: (id: string, acknowledgeFairShare = false) => request<{ ok: true }>("POST", `${i(id)}/claim`, { acknowledgeFairShare }),
+  release: (id: string) => request<{ ok: true }>("DELETE", `${i(id)}/claim`),
+  setClaim: (claimId: string, b: { bought?: boolean; seenUpdate?: boolean }) => request<{ ok: true }>("PATCH", `/api/claims/${encodeURIComponent(claimId)}`, b),
+  offList: (gid: string, b: { recipientId: string; title: string; link?: string; notes?: string }) => request<{ item: { id: string } }>("POST", `${g(gid)}/offlist`, b),
+  dismissNote: (id: string) => request<{ ok: true }>("DELETE", `/api/tombstones/${encodeURIComponent(id)}`),
 };
 export type Members = {
   group: { id: string; name: string; currency: string; inviteUrl: string }; me: string;

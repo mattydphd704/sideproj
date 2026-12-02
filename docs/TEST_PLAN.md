@@ -155,70 +155,70 @@ npm run verify
 | ID-22 | After an admin PIN reset, recovery reports that the new PIN was set | G25 | ✅ |
 | CFG-01 | Without a proper PIN secret key, the API refuses to run (fails closed) | ADR-05 | ✅ |
 
-### 2.5 Items and links (ITM): 🟡
+### 2.5 Items and links (ITM): ✅ `test/api/lists.test.ts`, `test/e2e/group.spec.ts` (ITM-14)
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| ITM-01 | Exact product: 0 or 1 link (G51) | FR-3.1a | 🟡 |
-| ITM-02 | Giver's choice: 0–5 links; a 6th is rejected | FR-3.1a, G8 | 🟡 |
-| ITM-03 | API validation matches database limits (G1–G17) with friendly errors | Glossary Part E | 🟡 |
-| ITM-04 | Editing an item updates its "last changed" time (drives the updated flag) | FR-5.7 | 🟡 |
-| ITM-05 | Star and unstar, any number of items | FR-3.5 | 🟡 |
-| ITM-06 | "Specific members" only allows joined members other than the owner | FR-3.2, FR-5.8 | 🟡 |
-| ITM-07 | Item left with no viewers is visible only to its owner, with a note | G13 interim (B-014) | 🟡 |
-| ITM-08 | Only the owner can edit or delete an item | FR-3.3 | 🟡 |
-| ITM-09 | Item order: starred first, then newest, on My list and on Everyone (G52) | FR-3.5 | 🟡 |
-| ITM-10 | Remove → restore at any time; delete forever only from Removed; nothing deleted automatically (G55) | FR-7.1, FR-7.2 | 🟡 |
-| ITM-11 | *(Withdrawn by G55)* No automatic deletion: a removed item is still there after any time; the nightly job only clears rate-limit counters | NFR-10 | 🟡 |
-| ITM-12 | Link rules: links optional; exact up to 1, something like this up to 5; bad addresses refused; the link is in every item view, clickable for others | FR-3.1a, G51, G17 | 🟡 |
-| ITM-13 | Every item change bumps the group version (refresh) | FR-4.3, ADR-07 | 🟡 |
-| ITM-14 | **Freshness (G50):** a change by one member shows for another within 5 s while the tab is open, and at once on a tab switch; your own change shows instantly (browser test with two people) | FR-4.3 | 🟡 |
+| ITM-01 | Exact product: 0 or 1 link (G51) | FR-3.1a | ✅ |
+| ITM-02 | Giver's choice: 0–5 links; a 6th is rejected | FR-3.1a, G8 | ✅ |
+| ITM-03 | API validation matches database limits (G1–G17) with friendly errors | Glossary Part E | ✅ |
+| ITM-04 | Editing an item updates its "last changed" time (drives the updated flag) | FR-5.7 | ✅ |
+| ITM-05 | Star and unstar, any number of items | FR-3.5 | ✅ |
+| ITM-06 | "Specific members" only allows joined members other than the owner | FR-3.2, FR-5.8 | ✅ |
+| ITM-07 | Item left with no viewers is visible only to its owner, with a note | G13 interim (B-014) | ✅ |
+| ITM-08 | Only the owner can edit or delete an item | FR-3.3 | ✅ |
+| ITM-09 | Item order: starred first, then newest, on My list and on Everyone (G52) | FR-3.5 | ✅ |
+| ITM-10 | Remove → restore at any time; delete forever only from Removed; nothing deleted automatically (G55) | FR-7.1, FR-7.2 | ✅ |
+| ITM-11 | *(Withdrawn by G55)* No automatic deletion: a removed item is still there after any time; the nightly job only clears rate-limit counters | NFR-10 | ✅ |
+| ITM-12 | Link rules: links optional; exact up to 1, something like this up to 5; bad addresses refused; the link is in every item view, clickable for others | FR-3.1a, G51, G17 | ✅ |
+| ITM-13 | Every item change bumps the group version (refresh) | FR-4.3, ADR-07 | ✅ |
+| ITM-14 | **Freshness (G50):** a change by one member shows for another within 5 s while the tab is open, and at once on a tab switch; your own change shows instantly (browser test with two people) | FR-4.3 | ✅ |
 
-### 2.6 What each viewer sees (VIS): 🟡 **critical: success criteria 5 and 6**
+### 2.6 What each viewer sees (VIS): ✅ `test/api/lists.test.ts` (VIS-08 waits for archive, B-021) **critical: success criteria 5 and 6**; VIS-01 and VIS-02 checked against deliberate breaks
 One test for each cell of glossary Part D, for each viewer role.
 
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| VIS-01 | Owner never receives claim status, the claimer or purchased, for any item state | FR-3.4, NFR-5, SC-5 | 🟡 |
-| VIS-02 | Hidden members never receive the item, and no placeholder or count either | FR-3.2, Q13, SC-6 | 🟡 |
-| VIS-03 | Purchased is sent only to the claimer | FR-5.5, Q24 | 🟡 |
-| VIS-04 | Other members see "Claimed by <name>" and greyed out | FR-5.2 | 🟡 |
-| VIS-05 | Updated flag shows for the claimer after an edit, and clears once seen | FR-5.7 | 🟡 |
-| VIS-06 | Soft-deleted views: owner sees Deleted with Restore; others see "Deleted by owner" | FR-7.1 | 🟡 |
-| VIS-07 | Tombstone shown only to the claimer | FR-7.2 | 🟡 |
+| VIS-01 | Owner never receives claim status, the claimer or purchased, for any item state | FR-3.4, NFR-5, SC-5 | ✅ |
+| VIS-02 | Hidden members never receive the item, and no placeholder or count either | FR-3.2, Q13, SC-6 | ✅ |
+| VIS-03 | Purchased is sent only to the claimer | FR-5.5, Q24 | ✅ |
+| VIS-04 | Other members see "Claimed by <name>" and greyed out | FR-5.2 | ✅ |
+| VIS-05 | Updated flag shows for the claimer after an edit, and clears once seen | FR-5.7 | ✅ |
+| VIS-06 | Soft-deleted views: owner sees Deleted with Restore; others see "Deleted by owner" | FR-7.1 | ✅ |
+| VIS-07 | Tombstone shown only to the claimer | FR-7.2 | ✅ |
 | VIS-08 | Archived views for owner, claimer and others | FR-7.3 | 🟡 |
-| VIS-09 | Who an item is shared with is sent only to its owner | Glossary B5 | 🟡 |
-| VIS-10 | **No response ever contains** `pin_hash`, `token_hash`, salts or other members' tokens. Scans every endpoint's output. | NFR-5 | 🟡 |
+| VIS-09 | Who an item is shared with is sent only to its owner | Glossary B5 | ✅ |
+| VIS-10 | **No response ever contains** `pin_hash`, `token_hash`, salts or other members' tokens. Scans every endpoint's output. | NFR-5 | ✅ |
 
 ### 2.7 Claims through the API (CLM): 🟡
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| CLM-06 | Claim an available item → appears on my Claimed list | FR-5.1, FR-5.3 | 🟡 |
-| CLM-07 | Can't claim your own item | FR-5 | 🟡 |
-| CLM-08 | Claiming a hidden item → 404, so its existence isn't revealed | FR-3.2 | 🟡 |
-| CLM-09 | Can't claim deleted or archived items | FR-7.1, FR-7.3 | 🟡 |
-| CLM-10 | Unclaim → item available again | FR-5.4 | 🟡 |
-| CLM-11 | Mark purchased, then unmark | FR-5.5 | 🟡 |
-| CLM-12 | Claimed list sorted by recipient name | FR-5.3 | 🟡 |
-| CLM-13 | Simultaneous claims through the API → one succeeds, the other gets a friendly "already claimed" | NFR-2 | 🟡 |
+| CLM-06 | Claim an available item → appears on my Claimed list | FR-5.1, FR-5.3 | ✅ |
+| CLM-07 | Can't claim your own item | FR-5 | ✅ |
+| CLM-08 | Claiming a hidden item → 404, so its existence isn't revealed | FR-3.2 | ✅ |
+| CLM-09 | Can't claim deleted or archived items | FR-7.1, FR-7.3 | ✅ |
+| CLM-10 | Unclaim → item available again | FR-5.4 | ✅ |
+| CLM-11 | Mark purchased, then unmark | FR-5.5 | ✅ |
+| CLM-12 | Claimed list sorted by recipient name | FR-5.3 | ✅ |
+| CLM-13 | Simultaneous claims through the API → one succeeds, the other gets a friendly "already claimed" | NFR-2 | ✅ |
 
 ### 2.8 Fair share (FS): 🟡 initial logic, tuned in PR-003
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| FS-01 | **Threshold (G45):** warning at 3 of 5, 6 of 10, 4 of 6; none at 2 of 5, 5 of 10, or on lists of 4 or fewer | FR-6.3 | 🟡 (rule shown in the preview, GRP-02) |
-| FS-02 | Removed items and off-list gifts don't count towards the 5 or the share | FR-6.3, PR-008 | 🟡 |
-| FS-03 | Warning shown on **every** claim that breaches, not just the first | FR-6.4, Q29 | 🟡 |
-| FS-04 | "Claim anyway" proceeds and records the override | FR-6.4 | 🟡 |
+| FS-01 | **Threshold (G45):** warning at 3 of 5, 6 of 10, 4 of 6; none at 2 of 5, 5 of 10, or on lists of 4 or fewer | FR-6.3 | ✅ |
+| FS-02 | Removed items and off-list gifts don't count towards the 5 or the share | FR-6.3, PR-008 | ✅ |
+| FS-03 | Warning shown on **every** claim that breaches, not just the first | FR-6.4, Q29 | ✅ |
+| FS-04 | "Claim anyway" proceeds and records the override | FR-6.4 | ✅ |
 | FS-05 | *(Superseded by G45: waiting givers no longer counted.)* | — | — |
-| FS-06 | Nudge on the Claimed list appears and clears as conditions change | FR-6.5 | 🟡 |
-| FS-07 | The recipient never receives fair-share information | FR-6.6 | 🟡 |
+| FS-06 | Nudge on the Claimed list appears and clears as conditions change | FR-6.5 | ✅ |
+| FS-07 | The recipient never receives fair-share information | FR-6.6 | ✅ |
 | FS-08 | *(Superseded by G45: the buffer no longer applies.)* The three threshold settings (5, 3, 60%) are read from configuration | G45 | 🟡 |
 
-### 2.9 Delete, archive and restore (LIF): 🟡
+### 2.9 Delete, archive and restore (LIF): ✅ LIF-01 to LIF-03 (`test/api/lists.test.ts`); archive LIF-07 to LIF-11 wait for B-021
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| LIF-01 | Soft delete → Deleted section; claim kept | FR-7.1 | 🟡 |
-| LIF-02 | Restore (any time) → active, claim intact | FR-7.1, G55 | 🟡 |
-| LIF-03 | Owner's permanent delete → gone for everyone; claimer gets a tombstone | FR-7.2 | 🟡 |
+| LIF-01 | Soft delete → Deleted section; claim kept | FR-7.1 | ✅ |
+| LIF-02 | Restore (any time) → active, claim intact | FR-7.1, G55 | ✅ |
+| LIF-03 | Owner's permanent delete → gone for everyone; claimer gets a tombstone | FR-7.2 | ✅ |
 | LIF-04 | *(Superseded by G55: no purge.)* | — | — |
 | LIF-05 | *(Superseded by G55.)* | — | — |
 | LIF-06 | *(Superseded by G55.)* | — | — |
@@ -269,36 +269,35 @@ One test for each cell of glossary Part D, for each viewer role.
 | REV-10 | No Comment button where the tool is off | G40 | ✅ |
 | REV-11 | **Review changes** walkthrough: goes to each resolved comment's screen, points at the element, shows comment and resolution; Confirmed and Still not right (re-open with a reason); says when the text is no longer on screen; "All reviewed" at the end | DR-3 | ✅ |
 
-### 2.10b Sections 2–4 preview screens (GRP): ✅ `test/e2e/group.spec.ts` (UI_INTERACTION_MAPS §2.0)
+### 2.10b Sections 2–4 preview screens (GRP): retired 2026-12-02 with the preview (G49). Replaced by the real tests: `test/api/lists.test.ts` and UI-25 to UI-28 below
 Placeholder screens with browser-only preview data, for TPM comments. They don't replace the planned ITM, VIS, CLM, FS, LIF and DSH tests, which come with the real build.
 | ID | Test | Status |
 |---|---|---|
-| GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove (no time limit), restore; Last season hidden for now (P4-4, logic kept for archive) | ✅ |
-| GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
-| GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
-| GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked, with a gliding animation that's skipped under reduced motion (P3-6) | ✅ |
-| GRP-07 | TPM comments round P4: no list pictures on Everyone and My claims; gift icon in the pop-up when there is no photo; person names stay 20 px (P4-3 reverted); item blocks with a 4 px teal left bar | ✅ |
-| GRP-08 | Preview sample data: off in builds deployed to dev (the preview starts empty, and samples saved by earlier versions are removed while people's own items stay); on locally and in the prototype for tests and scenarios | ✅ |
-| GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
-| GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
-
+| GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove (no time limit), restore; Last season hidden for now (P4-4, logic kept for archive) | retired (preview removed) |
+| GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | retired (preview removed) |
+| GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | retired (preview removed) |
+| GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked, with a gliding animation that's skipped under reduced motion (P3-6) | retired (preview removed) |
+| GRP-07 | TPM comments round P4: no list pictures on Everyone and My claims; gift icon in the pop-up when there is no photo; person names stay 20 px (P4-3 reverted); item blocks with a 4 px teal left bar | retired (preview removed) |
+| GRP-08 | Preview sample data: off in builds deployed to dev (the preview starts empty, and samples saved by earlier versions are removed while people's own items stay); on locally and in the prototype for tests and scenarios | retired (preview removed) |
+| GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | retired (preview removed) |
+| GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | retired (preview removed) |
 ### 2.10c Off-list gifts (v1) and deferred candidates
 OFF tests are **v1** (FR-5.9, built with Section 3). BUY and PHO are **after v1** (B-018, B-019); kept here for when they're picked up.
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| OFF-01 | An off-list gift is returned only to its creator: never to the person it's for, never to other members (API) | PR-008, NFR-5 | 🟡 |
-| OFF-02 | Off-list gifts don't count for fair share; stopping one deletes it | PR-008, G45 | 🟡 |
+| OFF-01 | An off-list gift is returned only to its creator: never to the person it's for, never to other members (API) | PR-008, NFR-5 | ✅ |
+| OFF-02 | Off-list gifts don't count for fair share; stopping one deletes it | PR-008, G45 | ✅ |
 | BUY-01 *(after v1)* | Purchase details are returned only to the claimer; amount stored as smallest unit + currency (G16) | PR-009, FR-5.5 | 🟡 |
 | BUY-02 *(after v1)* | Releasing a claim removes its details, after the confirmation | PR-009, FR-5.4 | 🟡 |
 | PHO-01 *(after v1)* | A photo follows its item's visibility; location data removed; deleted with the item | PR-010, NFR-5, FR-7.2 | 🟡 |
 | PHO-02 *(after v1)* | Non-picture and oversized files refused; large photos shrunk | PR-010 | 🟡 |
 
-### 2.11 Dashboard (DSH): 🟡
+### 2.11 Dashboard (DSH): ✅ `test/api/lists.test.ts`
 | ID | Test | Requirement | Status |
 |---|---|---|---|
-| DSH-01 | Dashboard lists other members' visible items, grouped by member | FR-4.1 | 🟡 |
-| DSH-02 | Group version increases on every change | FR-4.3 | 🟡 |
-| DSH-03 | Version check reads a single row (CPU and row budget) | ADR-07 | 🟡 |
+| DSH-01 | Dashboard lists other members' visible items, grouped by member | FR-4.1 | ✅ |
+| DSH-02 | Group version increases on every change | FR-4.3 | ✅ |
+| DSH-03 | Version check reads a single row (CPU and row budget) | ADR-07 | ✅ |
 
 ### 2.12 Auto-fill (AF): 🟡 PR-002
 | ID | Test | Requirement | Status |
@@ -330,6 +329,10 @@ Runs on a phone (Pixel 7) and, for tests tagged `@desktop`, also desktop Chrome,
 | UI-22 | "I don't have a PIN yet" explains, switches to a new name, refuses the same name again, and joins as "Alex B" (round 3) | FR-1.7, FR-1.11 | ✅ |
 | UI-23 | "I can't remember my PIN" shows the hint and says to ask the organiser (round 3) | FR-1.7 | ✅ |
 | UI-24 | Dark mode: outline buttons have a visible surface and border (global flag, round 3) | R3-1 | ✅ |
+| UI-25 | My list for real: empty state; every mistake under its field; exact item with a link shown by site name; something like this with 3 links and a description; only these people; starring moves to the top; edit; saved after reload (SC-20 to SC-24, SC-27) | FR-3, G51, G52 | ✅ |
+| UI-26 | Remove → Removed → Restore; Delete forever after the question; the giver sees "Removed by" and keeps a note (SC-25, SC-26, SC-35) | FR-7.1, FR-7.2, G53 | ✅ |
+| UI-27 | Everyone: order and links, hidden items absent, I'll get this, someone faster, fair-share warning with Cancel and Get it anyway, pop-up with gift icon, reminder (SC-28 to SC-32) | FR-4, FR-5, FR-6, G45 | ✅ |
+| UI-28 | My claims: Bought grouping and count, "Are you sure?", Updated and Got it, off-list gift only for the giver and deleted when stopped (SC-33, SC-34, SC-36) | FR-5.3 to FR-5.9 | ✅ |
 | UI-31 | Brand theme (G57) in light and dark: teal wordmark in the Fraunces font served by the app (AR-11), teal pill buttons at least 48 px tall on Home | G57, NFR-1 | ✅ |
 | UI-21 | Every dropdown uses the phone's own picker; the old sign-in address opens the same Join screen | GR-4 | ✅ |
 
@@ -338,9 +341,10 @@ Each test builds the clickable prototype and walks one scenario **exactly as its
 
 | ID | Scenario | Status |
 |---|---|---|
-| PROTO-00 | All 12 cards show how the person arrives and what the browser knows, and open a start screen | ✅ |
+| PROTO-00 | All 30 cards show how the person arrives and what the browser knows, and open a start screen | ✅ |
 | PROTO-01 to PROTO-10, PROTO-12, PROTO-15 | SC-01 to SC-10, SC-12 and SC-13, one test each (SC-11 moved to the backlog in round 3) | ✅ |
-| PROTO-13 | "Works as expected" shows a green check and counts toward "N of 12 working"; "Needs changes" removes it | ✅ |
+| PROTO-20 to PROTO-37 | SC-20 to SC-37 (My list, Everyone, My claims), one test each, walked exactly as each card says, including the "Others in the group" buttons | ✅ |
+| PROTO-13 | "Works as expected" shows a green check and counts toward "N of 30 working"; "Needs changes" removes it | ✅ |
 | PROTO-14 | A global change on one screen appears in every scenario that shows that screen and no others; a scenario-only flag stays put | ✅ |
 | UI-06 | A new person typing a name already in the group is asked "Is that you?"; "Yes, that's me" leads to Enter your PIN (round 3) | FR-1.11 | ✅ |
 | UI-07 | PINs that don't match are caught before sending (confirmed by a deliberate break) | G24 | ✅ |

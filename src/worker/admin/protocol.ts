@@ -359,6 +359,7 @@ export async function evaluate(db: D1Database, ops: Op[], now: number): Promise<
             db.prepare("UPDATE claims SET status = 'released', released_at = ?, release_reason = 'claimer_removed' WHERE claimer_member_id = ? AND status IN ('active','frozen')").bind(now, m.id),
             db.prepare("DELETE FROM item_visibility WHERE member_id = ?").bind(m.id),
             db.prepare("DELETE FROM items WHERE owner_member_id = ?").bind(m.id), // links, visibility and claims go with them
+            db.prepare("DELETE FROM items WHERE private_for_member_id = ?").bind(m.id), // their off-list gifts (FR-5.9) go too
             revokeAllTokens(db, m.id, now),
             db.prepare(
               `UPDATE members SET status = 'removed', removed_at = ?, pin_hash = NULL, pin_salt = NULL, pin_hint = NULL,

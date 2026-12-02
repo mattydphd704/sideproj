@@ -1,13 +1,13 @@
-// Workflow scenarios for the clickable prototype (Section 1: Getting in).
+// Workflow scenarios for the clickable prototype: Getting in (SC-01 to SC-13) and the MVP lists (SC-20 to SC-37).
 // Global rules (docs/UI_INTERACTION_MAPS.md §1.00): every scenario is a path through the one
 // flow map (GR-1) and uses the same Smith Family data (GR-8). Scenarios differ only in how
 // the person arrives and what this browser already knows.
-import { addGroup, getState, newState, setState } from "./mockServer";
+import { actAs, addGroup, getState, newState, setState } from "./mockServer";
 
-export type Workflow = "Joining a group" | "Signing back in" | "Starting a new group" | "Mistakes and limits";
+export type Workflow = "Joining a group" | "Signing back in" | "Starting a new group" | "Mistakes and limits" | "My list" | "Giving";
 
 /** The setup and sign-in workflows in scope for Section 1, in the order shown. */
-export const WORKFLOWS: Workflow[] = ["Joining a group", "Signing back in", "Starting a new group", "Mistakes and limits"];
+export const WORKFLOWS: Workflow[] = ["Joining a group", "Signing back in", "Starting a new group", "Mistakes and limits", "My list", "Giving"];
 
 /** The screens of the Getting-in flow (GR-1). Global changes are tied to one of these, or to all. */
 export type ScreenKey = "home" | "join" | "new" | "group";
@@ -33,6 +33,8 @@ export type Scenario = {
   outcome: string;
   /** Shows the organiser's Approve and Decline buttons in the side panel. */
   organiser?: boolean;
+  /** Buttons in the side panel that make another member act (add, edit, remove, claim), as if on their own phone. */
+  others?: { label: string; run: () => void }[];
   setup?: () => void;
 };
 
@@ -47,11 +49,48 @@ export const SHARED_DATA: { name: string; state: string; pin: string; hint: stri
   { name: "Uncle Ray", state: "Added, not signed in yet", pin: "—", hint: "—" },
 ];
 
+export const GROUP_ID = "smith";
+
 function sharedGroup() {
   return addGroup("Smith Family", GROUP_CODE.replace("-", ""), SHARED_DATA.map((m) =>
     m.state === "Joined"
       ? { name: m.name, pin: m.pin, hint: m.hint === "none" ? null : m.hint }
-      : { name: m.name, status: "pending" as const }));
+      : { name: m.name, status: "pending" as const }), GROUP_ID);
+}
+
+// ---------- helpers for the list scenarios (SC-20 to SC-37) ----------
+
+/** This browser is already signed in as one of the shared members. */
+const signedInAs = (name: string) => {
+  const m = getState().groups.find((g) => g.id === GROUP_ID)!.members.find((x) => x.name === name)!;
+  getState().browser.memberIds = [m.id];
+  try { localStorage.setItem("lastGroup", GROUP_ID); } catch {}
+};
+const as = (name: string) => ({
+  add: (title: string, more: Record<string, unknown> = {}) => ((actAs(GROUP_ID, name, "POST", `/api/groups/${GROUP_ID}/items`, { title, ...more }) as { item: { id: string } }).item).id,
+  edit: (id: string, b: Record<string, unknown>) => actAs(GROUP_ID, name, "PATCH", `/api/items/${id}`, b),
+  remove: (id: string) => actAs(GROUP_ID, name, "POST", `/api/items/${id}/remove`),
+  deleteForever: (id: string) => actAs(GROUP_ID, name, "DELETE", `/api/items/${id}`),
+  claim: (id: string) => actAs(GROUP_ID, name, "POST", `/api/items/${id}/claim`, { acknowledgeFairShare: true }),
+});
+const idOf = (title: string) => getState().lists.items.find((i) => i.title === title)!.id;
+const memberId = (name: string) => getState().groups.find((g) => g.id === GROUP_ID)!.members.find((x) => x.name === name)!.id;
+
+/** Sam's list, the same in every Giving scenario (GR-8): 5 items everyone can see, plus one only Alex can see. */
+export const SAM_LIST: [string, string][] = [
+  ["Board game", "This exact item"], ["Candle set", "This exact item"], ["Wool scarf", "Something like this"],
+  ["Cookbook", "Something like this, 2 links"], ["Wireless headphones", "★ Really want, bestbuy.example.com"], ["Surprise for Alex", "Only Alex can see it"],
+];
+function samsList() {
+  const sam = as("Sam");
+  sam.add("Board game");
+  sam.add("Candle set", { notes: "Unscented, please" });
+  sam.add("Wool scarf", { mode: "choice", notes: "Any dark colour" });
+  sam.add("Cookbook", { mode: "choice", links: ["https://books.example.com/veg", "https://shop.example.com/cookbook"] });
+  sam.add("Wireless headphones", { starred: true, links: ["https://bestbuy.example.com/headphones"] });
+  sam.add("Surprise for Alex", { visibility: "some", visibleTo: [memberId("Alex")] });
+  as("Jo").add("Garden gloves");
+  as("Jo").add("Seed catalogue");
 }
 
 // Steps shared by every "join as a new person" path, so they read the same everywhere.
@@ -249,6 +288,165 @@ export const SCENARIOS: Scenario[] = [
     steps: ["Type any code and tap Continue."],
     outcome: "A red alert above the card says \"Too many attempts. Please wait 15 minutes and try again.\", and Continue is greyed out.",
     setup: () => { getState().ipFailures = 10; },
+  },
+
+  // ---------- My list (UI_INTERACTION_MAPS §3) ----------
+  {
+    id: "SC-20", workflow: "My list", title: "Add a first item, with a link", tasks: ["T-20"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam; Sam's list is empty", start: `/g/${GROUP_ID}`,
+    testData: [["What is it?", "Kettle"], ["Link to the product", "https://www.shop.example.com/kettle"]],
+    steps: ["My list shows \"Nothing on your list yet\". Tap \"Add item\".", "Leave \"This exact item\" chosen. Type the name and paste the link.", "Tap Save."],
+    outcome: "\"Item added\". Kettle is on My list with the site name shop.example.com under it, as a link.",
+    setup: () => signedInAs("Sam"),
+  },
+  {
+    id: "SC-21", workflow: "My list", title: "Something like this, with 3 links", tasks: ["T-21", "T-22"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam", start: `/g/${GROUP_ID}`,
+    testData: [["What is it?", "Mug"], ["Links", "https://a.example.com/1, https://b.example.com/2, https://c.example.com/3"], ["Describe it", "Big and blue"]],
+    steps: ["Tap \"Add item\" and choose \"Something like this\".", "Type the name. Paste the first link, tap \"Add another link\" twice and paste the other two.", "Type the description and tap Save."],
+    outcome: "Mug shows \"Something like this\", the description and all 3 links by site name.",
+    setup: () => signedInAs("Sam"),
+  },
+  {
+    id: "SC-22", workflow: "My list", title: "An item only Alex and Jo can see", tasks: ["T-23"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam", start: `/g/${GROUP_ID}`,
+    testData: [["What is it?", "Surprise"], ["Who can see this?", "Only these people: Alex and Jo"]],
+    steps: ["Tap \"Add item\" and type the name.", "Under \"Who can see this?\" choose \"Only these people\" and tick Alex and Jo.", "Tap Save."],
+    outcome: "The item says \"Only Alex and Jo can see this\". Grandma and Uncle Ray aren't offered: they haven't joined yet.",
+    setup: () => signedInAs("Sam"),
+  },
+  {
+    id: "SC-23", workflow: "My list", title: "Star and unstar", tasks: ["T-24"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam; 3 items on the list", start: `/g/${GROUP_ID}`,
+    testData: [["Items, newest first", "Lamp, Socks, Book"]],
+    steps: ["Tap \"Really want\" on Book (the oldest).", "Then tap it again to unstar."],
+    outcome: "Starred, Book jumps to the top with a ★. Unstarred, it goes back to its place (newest first).",
+    setup: () => { signedInAs("Sam"); const s = as("Sam"); s.add("Book"); s.add("Socks"); s.add("Lamp"); },
+  },
+  {
+    id: "SC-24", workflow: "My list", title: "Edit an item and who can see it", tasks: ["T-25"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam; Lamp is on the list for everyone", start: `/g/${GROUP_ID}`,
+    testData: [["New name", "Desk lamp"], ["Who can see this?", "Only Jo"]],
+    steps: ["Tap Edit on Lamp.", "Change the name, choose \"Only these people\" and tick Jo.", "Tap Save."],
+    outcome: "\"Changes saved\". The item reads Desk lamp, \"Only Jo can see this\".",
+    setup: () => { signedInAs("Sam"); as("Sam").add("Lamp"); },
+  },
+  {
+    id: "SC-25", workflow: "My list", title: "Remove an item, then restore it", tasks: ["T-26", "T-27"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam; Lamp is on the list", start: `/g/${GROUP_ID}`,
+    testData: [["Item", "Lamp"]],
+    steps: ["Tap Remove on Lamp, then Remove in the question.", "In \"Removed (you can restore these any time)\", tap Restore."],
+    outcome: "\"Item removed\", Lamp moves to Removed; then \"Item restored\" and it's back on the list.",
+    setup: () => { signedInAs("Sam"); as("Sam").add("Lamp"); },
+  },
+  {
+    id: "SC-26", workflow: "My list", title: "Delete a removed item forever", tasks: ["T-28"],
+    screens: ["group"], who: "Sam", arrives: "Opens the app", browser: "Signed in as Sam; Old lamp is in Removed", start: `/g/${GROUP_ID}`,
+    testData: [["Item", "Old lamp"]],
+    steps: ["In Removed, tap \"Delete forever\" on Old lamp.", "Read the question, then tap \"Delete forever\"."],
+    outcome: "\"Deleted forever\". Old lamp is gone, and the Removed section with it.",
+    setup: () => { signedInAs("Sam"); const id = as("Sam").add("Old lamp"); as("Sam").remove(id); },
+  },
+  {
+    id: "SC-27", workflow: "My list", title: "Every mistake on the item form", tasks: ["T-20", "T-23"],
+    screens: ["group"], who: "Sam, in a hurry", arrives: "Opens the app", browser: "Signed in as Sam", start: `/g/${GROUP_ID}`,
+    testData: [["Link", "not a link"], ["Who can see this?", "Only these people, nobody ticked"]],
+    steps: [
+      "Tap \"Add item\" and tap Save straight away: \"Enter what it is.\" under the name.",
+      "Type \"Camera\", put \"not a link\" in the link box and tap Save: \"That link doesn't look right…\" under the link.",
+      "Clear the link, choose \"Only these people\" without ticking anyone and tap Save: \"Choose at least one person.\"",
+      "Close the form.",
+    ],
+    outcome: "Each problem shows under its own field, and nothing is saved: the list is still empty.",
+    setup: () => signedInAs("Sam"),
+  },
+  // ---------- Giving: Everyone and My claims (UI_INTERACTION_MAPS §4, §5) ----------
+  {
+    id: "SC-28", workflow: "Giving", title: "Everyone: Sam's list, starred first", tasks: ["T-30", "T-31"],
+    screens: ["group"], who: "Alex", arrives: "Opens Everyone", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/everyone`,
+    testData: SAM_LIST,
+    steps: ["Look at Sam's section.", "Tap \"Wireless headphones\" to open its details."],
+    outcome: "Wireless headphones (★) first, then the newest. Links show by site name; the pop-up shows whose list it's on, a gift icon and \"Open link · bestbuy.example.com\".",
+    setup: () => { samsList(); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-29", workflow: "Giving", title: "Jo can't see an item shared only with Alex", tasks: ["T-30"],
+    screens: ["group"], who: "Jo", arrives: "Opens Everyone", browser: "Signed in as Jo", start: `/g/${GROUP_ID}/everyone`,
+    testData: SAM_LIST,
+    steps: ["Look at Sam's section."],
+    outcome: "5 items. \"Surprise for Alex\" isn't there, and nothing hints that it exists (Alex sees it in SC-28).",
+    setup: () => { samsList(); signedInAs("Jo"); },
+  },
+  {
+    id: "SC-30", workflow: "Giving", title: "Get an item", tasks: ["T-32", "T-35"],
+    screens: ["group"], who: "Alex", arrives: "Opens Everyone", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/everyone`,
+    testData: SAM_LIST,
+    steps: ["Tap \"I'll get this\" on Wool scarf.", "Open My claims."],
+    outcome: "\"Added to My claims\"; the item says \"You're getting this\" and appears under For Sam. Jo would see \"Alex is getting this\"; Sam sees nothing.",
+    setup: () => { samsList(); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-31", workflow: "Giving", title: "Someone was faster", tasks: ["T-34"],
+    screens: ["group"], who: "Alex, and Jo at the same moment", arrives: "Opens Everyone", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/everyone`,
+    testData: SAM_LIST,
+    steps: ["In this panel, tap \"Jo gets Candle set\" (Jo taps first on her phone).", "On the phone, quickly tap \"I'll get this\" on Candle set."],
+    outcome: "\"Someone just said they'll get this. The list has been updated.\" Candle set now says \"Jo is getting this\".",
+    others: [{ label: "Jo gets Candle set", run: () => as("Jo").claim(idOf("Candle set")) }],
+    setup: () => { samsList(); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-32", workflow: "Giving", title: "Leave some for others (fair share)", tasks: ["T-33"],
+    screens: ["group"], who: "Alex, already getting 3 of the 6 items on Sam's list that Alex can see", arrives: "Opens Everyone", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/everyone`,
+    testData: [...SAM_LIST, ["Alex is getting", "Board game, Cookbook, Candle set (3 of 6: below 60%)"]],
+    steps: ["Tap \"I'll get this\" on Wool scarf.", "Tap Cancel: it stays available.", "Tap it again and choose \"Get it anyway\".", "Open My claims."],
+    outcome: "\"Leave some for others? You'd be getting 4 of Sam's 6 items…\" (4 of 6 is over 60%). Get it anyway saves it, and For Sam shows \"Leave some for others · You have 4 of 6 items.\"",
+    setup: () => { samsList(); for (const t of ["Board game", "Cookbook", "Candle set"]) as("Alex").claim(idOf(t)); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-33", workflow: "Giving", title: "Bought, then change your mind", tasks: ["T-36", "T-37"],
+    screens: ["group"], who: "Alex", arrives: "Opens My claims", browser: "Signed in as Alex; getting Candle set and Board game", start: `/g/${GROUP_ID}/claims`,
+    testData: [["For Sam", "Candle set, Board game"]],
+    steps: ["Tick Bought on Candle set.", "Tap \"I'm not getting this\" on it.", "Tap \"No, keep as claimed for Sam\"."],
+    outcome: "Candle set glides into \"Bought (1)\" (\"2 items · 1 bought\"). \"Are you sure?\" asks first, and No keeps it.",
+    setup: () => { samsList(); as("Alex").claim(idOf("Candle set")); as("Alex").claim(idOf("Board game")); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-34", workflow: "Giving", title: "Sam changes an item Alex is getting", tasks: ["T-38"],
+    screens: ["group"], who: "Alex, and Sam on their own phone", arrives: "Opens My claims", browser: "Signed in as Alex; getting Candle set", start: `/g/${GROUP_ID}/claims`,
+    testData: [["Sam's change", "Candle set → Candle set, vanilla"]],
+    steps: ["In this panel, tap \"Sam edits Candle set\".", "Wait up to 5 seconds (or switch tabs and back).", "Tap \"Got it\"."],
+    outcome: "The item shows \"Updated\" and \"Sam changed this since you picked it.\"; Got it clears it.",
+    others: [{ label: "Sam edits Candle set", run: () => as("Sam").edit(idOf("Candle set"), { title: "Candle set, vanilla", notes: "Vanilla, please" }) }],
+    setup: () => { samsList(); as("Alex").claim(idOf("Candle set")); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-35", workflow: "Giving", title: "Sam removes, then deletes, an item Alex is getting", tasks: ["T-39", "T-40"],
+    screens: ["group"], who: "Alex, and Sam on their own phone", arrives: "Opens My claims", browser: "Signed in as Alex; getting Candle set", start: `/g/${GROUP_ID}/claims`,
+    testData: [["Item", "Candle set"]],
+    steps: ["In this panel, tap \"Sam removes Candle set\" and wait up to 5 seconds.", "Then tap \"Sam deletes Candle set forever\" and wait.", "Tap Dismiss on the note."],
+    outcome: "First \"Removed by Sam\" with its explanation; then a note \"No longer on Sam's list\", which Dismiss clears.",
+    others: [
+      { label: "Sam removes Candle set", run: () => as("Sam").remove(idOf("Candle set")) },
+      { label: "Sam deletes Candle set forever", run: () => as("Sam").deleteForever(idOf("Candle set")) },
+    ],
+    setup: () => { samsList(); as("Alex").claim(idOf("Candle set")); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-36", workflow: "Giving", title: "Something not on Jo's list", tasks: ["T-41"],
+    screens: ["group"], who: "Alex", arrives: "Opens My claims", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/claims`,
+    testData: [["What is it?", "Concert tickets"]],
+    steps: ["Under For Jo, tap \"Add something not on Jo's list\".", "Type the name and tap Save."],
+    outcome: "\"Added. Only you can see it.\" It's under For Jo marked \"Not on their list\". Jo and Sam never see it, and it doesn't count for fair share.",
+    setup: () => { samsList(); signedInAs("Alex"); },
+  },
+  {
+    id: "SC-37", workflow: "Giving", title: "Another member's change appears by itself", tasks: ["T-30"],
+    screens: ["group"], who: "Alex, and Jo on their own phone", arrives: "Opens Everyone", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/everyone`,
+    testData: [["Jo adds", "Telescope"]],
+    steps: ["In this panel, tap \"Jo adds Telescope\".", "Watch Jo's section without touching the phone."],
+    outcome: "Telescope appears in Jo's section within 5 seconds (and at once if you switch tabs).",
+    others: [{ label: "Jo adds Telescope", run: () => { as("Jo").add("Telescope"); } }],
+    setup: () => { samsList(); signedInAs("Alex"); },
   },
 ];
 

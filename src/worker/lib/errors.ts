@@ -13,9 +13,19 @@ export class ApiError extends Error {
   }
 }
 
+/** Extra details some errors carry (UI_INTERACTION_MAPS §3.5, §6.1): which field, who was faster, fair-share counts. */
+const EXTRA_KEYS = ["field", "by", "mine", "total"] as const;
+
+/** The JSON body for an error: { error, message } plus any extra details it carries. */
+export function errorBody(e: ApiError) {
+  const extra: Record<string, unknown> = {};
+  for (const k of EXTRA_KEYS) if (k in e) extra[k] = (e as unknown as Record<string, unknown>)[k];
+  return { error: e.code, message: e.message, ...extra };
+}
+
 export function errorResponse(c: Context, e: ApiError) {
   for (const [k, v] of Object.entries(e.headers)) c.header(k, v);
-  return c.json({ error: e.code, message: e.message }, e.status);
+  return c.json(errorBody(e), e.status);
 }
 
 // Errors shared across routes. Wording is shown to users, so it stays friendly.

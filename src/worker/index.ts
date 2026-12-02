@@ -6,6 +6,7 @@ import { identity } from "./routes/identity";
 import { groupRequests } from "./routes/groupRequests";
 import { admin, ADMIN_VERIFIED } from "./routes/admin";
 import { review } from "./routes/review";
+import { lists } from "./routes/lists";
 
 export type { Env };
 
@@ -34,6 +35,7 @@ export function createApp() {
   app.route("/", groupRequests);
   app.route("/", admin);
   app.route("/", review);
+  app.route("/", lists);
 
   app.notFound((c) => c.json({ error: "not_found", message: "Not found." }, 404));
 

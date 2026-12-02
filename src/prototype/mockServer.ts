@@ -2,7 +2,8 @@
 // as the real Worker, with the same validation code (imported from src/worker/lib),
 // the same error codes and the same messages. Nothing leaves the browser.
 import { normalizeGroupCode } from "../worker/lib/codes";
-import { ApiError, Errors } from "../worker/lib/errors";
+import { ApiError, Errors, errorBody } from "../worker/lib/errors";
+import { handleLists, newListsState, type ListsState } from "./mockLists";
 import * as v from "../worker/lib/validate";
 
 export type MockMember = { id: string; name: string; status: "pending" | "joined"; pin?: string; hint?: string | null; fails: number; lockedUntil?: number };
@@ -16,9 +17,11 @@ export type MockState = {
   browser: { memberIds: string[]; requestId?: string };
   ipFailures: number;
   codeAttempts: Record<string, number>;
+  /** My list, Everyone and My claims (mockLists.ts). */
+  lists: ListsState;
 };
 
-export const newState = (): MockState => ({ groups: [], requests: [], browser: { memberIds: [] }, ipFailures: 0, codeAttempts: {} });
+export const newState = (): MockState => ({ groups: [], requests: [], browser: { memberIds: [] }, ipFailures: 0, codeAttempts: {}, lists: newListsState() });
 
 let state = newState();
 let seq = 0;
@@ -26,8 +29,8 @@ const id = (p: string) => `${p}${++seq}`;
 export const getState = () => state;
 export function setState(s: MockState) { state = s; }
 
-export function addGroup(name: string, code: string, members: Partial<MockMember>[] = []): MockGroup {
-  const g: MockGroup = { id: id("g"), name, code, members: [] };
+export function addGroup(name: string, code: string, members: Partial<MockMember>[] = [], fixedId?: string): MockGroup {
+  const g: MockGroup = { id: fixedId ?? id("g"), name, code, members: [] };
   for (const m of members) g.members.push({ id: id("m"), name: m.name!, status: m.status ?? "joined", pin: m.pin, hint: m.hint ?? null, fails: 0, lockedUntil: m.lockedUntil });
   state.groups.push(g);
   return g;
@@ -166,7 +169,26 @@ async function handle(method: string, path: string, body: Record<string, unknown
     return json(200, { status: r.status, groupName: r.groupName });
   }
 
+  const lists = handleLists(listsCtx(), method, path, body);
+  if (lists) return json(lists.status, lists.body);
+
   return json(404, { error: "not_found", message: "Not found." });
+}
+
+const listsCtx = () => ({
+  s: state.lists, groups: state.groups,
+  me: (groupId: string) => state.groups.find((g) => g.id === groupId)?.members.find((m) => state.browser.memberIds.includes(m.id) && m.status === "joined"),
+});
+
+/**
+ * Acts as another member of a group, for scenario setup and the "Others in the group" buttons
+ * (someone else adds, edits, removes or claims). Runs through exactly the same rules as the app.
+ */
+export function actAs(groupId: string, name: string, method: string, path: string, body: Record<string, unknown> = {}) {
+  const g = state.groups.find((x) => x.id === groupId)!;
+  const m = g.members.find((x) => x.name === name)!;
+  try { return handleLists(listsCtx(), method, path, body, m.id)?.body as Record<string, unknown>; }
+  catch (e) { return e instanceof ApiError ? errorBody(e) : { error: "server_error" }; }
 }
 
 /** Routes the app's /api fetches to the pretend server, with a short, realistic delay. */
@@ -182,7 +204,7 @@ export function installMockFetch(onCall?: (method: string, path: string, status:
     let res: Response;
     try { res = await handle(method, url, body); }
     catch (e) {
-      if (e instanceof ApiError) res = json(e.status, { error: e.code, message: e.message }, e.headers);
+      if (e instanceof ApiError) res = json(e.status, errorBody(e), e.headers);
       else res = json(500, { error: "server_error", message: "Something went wrong. Please try again." });
     }
     onCall?.(method, url, res.status);

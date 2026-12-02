@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17), 0004 (dev review comments) and 0005 (`members.joined_via`) since |
+| **Status** | v1.0, approved by TPM; migrations 0002 (PIN hint), 0003 (admin audit log, ADR-17), 0004 (dev review comments) 0005 (`members.joined_via`) and 0006 (`items.private_for_member_id`, off-list gifts) since |
 | **Last updated** | 2026-11-21 |
 | **Database** | Cloudflare D1 (SQLite), one database per environment |
 | **Based on** | `GLOSSARY.md` rev 3 (Part B field catalogue, Part C lifecycles, Part D visibility), `ARCHITECTURE.md` v1.0 |
@@ -330,6 +330,7 @@ The SQL is in `migrations/0004_review_comments.sql`. Key points:
 | `0003_admin_changes.sql` | Adds `admin_changes` | Admin protocol audit log (ADR-17) |
 | `0004_review_comments.sql` | Adds `review_comments` | Dev review comments (DEV_REVIEW.md, G40) |
 | `0005_member_joined_via.sql` | Adds `members.joined_via` (backfilled `pin` for existing joined members) and two triggers enforcing it | Admin can add test/beta people already joined (G42) without overloading `joined_at` |
+| `0006_offlist_gifts.sql` | Adds `items.private_for_member_id` (nullable, additive) and a partial index | Off-list gifts (FR-5.9, G48): kept on the list of the person they're for (`owner_member_id`), visible only to the giver; never sent to that person or anyone else; never counted for fair share; deleted when the giver stops getting it or leaves |
 
 ## 4. Key queries
 
@@ -438,11 +439,10 @@ At 100 groups × 15 members × 20 items × 2 links, plus claims and history, the
 
 ---
 
-## 7a. Not in the schema yet (candidates and preview, 2026-12-02)
-The Sections 2–4 screens run on browser-only preview data, so nothing below exists in D1 yet. If the TPM accepts each candidate, it gets a migration:
+## 7a. Not in the schema yet (candidates, 2026-12-02)
+My list, Everyone and My claims are saved in D1 since 2026-12-02 (the preview is gone). Off-list gifts became migration 0006. The rest still needs the TPM's go-ahead and a migration:
 | Candidate | Likely schema change |
 |---|---|
-| PR-008 off-list gifts (**v1**, FR-5.9) | `items.private_for_member_id` (or a separate `offlist_gifts` table), visible only to that member; excluded from fair share and from the owner's views |
 | PR-009 purchase details (after v1, B-018) | On `claims`: `purchase_url`, `purchase_store`, `purchase_order_ref`, `purchase_amount_minor` + `purchase_currency` (G16 rules); sent only to the claimer |
 | PR-010 item photos (after v1, B-019) | `items.photo_key` pointing to an R2 object (AR-10); deleted with the item |
 | G45 fair-share threshold | Settings for minimum items, minimum claims and share (configuration or per group), replacing the use of `fair_share_buffer` |

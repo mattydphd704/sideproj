@@ -202,6 +202,7 @@ export function Prototype() {
         <aside className="proto-side" aria-label="Scenario details and flags">
           <ScenarioCard sc={scenario} />
           {scenario.organiser && <OrganiserPanel runKey={runKey} />}
+          {scenario.others && <OthersPanel key={runKey} actions={scenario.others} />}
           <FlagForm key={`${scenario.id}-${selected?.element}`} selected={selected} scenario={scenario} store={store}
             flagMode={flagMode} onScreenFlag={() => screenRef.current && setSelected({ copyId: null, element: "(whole screen)", screen: screenName(screenRef.current), screenKey: currentScreenKey() })}
             onDone={() => { setSelected(null); setFlagMode(false); }} />
@@ -278,6 +279,25 @@ function ScenarioCard({ sc }: { sc: Scenario }) {
       </ol>
       <h3 className="proto-h3">Expected outcome</h3>
       <p className="proto-outcome">{sc.outcome}</p>
+    </section>
+  );
+}
+
+/** Other members acting on their own phones (list scenarios SC-31, SC-34, SC-35, SC-37). */
+function OthersPanel({ actions }: { actions: { label: string; run: () => void }[] }) {
+  const [done, setDone] = React.useState<string[]>([]);
+  return (
+    <section className="proto-card proto-organiser">
+      <h2 className="proto-h2">Others in the group</h2>
+      <p className="text-muted-foreground text-sm">Each button is another person doing this on their own phone. The phone here shows it within 5 seconds, or at once when you switch tabs.</p>
+      <div className="flex flex-wrap gap-2">
+        {actions.map((a) => (
+          <Button key={a.label} size="sm" variant={done.includes(a.label) ? "outline" : "default"} disabled={done.includes(a.label)}
+            onClick={() => { a.run(); setDone((d) => [...d, a.label]); }}>
+            {done.includes(a.label) ? <Check /> : null}{a.label}
+          </Button>
+        ))}
+      </div>
     </section>
   );
 }

@@ -18,7 +18,7 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | M13 | Security and safety (PIN hashing, lockout, rate limits, CSRF, fail-closed secrets) | ✅ | prod-push1 (proposed) |
 | M14 | Phone-first, accessible layout, light and dark | ✅ | prod-push1 (proposed) |
 | G57 | Brand theme (teal, Fraunces, pill buttons) incl. review rounds P4 | ✅ | prod-push1 (proposed) |
-| M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | Preview only (browser sample screens, dev-only); **real build in progress** | prod-push1 (planned) |
+| M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | prod-push1 (planned) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
 
 ## 2. prod-push1
@@ -41,7 +41,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | REL-08 no open comments | ⏳ 2 waiting for re-check | TPM confirms or re-opens them |
 | REL-09 test workarounds | ⏳ | Prod refuses joined-bypass and default PINs already; change PIN / sign out (MVP-Q3) not built: accept for push1 or build first |
 | REL-10 prod joining rule | ✅ in code (ADM-21) | Checked live after deploy |
-| REL-11 MVP complete | ⏳ M5–M12 being built (PP1-1); MVP-Q1–Q6 open | Build finished, and MVP-Q1–Q6 decided (B-021–B-026) |
+| REL-11 MVP complete | ⏳ M5–M12 built and on dev; MVP-Q1–Q6 still open | MVP-Q1–Q6 decided (B-021–B-026); MVP-Q3 and Q4 are recommended **in** the MVP, so they would be built before push1 |
 
 ### 2.3 Decisions (PP1-nn)
 | # | Question | Recommendation | Decision |

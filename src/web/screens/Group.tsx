@@ -1,9 +1,10 @@
-// Inside a group: Sections 2–4 as PREVIEW screens (UI_INTERACTION_MAPS §2.0, UI_TASK_MAP §5).
-// The frame (group switcher, Invite, People, tabs) is real; the items and claims are sample data kept in
-// this browser (src/web/preview/store.ts) so the TPM can walk every mapped step and comment on it.
+// Inside a group: My list, Everyone and My claims, for real (UI_INTERACTION_MAPS §3–§6; MVP M5–M12).
+// Everything is saved on the server, which decides what each person may see (privacy, glossary Part D).
+// Freshness (G50): your own changes show at once; the latest loads on every tab switch; others' changes
+// appear within 5 seconds while the screen is open (a one-row "anything changed?" check, ADR-07).
 import * as React from "react";
 import { toast } from "sonner";
-import { Camera, ChevronDown, Gift, ImageIcon, Link2, Plus, Receipt, RotateCcw, Share2, Star, Trash2, Users, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Gift, ImageIcon, Link2, Plus, Share2, Star, Trash2, Users, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent } from "../components/ui/card";
@@ -12,31 +13,53 @@ import { Label } from "../components/ui/label";
 import { NativeSelect } from "../components/ui/native-select";
 import { FieldError, toastUnexpected } from "../components/common";
 import { t, type CopyId } from "../copy";
-import { api, type Me, type Members } from "../lib/api";
+import {
+  api, ApiError, listsApi, type ClaimItem, type Everyone, type EveryoneItem, type ItemInput, type Me, type Members, type MyClaims, type MyItem, type MyItems,
+} from "../lib/api";
 import { groupPath, lastGroup, navigate, type GroupSheet, type GroupTab } from "../lib/router";
 import { cn } from "../lib/utils";
-import { canSee, fairShare, newId, possessive, shrinkPhoto, usePreview, type Person, type PItem, type PreviewState, type PurchaseDetails } from "../preview/store";
 
+type Person = { id: string; displayName: string; joined: boolean; me: boolean };
+type Data = { list: MyItems | null; everyone: Everyone | null; claims: MyClaims | null; failed: GroupTab | null };
 type Ctx = {
-  groupId: string; tab: GroupTab; people: Person[]; me: Person; byId: Map<string, Person>; currency: string;
-  s: PreviewState; update: (fn: (s: PreviewState) => PreviewState) => void;
+  groupId: string; tab: GroupTab; people: Person[]; me: Person; byId: Map<string, Person>;
+  data: Data; reload: () => Promise<void>; setData: React.Dispatch<React.SetStateAction<Data>>;
   open: (sheet: GroupSheet, itemId?: string) => void; close: () => void;
 };
-/**
- * "Last season" on My list (T-29) is hidden for now (TPM comment P4-4): it comes back with archive and
- * restore (Section 4, MVP-Q1 / B-021). The sample data and the Re-add logic below are kept for then.
- */
-const SHOW_LAST_SEASON = false;
 const C = React.createContext<Ctx | null>(null);
 const useG = () => React.useContext(C)!;
 const nameOf = (ctx: Ctx, id: string) => ctx.byId.get(id)?.displayName ?? "?";
-const whoseOf = (ctx: Ctx, id: string) => possessive(nameOf(ctx, id));
+/** "Adam's", "Christina & Kids'" (GR-14). */
+export const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const listNames = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+const REFRESH_MS = 5000; // G50: others' changes within 5 seconds
 
 export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: GroupTab; sheet: GroupSheet | null; itemId: string | null }) {
   const [me, setMe] = React.useState<Me | null>(null);
   const [members, setMembers] = React.useState<Members | null>(null);
+  const [data, setData] = React.useState<Data>({ list: null, everyone: null, claims: null, failed: null });
+  const version = React.useRef<number | null>(null);
+  const tabRef = React.useRef(tab);
+  tabRef.current = tab;
+
+  const loadMembers = React.useCallback(async () => { setMembers(await api.members(groupId)); }, [groupId]);
+  /** Loads what the current tab shows (and the people, who may have changed). */
+  const reload = React.useCallback(async () => {
+    const which = tabRef.current;
+    try {
+      const [, d] = await Promise.all([
+        loadMembers(),
+        which === "list" ? listsApi.myItems(groupId) : which === "everyone" ? listsApi.everyone(groupId) : listsApi.myClaims(groupId),
+      ]);
+      version.current = d.version;
+      setData((x) => ({ ...x, failed: null, [which === "list" ? "list" : which === "everyone" ? "everyone" : "claims"]: d }));
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) { navigate("/", true); return; }
+      setData((x) => ({ ...x, failed: which }));
+    }
+  }, [groupId, loadMembers]);
+
   React.useEffect(() => {
     let cancelled = false; // a screen that has closed must not navigate (BUG-005)
     (async () => {
@@ -45,27 +68,44 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
         if (cancelled) return;
         if (!m.groups.some((g) => g.id === groupId)) { navigate("/", true); return; }
         lastGroup.set(groupId);
-        const mem = await api.members(groupId);
-        if (cancelled) return;
-        setMe(m); setMembers(mem);
+        setMe(m);
       } catch (e) { if (!cancelled) toastUnexpected(e); }
     })();
     return () => { cancelled = true; };
   }, [groupId]);
-  const people = React.useMemo(() => members?.members ?? null, [members]);
-  const { state, update, reset } = usePreview(groupId, people);
+
+  // The latest on every tab switch (G50).
+  React.useEffect(() => { if (me) void reload(); }, [me, tab, reload]);
+
+  // Others' changes within 5 seconds while the screen is visible; at once when it becomes visible again.
+  React.useEffect(() => {
+    if (!me) return;
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const v = (await listsApi.version(groupId)).version;
+        if (version.current !== null && v !== version.current) await reload();
+      } catch { /* a missed check is retried in 5 seconds */ }
+    };
+    const timer = window.setInterval(() => void check(), REFRESH_MS);
+    const onVisible = () => { if (document.visibilityState === "visible") void reload(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [me, groupId, reload]);
+
   React.useEffect(() => {
     document.body.classList.add("has-tabbar");
     return () => document.body.classList.remove("has-tabbar");
   }, []);
 
   const g = me?.groups.find((x) => x.id === groupId);
+  const people = members?.members ?? null;
   const mePerson = people?.find((p) => p.me);
-  if (!g || !members || !people || !mePerson || !state) {
+  if (!g || !members || !people || !mePerson) {
     return <main className="mx-auto w-full max-w-[560px] px-5 py-6"><Card aria-busy="true"><CardContent><div className="bg-muted h-24 animate-pulse rounded-md" /></CardContent></Card></main>;
   }
   const ctx: Ctx = {
-    groupId, tab, people, me: mePerson, byId: new Map(people.map((p) => [p.id, p])), currency: members.group.currency, s: state, update,
+    groupId, tab, people, me: mePerson, byId: new Map(people.map((p) => [p.id, p])), data, reload, setData,
     open: (sh, id) => navigate(groupPath(groupId, tab, sh, id)),
     close: () => navigate(groupPath(groupId, tab)),
   };
@@ -73,10 +113,6 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
     <C.Provider value={ctx}>
       <main className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-5 pt-4 pb-28">
         <TopBar me={me!} groupName={g.name} memberName={g.member.displayName} count={people.length} />
-        <div role="note" className="preview-banner flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm">
-          <span>{t("C-PREV-01")}</span>
-          <Button size="sm" variant="outline" onClick={() => { reset(); toast(t("C-PREV-03")); }}><RotateCcw />{t("C-PREV-02")}</Button>
-        </div>
         {tab === "list" && <ListTab />}
         {tab === "everyone" && <EveryoneTab />}
         {tab === "claims" && <ClaimsTab />}
@@ -133,7 +169,7 @@ function TabBar() {
   );
 }
 
-/** A panel that slides up from the bottom (shadcn Sheet stand-in). Its h2 names the screen for comments. */
+/** A panel that slides up from the bottom, or sits in the middle (GR-10). Its h2 names the screen for comments. */
 function Sheet({ title, children, onClose, centered }: { title: string; children: React.ReactNode; onClose: () => void; centered?: boolean }) {
   React.useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -174,19 +210,8 @@ function Confirm({ title, body, action, cancel, destructive, onConfirm, onCancel
   );
 }
 
-/** Picture spot (TPM comment): a real picture comes from the link once auto-fill is built (PR-002). */
-function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
-  if (it.photo) {
-    return <img src={it.photo} alt={t("C-ITEM-30", { title: it.title })} className={cn("shrink-0 rounded-md object-cover", size === "lg" ? "h-48 w-full" : "size-16")} />;
-  }
-  // Item pop-up with no photo: a present with a bow (TPM comment, round P4), decorative only.
-  if (size === "lg") {
-    return (
-      <div aria-hidden="true" className="bg-surface text-primary flex h-40 w-full shrink-0 items-center justify-center rounded-md">
-        <Gift className="size-14" strokeWidth={1.5} />
-      </div>
-    );
-  }
+/** Picture spot on My list (auto-fill later, PR-002). Everyone and My claims show no picture in the list (P4-2). */
+function Thumb() {
   return (
     <div role="img" aria-label={t("C-ITEM-27")} title={t("C-ITEM-27")}
       className="bg-surface text-muted-foreground flex size-16 shrink-0 flex-col items-center justify-center rounded-md">
@@ -195,10 +220,20 @@ function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
   );
 }
 
-/**
- * One person's section (TPM comment): a prominent name, a summary beside it, and a control that
- * collapses only the items. The header and anything in `footer` stay visible.
- */
+/** Each link, shown on every view of the item as its site name, clickable (G51). */
+function Links({ links }: { links: string[] }) {
+  if (!links.length) return null;
+  return (
+    <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+      {links.map((l, i) => (
+        <a key={i} href={l} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1 underline-offset-2 hover:underline">
+          {hostOf(l) || l}<ExternalLink className="size-3.5" aria-hidden />
+        </a>
+      ))}
+    </p>
+  );
+}
+
 function PersonSection({ id, name, meta, children, footer }: { id: string; name: string; meta?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
   const [open, setOpen] = React.useState(true);
   const bodyId = `person-${id}-items`;
@@ -219,7 +254,7 @@ function PersonSection({ id, name, meta, children, footer }: { id: string; name:
   );
 }
 
-/** One item, clearly separated (TPM comment): a prominent name, details, then its actions in their own strip. */
+/** One item, clearly separated (GR-9): a prominent name, details, then its actions in their own strip. */
 function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, motionId }: {
   title: string; onOpen?: () => void; starred?: boolean; badges?: React.ReactNode; meta?: React.ReactNode;
   actions?: React.ReactNode; dim?: boolean; thumb?: React.ReactNode; motionId?: string;
@@ -230,8 +265,7 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
     </span>
   );
   return (
-    <li className={cn("item-block bg-card rounded-lg border", dim && "opacity-60")}
-      data-motion-id={motionId}>
+    <li className={cn("item-block bg-card rounded-lg border", dim && "opacity-60")} data-motion-id={motionId}>
       <div className="flex items-start gap-3.5 px-4 py-3.5">
         {thumb}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -242,6 +276,19 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 rounded-b-lg border-t px-3 py-2">{actions}</div>}
     </li>
+  );
+}
+
+function Loading() {
+  return <ul aria-busy="true" className="flex flex-col gap-2">{[0, 1].map((i) => <li key={i} className="bg-muted h-24 animate-pulse rounded-lg" />)}</ul>;
+}
+function LoadFailed({ id }: { id: CopyId }) {
+  const ctx = useG();
+  return (
+    <Card><CardContent className="flex flex-col items-center gap-3 py-4 text-center">
+      <p className="text-sm">{t(id)}</p>
+      <Button variant="outline" onClick={() => void ctx.reload()}>{t("C-LIST-26")}</Button>
+    </CardContent></Card>
   );
 }
 
@@ -277,23 +324,33 @@ function PeopleSheet({ groupName }: { groupName: string }) {
   );
 }
 
-// ---------- My list (T-20 to T-29) ----------
+// ---------- My list (T-20 to T-28) ----------
 
 function ListTab() {
   const ctx = useG();
-  const mine = ctx.s.items.filter((i) => i.ownerId === ctx.me.id && !i.privateFor);
-  const active = mine.filter((i) => i.status === "active");
-  const removed = mine.filter((i) => i.status === "removed");
-  const lastSeason = mine.filter((i) => i.status === "lastseason");
-  const [confirm, setConfirm] = React.useState<{ kind: "remove" | "forever"; item: PItem } | null>(null);
-  const set = (id: string, patch: Partial<PItem>) => ctx.update((s) => ({ ...s, items: s.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
+  const list = ctx.data.list;
+  const [confirm, setConfirm] = React.useState<{ kind: "remove" | "forever"; item: MyItem } | null>(null);
+  /** GR-13: instant, then saved; undone with a toast if saving fails. */
+  const star = async (it: MyItem) => {
+    const flip = (on: boolean) => ctx.setData((d) => d.list ? { ...d, list: { ...d.list, items: d.list.items.map((x) => (x.id === it.id ? { ...x, starred: on } : x)) } } : d);
+    flip(!it.starred);
+    try { await listsApi.star(it.id, !it.starred); await ctx.reload(); } catch (e) { flip(it.starred); toastUnexpected(e); }
+  };
+  const act = async (fn: () => Promise<unknown>, done: CopyId) => {
+    try { await fn(); toast(t(done)); } catch (e) { if (!(e instanceof ApiError && e.status === 409)) toastUnexpected(e); }
+    await ctx.reload();
+  };
+  const head = (
+    <div className="flex items-center justify-between">
+      <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-LIST-01")}</h1>
+      <Button onClick={() => ctx.open("add")}><Plus />{t("C-LIST-02")}</Button>
+    </div>
+  );
+  if (!list) return <section className="flex flex-col gap-3">{head}{ctx.data.failed === "list" ? <LoadFailed id="C-LIST-25" /> : <Loading />}</section>;
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-LIST-01")}</h1>
-        <Button onClick={() => ctx.open("add")}><Plus />{t("C-LIST-02")}</Button>
-      </div>
-      {active.length === 0 ? (
+      {head}
+      {list.items.length === 0 ? (
         <Card><CardContent className="flex flex-col items-center gap-2 py-6 text-center">
           <Gift className="text-primary size-8" aria-hidden />
           <h2 className="font-semibold">{t("C-LIST-03")}</h2>
@@ -302,31 +359,35 @@ function ListTab() {
         </CardContent></Card>
       ) : (
         <ul className="flex flex-col gap-2">
-          {active.map((it) => (
-            <ItemBlock key={it.id} title={it.title} thumb={<Thumb it={it} />}
+          {list.items.map((it) => (
+            <ItemBlock key={it.id} title={it.title} starred={it.starred} thumb={<Thumb />}
               meta={<>
-                <p className="text-muted-foreground text-xs">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")} · {it.visibility === "everyone" ? t("C-LIST-06") : t("C-LIST-07", { names: listNames(it.visibleTo.map((id) => nameOf(ctx, id))) })}</p>
-                {it.notes && <p className="text-sm">{it.notes}</p>}
+                <p className="text-muted-foreground text-xs">
+                  {t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")} · {it.nobodyElse ? t("C-LIST-27")
+                    : it.visibility === "everyone" ? t("C-LIST-06") : t("C-LIST-07", { names: listNames(it.visibleTo.map((id) => nameOf(ctx, id)).sort((x, y) => x.localeCompare(y))) })}
+                </p>
+                {it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}
+                <Links links={it.links} />
               </>}
               actions={<>
                 <Button size="sm" variant="outline" onClick={() => ctx.open("edit", it.id)}>{t("C-LIST-08")}</Button>
                 <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: "remove", item: it })}><Trash2 />{t("C-LIST-09")}</Button>
-                <Button size="sm" variant="ghost" className="ml-auto" aria-pressed={it.starred} aria-label={t("C-LIST-05")} title={t("C-LIST-05")} onClick={() => set(it.id, { starred: !it.starred })}>
+                <Button size="sm" variant="ghost" className="ml-auto" aria-pressed={it.starred} aria-label={t("C-LIST-05")} title={t("C-LIST-05")} onClick={() => void star(it)}>
                   <Star className={cn(it.starred && "fill-[var(--brand)] text-[var(--brand)]")} />{t("C-LIST-05")}
                 </Button>
               </>} />
           ))}
         </ul>
       )}
-      {removed.length > 0 && (
+      {list.removed.length > 0 && (
         <details className="bg-surface rounded-lg p-4" open>
           <summary className="cursor-pointer text-sm font-bold">{t("C-LIST-10")}</summary>
           <ul className="mt-2 flex flex-col gap-2">
-            {removed.map((it) => (
-              <li key={it.id} className="flex flex-wrap items-center justify-between gap-2 opacity-70">
-                <span className="text-sm">{it.title}</span>
+            {list.removed.map((it) => (
+              <li key={it.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm opacity-70">{it.title}</span>
                 <span className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => { set(it.id, { status: "active", removedAt: null }); toast(t("C-LIST-21")); }}>{t("C-LIST-11")}</Button>
+                  <Button size="sm" variant="outline" onClick={() => void act(() => listsApi.restore(it.id), "C-LIST-21")}>{t("C-LIST-11")}</Button>
                   <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: "forever", item: it })}>{t("C-LIST-12")}</Button>
                 </span>
               </li>
@@ -334,100 +395,73 @@ function ListTab() {
           </ul>
         </details>
       )}
-      {SHOW_LAST_SEASON && lastSeason.length > 0 && (
-        <details className="bg-surface rounded-lg p-4">
-          <summary className="cursor-pointer text-sm font-bold">{t("C-LIST-13")}</summary>
-          <ul className="mt-2 flex flex-col gap-2">
-            {lastSeason.map((it) => (
-              <li key={it.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm opacity-70">{it.title}</span>
-                <Button size="sm" variant="outline" onClick={() => {
-                  ctx.update((s) => ({ ...s, items: [...s.items, { ...it, id: newId(), status: "active", updatedAt: Date.now(), sample: it.sample }] }));
-                  toast(t("C-LIST-23"));
-                }}>{t("C-LIST-14")}</Button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
       {confirm?.kind === "remove" && (
         <Confirm title={t("C-LIST-15", { title: confirm.item.title })} body={t("C-LIST-16")} action={t("C-LIST-09")} destructive onCancel={() => setConfirm(null)}
-          onConfirm={() => { set(confirm.item.id, { status: "removed", removedAt: Date.now() }); setConfirm(null); toast(t("C-LIST-20")); }} />
+          onConfirm={() => { const id = confirm.item.id; setConfirm(null); void act(() => listsApi.remove(id), "C-LIST-20"); }} />
       )}
       {confirm?.kind === "forever" && (
         <Confirm title={t("C-LIST-17", { title: confirm.item.title })} body={t("C-LIST-18")} action={t("C-LIST-12")} destructive onCancel={() => setConfirm(null)}
-          onConfirm={() => {
-            const it = confirm.item;
-            ctx.update((s) => ({
-              ...s,
-              items: s.items.filter((i) => i.id !== it.id),
-              claims: s.claims.filter((c) => c.itemId !== it.id),
-              tombstones: [...s.tombstones, ...s.claims.filter((c) => c.itemId === it.id).map((c) => ({ id: newId(), claimerId: c.claimerId, recipientName: ctx.me.displayName, title: it.title }))],
-            }));
-            setConfirm(null); toast(t("C-LIST-22"));
-          }} />
+          onConfirm={() => { const id = confirm.item.id; setConfirm(null); void act(() => listsApi.deleteForever(id), "C-LIST-22"); }} />
       )}
     </section>
   );
 }
 
-/**
- * Add a photo (PR-010), shared by Add/Edit item and the off-list form (TPM comment P3-1) so the same
- * rules apply everywhere: pictures only, shrunk before keeping, change or remove. No heading (P3-2).
- */
-function PhotoField({ id, photo, title, onChange }: { id: string; photo: string | null; title: string; onChange: (p: string | null) => void }) {
-  const fileRef = React.useRef<HTMLInputElement>(null);
-  const pick = async (f: File | undefined) => {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) { toast(t("C-ITEM-31")); return; }
-    try { onChange(await shrinkPhoto(f)); } catch { toast(t("C-ITEM-31")); }
-  };
-  return (
-    <div className="flex flex-col gap-1.5">
-      {photo && <img src={photo} alt={t("C-ITEM-30", { title: title || t("C-ITEM-04") })} className="h-40 w-full rounded-md border object-cover" />}
-      <input ref={fileRef} id={id} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
-      <div className="flex gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}><Camera />{t(photo ? "C-ITEM-32" : "C-ITEM-28")}</Button>
-        {photo && <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}><Trash2 />{t("C-ITEM-33")}</Button>}
-      </div>
-      <p className="text-muted-foreground text-xs">{t("C-ITEM-29")}</p>
-    </div>
-  );
-}
+const FIELD: Record<string, string> = { title: "title", links: "links", notes: "notes", visibleTo: "people" };
 
 function ItemForm({ itemId }: { itemId?: string }) {
   const ctx = useG();
-  const existing = itemId ? ctx.s.items.find((i) => i.id === itemId && i.ownerId === ctx.me.id) : undefined;
+  const existing = itemId ? ctx.data.list?.items.find((i) => i.id === itemId) : undefined;
+  const [base, setBase] = React.useState(existing);
   const [title, setTitle] = React.useState(existing?.title ?? "");
-  const [mode, setMode] = React.useState(existing?.mode ?? "exact");
+  const [mode, setMode] = React.useState<"exact" | "choice">(existing?.mode ?? "exact");
   const [links, setLinks] = React.useState<string[]>(existing?.links.length ? existing.links : [""]);
-  const [description, setDescription] = React.useState(existing?.description ?? "");
   const [notes, setNotes] = React.useState(existing?.notes ?? "");
-  const [visibility, setVisibility] = React.useState(existing?.visibility ?? "everyone");
+  const [visibility, setVisibility] = React.useState<"everyone" | "some">(existing?.visibility ?? "everyone");
   const [visibleTo, setVisibleTo] = React.useState<string[]>(existing?.visibleTo ?? []);
   const [starred, setStarred] = React.useState(existing?.starred ?? false);
-  const [photo, setPhoto] = React.useState<string | null>(existing?.photo ?? null);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [busy, setBusy] = React.useState(false);
   const others = ctx.people.filter((p) => !p.me && p.joined); // only joined people can be chosen (FR-5.8)
-  const maxLinks = mode === "exact" ? 1 : 5;
-  const shownLinks = links.slice(0, maxLinks);
-  const save = () => {
+  const shownLinks = links.slice(0, mode === "exact" ? 1 : 5);
+  const focusFirst = (e: Record<string, string>) => {
+    const k = Object.keys(e).find((x) => e[x]);
+    document.getElementById(k === "title" ? "item-title" : k === "links" ? "item-link-0" : k === "notes" ? "item-notes" : "item-vis-some")?.focus();
+  };
+  const fill = (it: MyItem) => {
+    setBase(it); setTitle(it.title); setMode(it.mode); setLinks(it.links.length ? it.links : [""]); setNotes(it.notes ?? "");
+    setVisibility(it.visibility); setVisibleTo(it.visibleTo); setStarred(it.starred);
+  };
+  const save = async () => {
     const e: Record<string, string> = {};
     if (!title.trim()) e.title = t("C-ITEM-23");
-    const cleanLinks = shownLinks.map((l) => l.trim()).filter(Boolean);
-    if (!cleanLinks.length && !description.trim()) e.links = t("C-ITEM-26");
     if (visibility === "some" && !visibleTo.length) e.people = t("C-ITEM-24");
     setErrors(e);
-    if (Object.keys(e).length) { document.getElementById(Object.keys(e)[0] === "title" ? "item-title" : Object.keys(e)[0] === "links" ? "item-link-0" : "item-vis-some")?.focus(); return; }
-    const data = { title: title.trim(), mode, links: cleanLinks, description: description.trim(), notes: notes.trim(), visibility, visibleTo: visibility === "some" ? visibleTo : [], starred, photo, updatedAt: Date.now() } as const;
-    ctx.update((s) => existing
-      ? { ...s, items: s.items.map((i) => (i.id === existing.id ? { ...i, ...data, visibleTo: [...data.visibleTo] } : i)) }
-      : { ...s, items: [...s.items, { ...data, visibleTo: [...data.visibleTo], links: [...data.links], id: newId(), ownerId: ctx.me.id, status: "active", removedAt: null, sample: false }] });
-    toast(t(existing ? "C-ITEM-21" : "C-ITEM-20"));
-    navigate(groupPath(ctx.groupId, "list"));
+    if (Object.keys(e).length) { focusFirst(e); return; }
+    const body: ItemInput = {
+      title: title.trim(), mode, links: shownLinks.map((l) => l.trim()).filter(Boolean), notes: notes.trim(),
+      visibility, visibleTo: visibility === "some" ? visibleTo : [], starred, ...(base ? { expectedUpdatedAt: base.updatedAt } : {}),
+    };
+    setBusy(true);
+    try {
+      if (base) await listsApi.edit(base.id, body); else await listsApi.add(ctx.groupId, body);
+      toast(t(base ? "C-ITEM-21" : "C-ITEM-20"));
+      navigate(groupPath(ctx.groupId, "list"));
+      await ctx.reload();
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "validation" && typeof err.data.field === "string") {
+        const k = FIELD[err.data.field] ?? "title";
+        const next = { [k]: err.message };
+        setErrors(next); focusFirst(next);
+      } else if (err instanceof ApiError && err.code === "item_changed" && base) {
+        toast(t("C-ITEM-37"));
+        const latest = (await listsApi.myItems(ctx.groupId)).items.find((i) => i.id === base.id);
+        if (latest) fill(latest);
+      } else toastUnexpected(err);
+    } finally { setBusy(false); }
   };
   return (
-    <Sheet title={t(existing ? "C-ITEM-02" : "C-ITEM-01")} onClose={ctx.close}>
+    <Sheet title={t(base ? "C-ITEM-02" : "C-ITEM-01")} onClose={ctx.close}>
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">{t("C-ITEM-05")} / {t("C-ITEM-06")}</legend>
         {(["exact", "choice"] as const).map((m) => (
@@ -447,20 +481,21 @@ function ItemForm({ itemId }: { itemId?: string }) {
         <Label htmlFor="item-link-0">{t(mode === "exact" ? "C-ITEM-09" : "C-ITEM-10")}</Label>
         {shownLinks.map((l, i) => (
           <Input key={i} id={`item-link-${i}`} type="url" inputMode="url" value={l} placeholder="https://" aria-invalid={!!errors.links} aria-describedby="item-links-err"
+            aria-label={i ? `${t(mode === "exact" ? "C-ITEM-09" : "C-ITEM-10")} ${i + 1}` : undefined}
             onChange={(e) => { const next = [...links]; next[i] = e.target.value; setLinks(next); setErrors((x) => ({ ...x, links: "" })); }} />
         ))}
         {mode === "choice" && shownLinks.length < 5 && (
           <Button size="sm" variant="ghost" className="self-start" onClick={() => setLinks([...shownLinks, ""])}><Plus />{t("C-ITEM-11")}</Button>
         )}
-        <p className="text-muted-foreground text-xs">{t("C-ITEM-22")}</p>
-        <Label htmlFor="item-desc" className="mt-1">{t("C-ITEM-12")}</Label>
-        <Input id="item-desc" value={description} maxLength={500} onChange={(e) => { setDescription(e.target.value); setErrors((x) => ({ ...x, links: "" })); }} />
         <FieldError id="item-links-err">{errors.links}</FieldError>
+        <p className="text-muted-foreground text-xs">{t("C-ITEM-22")}</p>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="item-notes">{t("C-ITEM-13")}</Label>
-        <textarea id="item-notes" rows={2} maxLength={500} value={notes} placeholder={t("C-ITEM-14")} onChange={(e) => setNotes(e.target.value)}
+        <textarea id="item-notes" rows={2} maxLength={500} value={notes} placeholder={t("C-ITEM-14")} aria-invalid={!!errors.notes} aria-describedby="item-notes-err"
+          onChange={(e) => { setNotes(e.target.value); setErrors((x) => ({ ...x, notes: "" })); }}
           className="border-input bg-muted w-full rounded-md border px-3.5 py-2 text-base" />
+        <FieldError id="item-notes-err">{errors.notes}</FieldError>
       </div>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1 text-sm font-medium">{t("C-ITEM-15")}</legend>
@@ -479,44 +514,43 @@ function ItemForm({ itemId }: { itemId?: string }) {
         )}
         <FieldError id="item-people-err">{errors.people}</FieldError>
       </fieldset>
-      <PhotoField id="item-photo" photo={photo} title={title} onChange={setPhoto} />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={starred} onChange={(e) => setStarred(e.target.checked)} /><Star className="size-4" aria-hidden />{t("C-ITEM-18")}</label>
-      {existing && <p className="text-muted-foreground text-xs">{t("C-ITEM-25")}</p>}
-      <Button onClick={save}>{t("C-ITEM-19")}</Button>
+      {base && <p className="text-muted-foreground text-xs">{t("C-ITEM-25")}</p>}
+      <Button onClick={() => void save()} disabled={busy}>{t(busy ? "C-ITEM-38" : "C-ITEM-19")}</Button>
     </Sheet>
   );
 }
 
 // ---------- Everyone (T-30 to T-34) ----------
 
-function ClaimLine({ it }: { it: PItem }) {
+/** The state line and "I'll get this" with the fair-share check (G45) and someone-was-faster (NFR-2). */
+function ClaimLine({ it, ownerName }: { it: EveryoneItem; ownerName: string }) {
   const ctx = useG();
-  const claim = ctx.s.claims.find((c) => c.itemId === it.id);
-  const owner = nameOf(ctx, it.ownerId);
-  const [warn, setWarn] = React.useState<ReturnType<typeof fairShare> | null>(null);
-  const doClaim = () => {
-    ctx.update((s) => ({ ...s, claims: [...s.claims, { itemId: it.id, claimerId: ctx.me.id, bought: false, seenUpdateAt: Date.now() }] }));
-    setWarn(null); toast(t("C-ALL-13"));
-  };
-  const tryClaim = () => {
-    if (it.race) {
-      // T-34: someone was faster. Give the item to another member and refresh.
-      const other = ctx.people.find((p) => !p.me && p.joined && p.id !== it.ownerId);
-      ctx.update((s) => ({ ...s, items: s.items.map((i) => (i.id === it.id ? { ...i, race: false } : i)), claims: other ? [...s.claims, { itemId: it.id, claimerId: other.id, bought: false, seenUpdateAt: Date.now() }] : s.claims }));
-      toast(t("C-ALL-12"));
-      return;
+  const [warn, setWarn] = React.useState<{ mine: number; total: number } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const claim = async (ack: boolean) => {
+    setBusy(true);
+    try {
+      await listsApi.claim(it.id, ack);
+      setWarn(null); toast(t("C-ALL-13"));
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "fair_share_warning") { setWarn({ mine: Number(e.data.mine), total: Number(e.data.total) }); setBusy(false); return; }
+      setWarn(null);
+      if (e instanceof ApiError && e.code === "already_claimed") toast(t("C-ALL-12"));
+      else if (!(e instanceof ApiError && (e.code === "item_removed" || e.status === 404))) toastUnexpected(e);
     }
-    const fs = fairShare(ctx.s, it.ownerId, ctx.me.id, 1); // the claim about to be made (G45)
-    if (fs.breach) setWarn(fs); else doClaim();
+    setBusy(false);
+    await ctx.reload();
   };
-  if (it.status === "removed") return <p className="text-muted-foreground text-sm">{t("C-ALL-06", { name: owner })}</p>;
-  if (claim) return <p className="text-muted-foreground text-sm">{claim.claimerId === ctx.me.id ? t("C-ALL-05") : t("C-ALL-04", { name: nameOf(ctx, claim.claimerId) })}</p>;
+  if (it.state === "removed") return <p className="text-muted-foreground text-sm">{t("C-ALL-06", { name: ownerName })}</p>;
+  if (it.state === "mine") return <p className="text-muted-foreground text-sm">{t("C-ALL-05")}</p>;
+  if (it.state === "taken") return <p className="text-muted-foreground text-sm">{t("C-ALL-04", { name: it.by ?? "" })}</p>;
   return (
     <>
-      <Button size="sm" onClick={tryClaim}>{t("C-ALL-03")}</Button>
+      <Button size="sm" disabled={busy} onClick={() => void claim(false)}>{t("C-ALL-03")}</Button>
       {warn && (
-        <Confirm title={t("C-ALL-08")} body={t("C-ALL-09", { mine: warn.mine, whose: possessive(owner), total: warn.total })}
-          action={t("C-ALL-10")} onCancel={() => setWarn(null)} onConfirm={doClaim} />
+        <Confirm title={t("C-ALL-08")} body={t("C-ALL-09", { mine: warn.mine, whose: possessive(ownerName), total: warn.total })}
+          action={t("C-ALL-10")} onCancel={() => setWarn(null)} onConfirm={() => void claim(true)} />
       )}
     </>
   );
@@ -524,125 +558,118 @@ function ClaimLine({ it }: { it: PItem }) {
 
 function EveryoneTab() {
   const ctx = useG();
-  const others = ctx.people.filter((p) => !p.me && p.joined);
+  const ev = ctx.data.everyone;
+  const head = <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-ALL-01")}</h1>;
+  if (!ev) return <section className="flex flex-col gap-3">{head}{ctx.data.failed === "everyone" ? <LoadFailed id="C-GRP-08" /> : <Loading />}</section>;
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-ALL-01")}</h1>
-      {others.map((p) => {
-        const items = ctx.s.items
-          .filter((i) => i.ownerId === p.id && (i.status === "active" || i.status === "removed") && canSee(i, ctx.me.id))
-          .sort((a, b) => Number(b.starred) - Number(a.starred));
-        return (
-          <PersonSection key={p.id} id={p.id} name={p.displayName}>
-            {items.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-ALL-02", { whose: possessive(p.displayName) })}</p> : (
-              <ul className="flex flex-col gap-2">
-                {items.map((it) => {
-                  const taken = it.status === "removed" || ctx.s.claims.some((c) => c.itemId === it.id && c.claimerId !== ctx.me.id);
-                  return (
-                    <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={taken} onOpen={() => ctx.open("item", it.id)}
-                      badges={it.privateFor ? <Badge variant="outline">{t("C-ALL-16")}</Badge> : undefined}
-                      actions={<ClaimLine it={it} />} />
-                  );
-                })}
-              </ul>
-            )}
-          </PersonSection>
-        );
-      })}
+      {head}
+      {ev.people.map((p) => (
+        <PersonSection key={p.id} id={p.id} name={p.displayName}>
+          {p.items.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-ALL-02", { whose: possessive(p.displayName) })}</p> : (
+            <ul className="flex flex-col gap-2">
+              {p.items.map((it) => (
+                <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={it.state === "taken" || it.state === "removed"} onOpen={() => ctx.open("item", it.id)}
+                  badges={it.offList ? <Badge variant="outline">{t("C-ALL-16")}</Badge> : undefined}
+                  meta={<>{it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}<Links links={it.links} /></>}
+                  actions={<ClaimLine it={it} ownerName={p.displayName} />} />
+              ))}
+            </ul>
+          )}
+        </PersonSection>
+      ))}
     </section>
   );
 }
 
-/** Off-list gift (PR-008): tracked by the giver only; the person it's for never sees it. */
+/** Item pop-up (§4.2): from Everyone and My claims. A gift icon stands in for the picture (P4-2). */
+function ItemDetails({ itemId }: { itemId: string }) {
+  const ctx = useG();
+  const fromEveryone = ctx.data.everyone?.people.flatMap((p) => p.items.map((it) => ({ it, owner: p.displayName }))).find((x) => x.it.id === itemId);
+  const fromClaims = ctx.data.claims?.people.flatMap((p) => p.items.map((it) => ({ it, owner: p.displayName }))).find((x) => x.it.id === itemId);
+  const found = ctx.tab === "claims" ? fromClaims ?? fromEveryone : fromEveryone ?? fromClaims;
+  const loaded = ctx.tab === "claims" ? !!ctx.data.claims : ctx.tab === "everyone" ? !!ctx.data.everyone : true;
+  const { close } = ctx;
+  React.useEffect(() => { if (loaded && !found) close(); }, [loaded, found, close]);
+  if (!found) return null;
+  const { it, owner } = found;
+  return (
+    <Sheet centered title={it.title} onClose={ctx.close}>
+      <div aria-hidden="true" className="bg-surface text-primary flex h-40 w-full shrink-0 items-center justify-center rounded-md">
+        <Gift className="size-14" strokeWidth={1.5} />
+      </div>
+      <p className="text-muted-foreground text-sm">{t("C-ALL-14", { whose: possessive(owner) })}{it.starred ? ` · ★ ${t("C-LIST-05")}` : ""}</p>
+      {it.offList
+        ? <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name: owner })}</p>
+        : <p className="text-sm"><span className="font-medium">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")}</span> · {t(it.mode === "exact" ? "C-ITEM-07" : "C-ITEM-08")}</p>}
+      {it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}
+      <div className="flex flex-col gap-2">
+        {it.links.map((l, i) => <Button key={i} variant="outline" asChild><a href={l} target="_blank" rel="noopener noreferrer"><Link2 />{t("C-ALL-07")}{hostOf(l) ? ` · ${hostOf(l)}` : ""}</a></Button>)}
+      </div>
+      <p className="text-muted-foreground text-xs">{t("C-ALL-17")}</p>
+      {"state" in it && <div className="flex items-center gap-2"><ClaimLine it={it} ownerName={owner} /></div>}
+    </Sheet>
+  );
+}
+
+// ---------- My claims (T-35 to T-41) ----------
+
+/** "Add something not on [Name's] list" (FR-5.9): only the giver ever sees it. */
 function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: () => void }) {
   const ctx = useG();
   const name = nameOf(ctx, recipientId);
   const [title, setTitle] = React.useState("");
   const [link, setLink] = React.useState("");
   const [notes, setNotes] = React.useState("");
-  const [photo, setPhoto] = React.useState<string | null>(null);
-  const [err, setErr] = React.useState("");
-  const save = () => {
-    if (!title.trim()) { setErr(t("C-ITEM-23")); document.getElementById("off-title")?.focus(); return; }
-    const id = newId();
-    ctx.update((s) => ({
-      ...s,
-      items: [...s.items, {
-        id, ownerId: recipientId, title: title.trim(), mode: "exact", links: link.trim() ? [link.trim()] : [], description: "", notes: notes.trim(),
-        visibility: "some", visibleTo: [], starred: false, status: "active", removedAt: null, updatedAt: Date.now(), sample: false, privateFor: ctx.me.id, photo,
-      }],
-      claims: [...s.claims, { itemId: id, claimerId: ctx.me.id, bought: false, seenUpdateAt: Date.now() }],
-    }));
-    toast(t("C-OFF-03")); onClose();
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [busy, setBusy] = React.useState(false);
+  const save = async () => {
+    if (!title.trim()) { setErrors({ title: t("C-ITEM-23") }); document.getElementById("off-title")?.focus(); return; }
+    setBusy(true);
+    try {
+      await listsApi.offList(ctx.groupId, { recipientId, title: title.trim(), link: link.trim() || undefined, notes: notes.trim() || undefined });
+      toast(t("C-OFF-03")); onClose(); await ctx.reload();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "validation" && typeof e.data.field === "string") {
+        const k = e.data.field === "links" ? "link" : e.data.field === "notes" ? "notes" : "title";
+        setErrors({ [k]: e.message }); document.getElementById(`off-${k}`)?.focus();
+      } else toastUnexpected(e);
+    } finally { setBusy(false); }
   };
   return (
     <Sheet centered title={t("C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
       <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name })}</p>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-title">{t("C-ITEM-03")}</Label>
-        <Input id="off-title" value={title} maxLength={100} placeholder={t("C-ITEM-04")} aria-invalid={!!err} aria-describedby="off-title-err" onChange={(e) => { setTitle(e.target.value); setErr(""); }} />
-        <FieldError id="off-title-err">{err}</FieldError>
+        <Input id="off-title" value={title} maxLength={100} placeholder={t("C-ITEM-04")} aria-invalid={!!errors.title} aria-describedby="off-title-err" onChange={(e) => { setTitle(e.target.value); setErrors({}); }} />
+        <FieldError id="off-title-err">{errors.title}</FieldError>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-link">{t("C-ITEM-09")}</Label>
-        <Input id="off-link" type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} />
+        <Input id="off-link" type="url" inputMode="url" placeholder="https://" value={link} aria-invalid={!!errors.link} aria-describedby="off-link-err" onChange={(e) => { setLink(e.target.value); setErrors({}); }} />
+        <FieldError id="off-link-err">{errors.link}</FieldError>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-notes">{t("C-ITEM-13")}</Label>
-        <textarea id="off-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className="border-input bg-muted w-full rounded-md border px-3.5 py-2 text-base" />
+        <textarea id="off-notes" rows={2} maxLength={500} value={notes} placeholder={t("C-ITEM-14")} onChange={(e) => setNotes(e.target.value)} className="border-input bg-muted w-full rounded-md border px-3.5 py-2 text-base" />
+        <FieldError id="off-notes-err">{errors.notes}</FieldError>
       </div>
-      <PhotoField id="off-photo" photo={photo} title={title} onChange={setPhoto} />
-      <Button onClick={save}>{t("C-ITEM-19")}</Button>
+      <Button onClick={() => void save()} disabled={busy}>{t(busy ? "C-ITEM-38" : "C-ITEM-19")}</Button>
     </Sheet>
   );
 }
-
-function ItemDetails({ itemId }: { itemId: string }) {
-  const ctx = useG();
-  const it = ctx.s.items.find((i) => i.id === itemId && canSee(i, ctx.me.id));
-  const { close } = ctx;
-  React.useEffect(() => { if (!it) close(); }, [it, close]);
-  if (!it) return null;
-  return (
-    <Sheet centered title={it.title} onClose={ctx.close}>
-      <Thumb it={it} size="lg" />
-      <p className="text-muted-foreground text-sm">{t("C-ALL-14", { whose: whoseOf(ctx, it.ownerId) })}{it.starred ? ` · ★ ${t("C-LIST-05")}` : ""}</p>
-      {it.privateFor
-        ? <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name: nameOf(ctx, it.ownerId) })}</p>
-        : <p className="text-sm"><span className="font-medium">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")}</span> · {t(it.mode === "exact" ? "C-ITEM-07" : "C-ITEM-08")}</p>}
-      {it.description && <p className="text-sm">{it.description}</p>}
-      {it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}
-      <div className="flex flex-col gap-2">
-        {it.links.map((l, i) => <Button key={i} variant="outline" asChild><a href={l} target="_blank" rel="noopener noreferrer"><Link2 />{t("C-ALL-07")}{hostOf(l) ? ` · ${hostOf(l)}` : ""}</a></Button>)}
-      </div>
-      <p className="text-muted-foreground text-xs">{t("C-ALL-17")}</p>
-      {it.ownerId !== ctx.me.id && <div className="flex items-center gap-2"><ClaimLine it={it} /></div>}
-    </Sheet>
-  );
-}
-
-// ---------- My claims (T-35 to T-40) ----------
 
 function ClaimsTab() {
   const ctx = useG();
-  const mine = ctx.s.claims.filter((c) => c.claimerId === ctx.me.id)
-    .map((c) => ({ c, it: ctx.s.items.find((i) => i.id === c.itemId)! })).filter((x) => x.it);
-  // Every person gets a section (TPM, P2), so an off-list gift can be added for anyone; sorted by name (FR-5.3).
-  const people = ctx.people.filter((p) => !p.me && p.joined).sort((a, b) => a.displayName.localeCompare(b.displayName));
-  const tombs = ctx.s.tombstones.filter((tb) => tb.claimerId === ctx.me.id);
+  const data = ctx.data.claims;
+  const [confirmRelease, setConfirmRelease] = React.useState<{ it: ClaimItem; owner: string } | null>(null);
+  const [offFor, setOffFor] = React.useState<string | null>(null);
   /**
-   * Bought moves an item between "still to buy" and "Bought" (P3-3). The move glides instead of jumping
-   * (TPM, P3-3 re-opened), using FLIP: note where every tile is, update straight away (so the switch
-   * responds instantly), then animate each tile from its old place to its new one. Devices that ask for
-   * reduced motion get the instant move.
+   * Bought moves an item between "still to buy" and "Bought" (P3-3), and the move glides (P3-6) using FLIP:
+   * note where every tile is, update straight away, then animate each tile from its old place to its new one.
+   * Devices that ask for reduced motion get the instant move.
    */
   const flipFrom = React.useRef<Map<string, DOMRect> | null>(null);
-  const setBought = (itemId: string, bought: boolean) => {
-    const before = new Map<string, DOMRect>();
-    document.querySelectorAll<HTMLElement>("[data-motion-id]").forEach((el) => before.set(el.dataset.motionId!, el.getBoundingClientRect()));
-    flipFrom.current = before;
-    setClaim(itemId, { bought });
-  };
   React.useLayoutEffect(() => {
     const before = flipFrom.current;
     if (!before) return;
@@ -657,138 +684,98 @@ function ClaimsTab() {
       el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0, 0, 1)" });
     });
   });
-  const setClaim = (itemId: string, patch: Partial<{ bought: boolean; seenUpdateAt: number; details: PurchaseDetails }>) =>
-    ctx.update((s) => ({ ...s, claims: s.claims.map((c) => (c.itemId === itemId && c.claimerId === ctx.me.id ? { ...c, ...patch } : c)) }));
-  /** Stop getting it. An off-list gift exists only as my claim, so it's deleted with it (PR-008). */
-  const release = (it: PItem) => {
-    ctx.update((s) => ({
-      ...s,
-      claims: s.claims.filter((c) => !(c.itemId === it.id && c.claimerId === ctx.me.id)),
-      items: it.privateFor ? s.items.filter((i) => i.id !== it.id) : s.items,
-    }));
-    toast(t("C-CLM-15"));
+  const patchLocal = (claimId: string, patch: Partial<ClaimItem>) =>
+    ctx.setData((d) => d.claims ? { ...d, claims: { ...d.claims, people: d.claims.people.map((p) => {
+      const items = p.items.map((x) => (x.claimId === claimId ? { ...x, ...patch } : x));
+      return { ...p, items, bought: items.filter((x) => x.bought).length };
+    }) } } : d);
+  const setBought = async (it: ClaimItem, bought: boolean) => {
+    const before = new Map<string, DOMRect>();
+    document.querySelectorAll<HTMLElement>("[data-motion-id]").forEach((el) => before.set(el.dataset.motionId!, el.getBoundingClientRect()));
+    flipFrom.current = before;
+    patchLocal(it.claimId, { bought }); // instant (GR-13)
+    try { await listsApi.setClaim(it.claimId, { bought }); } catch (e) { patchLocal(it.claimId, { bought: !bought }); toastUnexpected(e); }
   };
-  const [confirmRelease, setConfirmRelease] = React.useState<PItem | null>(null);
-  const [detailsFor, setDetailsFor] = React.useState<PItem | null>(null);
-  const [offFor, setOffFor] = React.useState<string | null>(null);
-  const money = (amount: string) => {
-    try { return new Intl.NumberFormat(undefined, { style: "currency", currency: ctx.currency }).format(Number(amount)); } catch { return amount; }
+  const gotIt = async (it: ClaimItem) => {
+    patchLocal(it.claimId, { updated: false });
+    try { await listsApi.setClaim(it.claimId, { seenUpdate: true }); } catch (e) { patchLocal(it.claimId, { updated: true }); toastUnexpected(e); }
   };
+  /** Stop getting it. An off-list gift exists only as my claim, so it's deleted with it (C-CLM-21). */
+  const release = async (it: ClaimItem) => {
+    try { await listsApi.release(it.id); toast(t("C-CLM-15")); } catch (e) { if (!(e instanceof ApiError && e.status === 404)) toastUnexpected(e); }
+    await ctx.reload();
+  };
+  const dismiss = async (id: string) => {
+    try { await listsApi.dismissNote(id); } catch (e) { if (!(e instanceof ApiError && e.status === 404)) toastUnexpected(e); }
+    await ctx.reload();
+  };
+  const head = <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-CLM-01")}</h1>;
+  if (!data) return <section className="flex flex-col gap-3">{head}{ctx.data.failed === "claims" ? <LoadFailed id="C-GRP-08" /> : <Loading />}</section>;
+  const anything = data.people.some((p) => p.items.length) || data.notes.length > 0;
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-CLM-01")}</h1>
-      {!mine.length && !tombs.length && <p className="text-muted-foreground text-sm">{t("C-CLM-02")}</p>}
-      {people.map((person) => {
+      {head}
+      {!anything && <p className="text-muted-foreground text-sm">{t("C-CLM-02")}</p>}
+      {data.people.map((person) => {
         const name = person.displayName;
-        const entries = mine.filter((x) => x.it.ownerId === person.id);
-        const bought = entries.filter((x) => x.c.bought).length;
-        const fs = fairShare(ctx.s, person.id, ctx.me.id); // G45: 5+ items, and 3+ and 60%+ of them mine
+        const render = (it: ClaimItem) => (
+          <ItemBlock key={it.id} motionId={it.id} title={it.title} starred={it.starred} dim={it.removed} onOpen={() => ctx.open("item", it.id)}
+            badges={(it.offList || it.updated || it.removed) ? <>
+              {it.offList && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
+              {it.updated && <Badge>{t("C-CLM-06")}</Badge>}
+              {it.removed && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
+            </> : undefined}
+            meta={<>
+              {it.updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => void gotIt(it)}>{t("C-CLM-08")}</Button></p>}
+              {it.removed && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
+              {it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}
+              <Links links={it.links} />
+            </>}
+            actions={<>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-primary" checked={it.bought} onChange={(e) => void setBought(it, e.target.checked)} />{t("C-CLM-04")}</label>
+              <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (it.bought || it.offList ? setConfirmRelease({ it, owner: name }) : void release(it))}>{t("C-CLM-05")}</Button>
+            </>} />
+        );
+        const toBuy = person.items.filter((x) => !x.bought);
+        const done = person.items.filter((x) => x.bought);
         return (
           <PersonSection key={person.id} id={`claims-${person.id}`} name={t("C-CLM-03", { name })}
-            meta={`${t(entries.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: entries.length })} · ${t("C-CLM-18", { n: bought })}`}
+            meta={`${t(person.items.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: person.items.length })} · ${t("C-CLM-18", { n: done.length })}`}
             footer={<>
               <Button size="sm" variant="ghost" className="self-start" onClick={() => setOffFor(person.id)}><Plus />{t("C-CLM-22", { whose: possessive(name) })}</Button>
-              {fs.breach && (
+              {person.reminder && (
                 <p role="status" className="preview-nudge rounded-md px-3 py-1.5 text-xs">
-                  <span className="font-semibold">{t("C-CLM-13")}</span> · {t("C-CLM-14", { mine: fs.mine, total: fs.total })}
+                  <span className="font-semibold">{t("C-CLM-13")}</span> · {t("C-CLM-14", { mine: person.reminder.mine, total: person.reminder.total })}
                 </p>
               )}
             </>}>
-            {entries.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-CLM-23")}</p> : (() => {
-              // Claimed first, bought grouped below (TPM comment P3-3); ticking Bought moves an item down.
-              const render = ({ c, it }: (typeof entries)[number]) => {
-                  const updated = it.updatedAt > c.seenUpdateAt && it.status === "active" && !it.privateFor;
-                  const d = c.details;
-                  return (
-                    <ItemBlock key={it.id} motionId={it.id} title={it.title} starred={it.starred} dim={it.status === "removed"} onOpen={() => ctx.open("item", it.id)}
-                      badges={(it.privateFor || updated || it.status === "removed") ? <>
-                        {it.privateFor && <Badge variant="outline">{t("C-ALL-16")}</Badge>}
-                        {updated && <Badge>{t("C-CLM-06")}</Badge>}
-                        {it.status === "removed" && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
-                      </> : undefined}
-                      meta={<>
-                        {updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => setClaim(it.id, { seenUpdateAt: Date.now() })}>{t("C-CLM-08")}</Button></p>}
-                        {it.status === "removed" && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
-                        {c.bought && d && (d.store || d.amount || d.order || d.url) && (
-                          <p className="text-muted-foreground text-sm">
-                            {[d.store && t("C-BUY-12", { store: d.store }), d.amount && money(d.amount), d.order && t("C-BUY-13", { order: d.order })].filter(Boolean).join(" · ")}
-                            {d.url && <> · <a className="underline" href={d.url} target="_blank" rel="noopener noreferrer">{hostOf(d.url) || d.url}</a></>}
-                          </p>
-                        )}
-                      </>}
-                      actions={<>
-                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-primary" checked={c.bought} onChange={(e) => setBought(it.id, e.target.checked)} />{t("C-CLM-04")}</label>
-                        {c.bought && <Button size="sm" variant="outline" onClick={() => setDetailsFor(it)}><Receipt />{t(d ? "C-BUY-02" : "C-BUY-01")}</Button>}
-                        <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (c.bought || it.privateFor ? setConfirmRelease(it) : release(it))}>{t("C-CLM-05")}</Button>
-                      </>} />
-                  );
-              };
-              const toBuy = entries.filter((x) => !x.c.bought);
-              const done = entries.filter((x) => x.c.bought);
-              return (
-                <div className="flex flex-col gap-2">
-                  {toBuy.length > 0 && <ul className="flex flex-col gap-2" aria-label={t("C-CLM-29")}>{toBuy.map(render)}</ul>}
-                  {done.length > 0 && <>
-                    <h3 className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">{t("C-CLM-28", { n: done.length })}</h3>
-                    <ul className="flex flex-col gap-2" aria-label={t("C-CLM-28", { n: done.length })}>{done.map(render)}</ul>
-                  </>}
-                </div>
-              );
-            })()}
+            {person.items.length === 0 ? <p className="text-muted-foreground text-sm">{t("C-CLM-23")}</p> : (
+              <div className="flex flex-col gap-2">
+                {toBuy.length > 0 && <ul className="flex flex-col gap-2" aria-label={t("C-CLM-29")}>{toBuy.map(render)}</ul>}
+                {done.length > 0 && <>
+                  <h3 className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase">{t("C-CLM-28", { n: done.length })}</h3>
+                  <ul className="flex flex-col gap-2" aria-label={t("C-CLM-28", { n: done.length })}>{done.map(render)}</ul>
+                </>}
+              </div>
+            )}
           </PersonSection>
         );
       })}
-      {tombs.length > 0 && (
+      {data.notes.length > 0 && (
         <ul className="flex flex-col gap-2">
-          {tombs.map((tb) => (
-            <ItemBlock key={tb.id} title={tb.title} dim meta={<p className="text-muted-foreground text-sm">{t("C-CLM-11", { whose: possessive(tb.recipientName) })}</p>}
-              actions={<Button size="sm" variant="ghost" onClick={() => ctx.update((s) => ({ ...s, tombstones: s.tombstones.filter((x) => x.id !== tb.id) }))}>{t("C-CLM-12")}</Button>} />
+          {data.notes.map((tb) => (
+            <ItemBlock key={tb.id} title={tb.title} dim meta={<p className="text-muted-foreground text-sm">{t("C-CLM-11", { whose: possessive(tb.name) })}</p>}
+              actions={<Button size="sm" variant="ghost" onClick={() => void dismiss(tb.id)}>{t("C-CLM-12")}</Button>} />
           ))}
         </ul>
       )}
-      {confirmRelease && (() => {
-        const name = nameOf(ctx, confirmRelease.ownerId);
-        return (
-          <Confirm title={t("C-CLM-19")}
-            body={t(confirmRelease.privateFor ? "C-CLM-21" : "C-CLM-20", { whose: possessive(name) })}
-            action={t("C-CLM-26", { name })} cancel={t("C-CLM-27", { name })} destructive
-            onCancel={() => setConfirmRelease(null)} onConfirm={() => { release(confirmRelease); setConfirmRelease(null); }} />
-        );
-      })()}
-      {detailsFor && (
-        <PurchaseForm it={detailsFor} initial={ctx.s.claims.find((c) => c.itemId === detailsFor.id && c.claimerId === ctx.me.id)?.details}
-          onClose={() => setDetailsFor(null)} onSave={(details) => { setClaim(detailsFor.id, { details }); setDetailsFor(null); toast(t("C-BUY-10")); }} />
+      {confirmRelease && (
+        <Confirm title={t("C-CLM-19")}
+          body={t(confirmRelease.it.offList ? "C-CLM-21" : "C-CLM-20", { whose: possessive(confirmRelease.owner) })}
+          action={t("C-CLM-26", { name: confirmRelease.owner })} cancel={t("C-CLM-27", { name: confirmRelease.owner })} destructive
+          onCancel={() => setConfirmRelease(null)} onConfirm={() => { const it = confirmRelease.it; setConfirmRelease(null); void release(it); }} />
       )}
       {offFor && <OffListForm recipientId={offFor} onClose={() => setOffFor(null)} />}
     </section>
-  );
-}
-
-/** What I bought, where, for how much (PR-009). Only the claimer ever sees it. */
-function PurchaseForm({ it, initial, onClose, onSave }: { it: PItem; initial?: PurchaseDetails; onClose: () => void; onSave: (d: PurchaseDetails) => void }) {
-  const ctx = useG();
-  // Starts empty, with example text as placeholders only (TPM comment P2: nothing to delete first).
-  const [d, setD] = React.useState<PurchaseDetails>(initial ?? { url: "", store: "", order: "", amount: "" });
-  const [err, setErr] = React.useState("");
-  const field = (k: keyof PurchaseDetails) => ({ value: d[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setD({ ...d, [k]: e.target.value }); if (k === "amount") setErr(""); } });
-  const save = () => {
-    const amount = d.amount.trim().replace(/^[\s$£€¥]+/, ""); // a typed currency sign is fine; anything else isn't
-    if (amount && !/^\d+(\.\d{1,2})?$/.test(amount)) { setErr(t("C-BUY-11")); document.getElementById("buy-amount")?.focus(); return; }
-    onSave({ url: d.url.trim(), store: d.store.trim(), order: d.order.trim(), amount });
-  };
-  return (
-    <Sheet centered title={t("C-BUY-03")} onClose={onClose}>
-      <p className="text-sm font-medium">{it.title}</p>
-      <p className="text-muted-foreground text-xs">{t("C-BUY-09")}</p>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-url">{t("C-BUY-04")}</Label><Input id="buy-url" type="url" inputMode="url" placeholder={t("C-BUY-14")} {...field("url")} /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-store">{t("C-BUY-05")}</Label><Input id="buy-store" maxLength={80} placeholder={t("C-BUY-06")} {...field("store")} /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="buy-order">{t("C-BUY-07")}</Label><Input id="buy-order" maxLength={80} placeholder={t("C-BUY-15")} {...field("order")} /></div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="buy-amount">{t("C-BUY-08", { currency: ctx.currency })}</Label>
-        <Input id="buy-amount" inputMode="decimal" placeholder={t("C-BUY-16")} aria-invalid={!!err} aria-describedby="buy-amount-err" {...field("amount")} />
-        <FieldError id="buy-amount-err">{err}</FieldError>
-      </div>
-      <Button onClick={save}>{t("C-ITEM-19")}</Button>
-    </Sheet>
   );
 }

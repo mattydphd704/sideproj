@@ -35,4 +35,6 @@ export class Client {
   }
   post = (p: string, b?: unknown, o?: Parameters<Client["call"]>[3]) => this.call("POST", p, b, o);
   get = (p: string) => this.call("GET", p);
+  patch = (p: string, b?: unknown) => this.call("PATCH", p, b);
+  del = (p: string, b?: unknown) => this.call("DELETE", p, b);
 }

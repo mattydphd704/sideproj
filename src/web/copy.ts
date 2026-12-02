@@ -159,7 +159,7 @@ export const COPY = {
   "C-ITEM-10": "Example links (up to 5)",
   "C-ITEM-11": "Add another link",
   "C-ITEM-12": "Or describe it",
-  "C-ITEM-13": "Notes (optional)",
+  "C-ITEM-13": "Describe it (optional)",
   "C-ITEM-14": "e.g. size M, any colour but pink",
   "C-ITEM-15": "Who can see this?",
   "C-ITEM-16": "Everyone in the group",

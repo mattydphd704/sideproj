@@ -1,4 +1,4 @@
-// PROTO-01..12: every prototype scenario, walked exactly as its card's steps describe.
+// PROTO-01..12 and PROTO-20..37: every prototype scenario, walked exactly as its card's steps describe.
 // Catches scenario cards and screens drifting apart (TPM review round 2).
 import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
@@ -114,8 +114,8 @@ test("[PROTO-12] SC-12 Too many attempts from one network", async () => {
 });
 test("[PROTO-00] every scenario card uses the shared group data and opens its start screen", async () => {
   const buttons = page.locator(".proto-list-btn");
-  await expect(buttons).toHaveCount(12);
-  for (let i = 0; i < 12; i++) {
+  await expect(buttons).toHaveCount(30); // 12 Getting-in scenarios + 18 list scenarios (SC-20 to SC-37)
+  for (let i = 0; i < 30; i++) {
     await buttons.nth(i).click();
     await expect(page.locator(".proto-side")).toContainText("How they arrive");
     await expect(page.locator(".proto-side")).toContainText("This browser");
@@ -128,7 +128,7 @@ test("[PROTO-13] \"Works as expected\" puts a green check on the scenario and co
   await page.getByRole("button", { name: "Works as expected" }).click();
   const btn = page.locator(".proto-list-btn", { hasText: "SC-08" });
   await expect(btn.getByLabel("Works as expected")).toBeVisible();
-  await expect(page.locator(".proto-progress")).toContainText("1 of 12 working");
+  await expect(page.locator(".proto-progress")).toContainText("1 of 30 working");
   await expect(page.locator(".proto-passed")).toContainText("Works as expected");
   await page.getByRole("button", { name: "Needs changes" }).click();
   await expect(btn.getByLabel("Works as expected")).toHaveCount(0);
@@ -158,4 +158,156 @@ test("[PROTO-14] A global change on the Join screen appears in every scenario th
   await page.getByRole("button", { name: "Save flag" }).click();
   await open("SC-01");
   await expect(page.locator(".proto-side")).not.toContainText("Only for SC-02");
+});
+
+// ---------- MVP lists: SC-20 to SC-37 (UI_INTERACTION_MAPS §3.7, §6.2) ----------
+const item = (name: string | RegExp) => ph().locator("li", { has: page.getByRole("heading", { name }) });
+const other = (label: string) => page.locator(".proto-side").getByRole("button", { name: label }).click();
+const addItem = () => ph().getByRole("button", { name: "Add item" }).first().click();
+const sheet = (name: string) => ph().getByRole("dialog", { name });
+
+test("[PROTO-20] SC-20 Add a first item, with a link", async () => {
+  await open("SC-20"); await see("Nothing on your list yet");
+  await addItem(); await sheet("Add item").getByLabel("What is it?").fill("Kettle");
+  await sheet("Add item").locator("#item-link-0").fill("https://www.shop.example.com/kettle");
+  await sheet("Add item").getByRole("button", { name: "Save" }).click();
+  await expect(ph().getByRole("link", { name: /shop\.example\.com/ })).toBeVisible();
+});
+test("[PROTO-21] SC-21 Something like this, with 3 links", async () => {
+  await open("SC-21"); await addItem();
+  const s = sheet("Add item");
+  await s.getByLabel("Something like this").check(); await s.getByLabel("What is it?").fill("Mug");
+  await s.locator("#item-link-0").fill("https://a.example.com/1");
+  await s.getByRole("button", { name: "Add another link" }).click(); await s.locator("#item-link-1").fill("https://b.example.com/2");
+  await s.getByRole("button", { name: "Add another link" }).click(); await s.locator("#item-link-2").fill("https://c.example.com/3");
+  await s.getByLabel("Describe it (optional)").fill("Big and blue");
+  await s.getByRole("button", { name: "Save" }).click();
+  await expect(item("Mug").getByRole("link")).toHaveCount(3); await see("Big and blue");
+});
+test("[PROTO-22] SC-22 An item only Alex and Jo can see", async () => {
+  await open("SC-22"); await addItem();
+  const s = sheet("Add item");
+  await s.getByLabel("What is it?").fill("Surprise"); await s.getByLabel("Only these people").check();
+  await expect(s.getByLabel("Grandma", { exact: true })).toHaveCount(0);
+  await s.getByLabel("Alex", { exact: true }).check(); await s.getByLabel("Jo", { exact: true }).check();
+  await s.getByRole("button", { name: "Save" }).click();
+  await see("Only Alex and Jo can see this");
+});
+test("[PROTO-23] SC-23 Star and unstar", async () => {
+  await open("SC-23");
+  await expect(ph().locator("main li h3")).toHaveText(["Lamp", "Socks", "Book"]);
+  await item("Book").getByRole("button", { name: "Really want" }).click();
+  await expect(ph().locator("main li h3").first()).toHaveText(/Book/);
+  await item(/Book/).getByRole("button", { name: "Really want" }).click();
+  await expect(ph().locator("main li h3")).toHaveText(["Lamp", "Socks", "Book"]);
+});
+test("[PROTO-24] SC-24 Edit an item and who can see it", async () => {
+  await open("SC-24");
+  await item("Lamp").getByRole("button", { name: "Edit" }).click();
+  const s = sheet("Edit item");
+  await s.getByLabel("What is it?").fill("Desk lamp"); await s.getByLabel("Only these people").check(); await s.getByLabel("Jo", { exact: true }).check();
+  await s.getByRole("button", { name: "Save" }).click();
+  await see("Changes saved"); await see("Only Jo can see this");
+});
+test("[PROTO-25] SC-25 Remove an item, then restore it", async () => {
+  await open("SC-25");
+  await item("Lamp").getByRole("button", { name: "Remove", exact: true }).click();
+  await ph().getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
+  await see("Removed (you can restore these any time)");
+  await ph().getByRole("button", { name: "Restore" }).click();
+  await see("Item restored"); await expect(ph().getByRole("heading", { name: "Lamp" })).toBeVisible();
+});
+test("[PROTO-26] SC-26 Delete a removed item forever", async () => {
+  await open("SC-26");
+  await ph().getByRole("button", { name: "Delete forever" }).click();
+  await ph().getByRole("alertdialog").getByRole("button", { name: "Delete forever" }).click();
+  await see("Deleted forever"); await expect(ph().getByText("Old lamp")).toHaveCount(0);
+});
+test("[PROTO-27] SC-27 Every mistake on the item form", async () => {
+  await open("SC-27"); await addItem();
+  const s = sheet("Add item");
+  await s.getByRole("button", { name: "Save" }).click(); await expect(s.getByText("Enter what it is.")).toBeVisible();
+  await s.getByLabel("What is it?").fill("Camera"); await s.locator("#item-link-0").fill("not a link");
+  await s.getByRole("button", { name: "Save" }).click(); await expect(s.getByText("That link doesn't look right", { exact: false })).toBeVisible();
+  await s.locator("#item-link-0").fill(""); await s.getByLabel("Only these people").check();
+  await s.getByRole("button", { name: "Save" }).click(); await expect(s.getByText("Choose at least one person.")).toBeVisible();
+  await s.getByLabel("Close").click(); await see("Nothing on your list yet");
+});
+test("[PROTO-28] SC-28 Everyone: Sam's list, starred first", async () => {
+  await open("SC-28");
+  const sam = ph().locator("[data-slot=card]", { has: page.getByRole("heading", { name: "Sam" }) });
+  await expect(sam.locator("li h3").first()).toHaveText(/Wireless headphones/);
+  await expect(sam.getByText("Surprise for Alex")).toBeVisible();
+  await sam.getByRole("button", { name: /Wireless headphones/ }).click();
+  await expect(ph().getByRole("link", { name: "Open link · bestbuy.example.com" })).toBeVisible();
+  await expect(ph().getByText("On Sam's list")).toBeVisible();
+});
+test("[PROTO-29] SC-29 Jo can't see an item shared only with Alex", async () => {
+  await open("SC-29");
+  const sam = ph().locator("[data-slot=card]", { has: page.getByRole("heading", { name: "Sam" }) });
+  await expect(sam.locator("li")).toHaveCount(5); await expect(ph().getByText("Surprise for Alex")).toHaveCount(0);
+});
+test("[PROTO-30] SC-30 Get an item", async () => {
+  await open("SC-30");
+  await item("Wool scarf").getByRole("button", { name: "I'll get this" }).click();
+  await expect(item("Wool scarf").getByText("You're getting this")).toBeVisible();
+  await ph().getByRole("button", { name: "My claims" }).click();
+  await expect(ph().locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Sam" }) }).getByText("Wool scarf")).toBeVisible();
+});
+test("[PROTO-31] SC-31 Someone was faster", async () => {
+  await open("SC-31");
+  await expect(item("Candle set").getByRole("button", { name: "I'll get this" })).toBeVisible();
+  await other("Jo gets Candle set");
+  await item("Candle set").getByRole("button", { name: "I'll get this" }).click();
+  await see("Someone just said they'll get this. The list has been updated.");
+  await expect(item("Candle set").getByText("Jo is getting this")).toBeVisible();
+});
+test("[PROTO-32] SC-32 Leave some for others (fair share)", async () => {
+  await open("SC-32");
+  await item("Wool scarf").getByRole("button", { name: "I'll get this" }).click();
+  await see("You'd be getting 4 of Sam's 6 items");
+  await ph().getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+  await item("Wool scarf").getByRole("button", { name: "I'll get this" }).click();
+  await ph().getByRole("alertdialog").getByRole("button", { name: "Get it anyway" }).click();
+  await expect(item("Wool scarf").getByText("You're getting this")).toBeVisible();
+  await ph().getByRole("button", { name: "My claims" }).click();
+  await see("You have 4 of 6 items.");
+});
+test("[PROTO-33] SC-33 Bought, then change your mind", async () => {
+  await open("SC-33");
+  await item("Candle set").getByRole("switch", { name: "Bought" }).check();
+  await see("Bought (1)"); await see("2 items · 1 bought");
+  await item("Candle set").getByRole("button", { name: "I'm not getting this" }).click();
+  await ph().getByRole("alertdialog", { name: "Are you sure?" }).getByRole("button", { name: "No, keep as claimed for Sam" }).click();
+  await expect(item("Candle set")).toBeVisible();
+});
+test("[PROTO-34] SC-34 Sam changes an item Alex is getting", async () => {
+  await open("SC-34");
+  await other("Sam edits Candle set");
+  await expect(item("Candle set, vanilla").getByText("Updated")).toBeVisible({ timeout: 8000 });
+  await see("Sam changed this since you picked it.");
+  await item("Candle set, vanilla").getByRole("button", { name: "Got it" }).click();
+  await expect(item("Candle set, vanilla").getByText("Updated")).toHaveCount(0);
+});
+test("[PROTO-35] SC-35 Sam removes, then deletes, an item Alex is getting", async () => {
+  await open("SC-35");
+  await other("Sam removes Candle set");
+  await expect(item("Candle set").getByText("Removed by Sam")).toBeVisible({ timeout: 8000 });
+  await other("Sam deletes Candle set forever");
+  await expect(ph().getByText("No longer on Sam's list")).toBeVisible({ timeout: 8000 });
+  await ph().getByRole("button", { name: "Dismiss" }).click();
+  await expect(ph().getByText("No longer on Sam's list")).toHaveCount(0);
+});
+test("[PROTO-36] SC-36 Something not on Jo's list", async () => {
+  await open("SC-36");
+  const jo = ph().locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Jo" }) });
+  await jo.getByRole("button", { name: "Add something not on Jo's list" }).click();
+  await sheet("Something not on Jo's list").getByLabel("What is it?").fill("Concert tickets");
+  await sheet("Something not on Jo's list").getByRole("button", { name: "Save" }).click();
+  await see("Added. Only you can see it."); await expect(jo.getByText("Not on their list")).toBeVisible();
+});
+test("[PROTO-37] SC-37 Another member's change appears by itself", async () => {
+  await open("SC-37");
+  await other("Jo adds Telescope");
+  await expect(ph().getByRole("heading", { name: "Telescope" })).toBeVisible({ timeout: 8000 });
 });

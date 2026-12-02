@@ -150,14 +150,14 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 
 | Path | What it is |
 |---|---|
-| `migrations/` | D1 SQL: `0001_init.sql` (12 tables), `0002_pin_hint.sql`, `0003_admin_changes.sql` (audit log), `0004_review_comments.sql` (dev review comments), `0005_member_joined_via.sql` (how each person joined, G42) |
-| `src/worker/` | Hono API: identity (join, recover, lookup, hint, me), group requests, rate limits, CSRF, fail-closed pepper check. `embedded.ts` is the dev-deploy entry (ADR-16). |
+| `migrations/` | D1 SQL: `0001_init.sql` (12 tables), `0002_pin_hint.sql`, `0003_admin_changes.sql` (audit log), `0004_review_comments.sql` (dev review comments), `0005_member_joined_via.sql` (how each person joined, G42), `0006_offlist_gifts.sql` (FR-5.9) |
+| `src/worker/` | Hono API: identity (join, recover, lookup, hint, me), group requests, rate limits, CSRF, fail-closed pepper check. `routes/lists.ts`: My list, Everyone, My claims, claims, fair share, off-list gifts, notes, version (MVP M5–M12); `lib/items.ts`: item checks and the fair-share rule, shared with the prototype. `embedded.ts` is the dev-deploy entry (ADR-16). |
 | `src/worker/admin/protocol.ts` | Admin protocol: change set checks, plan, apply (guarded single batch) |
 | `src/worker/routes/admin.ts` | `/api/admin/*`: admin key check (fail closed, rate-limited), read endpoints, plan, apply |
 | `src/worker/routes/review.ts`, `src/web/review/` | Dev comment tool: endpoints (off unless `REVIEW_TOOL=on`, never prod) and the Comment button, picking, form and My comments. `identify.ts` is shared with the prototype's flags. |
-| `src/web/` | React + shadcn/ui app, brand theme G57 (tokens in `index.css`, VISUAL_DESIGN.md). `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, Group (Sections 2–4 preview: tabs, sheets; preview data in `src/web/preview/store.ts`). Shared `PinBlock` and `NativeSelect`. |
+| `src/web/` | React + shadcn/ui app, brand theme G57 (tokens in `index.css`, VISUAL_DESIGN.md). `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, Group (My list, Everyone, My claims, saved on the server; 5-second freshness check). Shared `PinBlock` and `NativeSelect`. |
 | `src/shared/limits.ts` | Field limits (G1–G17, 4-digit PIN, hint 40 characters) |
-| `src/prototype/` | Clickable prototype: scenarios, mock server (reuses real validation), flags |
+| `src/prototype/` | Clickable prototype: scenarios SC-01 to SC-37, mock server (`mockServer.ts`, `mockLists.ts`; reuses the real validation and fair-share rule), "Others in the group" buttons, flags |
 | `test/schema`, `test/api`, `test/ui` | Vitest: database rules, API behaviour (including `admin.test.ts`), doc/code wording sync |
 | `test/e2e/` | Playwright: getting-in journeys, review screenshots, prototype walkthroughs |
 | `scripts/` | `verify.mjs`, `admin.mjs` (`npm run admin`), `build-prototype.mjs`, `embed-assets.mjs`, `dev-seed.mjs` |
@@ -187,7 +187,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - **Section 1 (Getting in)**: mapped, built, reviewed in 3 prototype rounds, tested complete by the TPM (2026-11-21). It is also the **prod joining flow** (FR-1.12).
 - **Admin protocol** (ADR-17, protocol 1.1): requests, groups, people, PIN resets, review comments; plan → review → apply; audit log. Live on dev (DEV-04). Admin changes are shown to the TPM as **approval cards** in the chat.
 - **Comment tool** on dev (DEV_REVIEW.md), working like the prototype's flags.
-- **Sections 2–4 as preview screens** on dev (browser-only sample data): My list, add/edit item (with "who can see it" and Add a photo), Everyone, item details pop-up, fair share, My claims (every person, off-list gifts, purchase details), Invite, People, group switcher. **Review rounds P1, P2 and P3** done (UI_INTERACTION_MAPS §2.0a–§2.0c); the latest fixes are waiting for the TPM's re-check. The comment tool has **Review changes**, a walkthrough for checking each resolved comment in place. **Sample lists** for every test user, with sample photos and working store links (Reset preview).
+- **My list, Everyone and My claims built for real (2026-12-02, MVP M5–M12)**: saved on the server, privacy enforced by the server, fair share, off-list gifts, 5-second freshness; prototype scenarios SC-20 to SC-37. They replace the earlier **preview screens** on dev (browser-only sample data): My list, add/edit item (with "who can see it" and Add a photo), Everyone, item details pop-up, fair share, My claims (every person, off-list gifts, purchase details), Invite, People, group switcher. **Review rounds P1, P2 and P3** done (UI_INTERACTION_MAPS §2.0a–§2.0c); the latest fixes are waiting for the TPM's re-check. The comment tool has **Review changes**, a walkthrough for checking each resolved comment in place. **Sample lists** for every test user, with sample photos and working store links (Reset preview).
 - **Brand theme (G57)** live on dev and in the prototype (VISUAL_DESIGN.md).
 - **Real group on dev** (G38): "Christmas List BETA". The 7 test people were removed on 2026-12-02 at the TPM's request (change set `2026-12-02-clear-test-people`); only Matt D remains. The preview screens on dev no longer show sample lists.
 

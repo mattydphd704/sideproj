@@ -786,11 +786,11 @@ Plus the My list calls in §3.5. **Schema:** off-list gifts need one new column,
 | SC-29 Jo can't see an item Sam shared only with Alex | No sign of it for Jo; Alex sees it |
 | SC-30 Alex gets an item | "You're getting this"; in Alex's My claims; Jo sees "Alex is getting this"; Sam sees nothing |
 | SC-31 Alex and Jo tap the same item at once | One gets it; the other sees "Someone just said they'll get this" |
-| SC-32 Alex picks a 3rd of Sam's 5 items | "Leave some for others?"; Cancel keeps it available; Get it anyway saves; one-line reminder in My claims |
+| SC-32 Alex, already getting 3 of the 6 items on Sam's list Alex can see, picks a 4th | "Leave some for others?" (4 of 6 is over 60%); Cancel keeps it available; Get it anyway saves; one-line reminder in My claims |
 | SC-33 Alex marks it bought, then changes their mind | Glides into Bought; "Are you sure?" Yes/No |
 | SC-34 Sam edits an item Alex is getting | Alex sees "Updated", taps Got it |
 | SC-35 Sam removes, then deletes forever, an item Alex is getting | "Removed by Sam", then a "No longer on Sam's list" note Alex can dismiss |
-| SC-36 Alex adds something not on Grandma's list | Only Alex sees it; Grandma and Jo don't; no fair-share effect |
+| SC-36 Alex adds something not on Jo's list | Only Alex sees it; Jo and Sam don't; no fair-share effect *(Jo rather than Grandma: Grandma hasn't joined in the shared data, GR-8, so has no section)* |
 | SC-37 Another member's change appears for Alex | Within 5 seconds, and at once on a tab switch (G50) |
 
 ## 6.3 Tests (TEST_PLAN)
@@ -801,7 +801,9 @@ When this ships, the preview screens and sample data are removed: all three tabs
 
 ---
 
-# Sections 2–4: Inside a group, as PREVIEW screens (T-10 to T-40)
+# Sections 2–4: Inside a group, as PREVIEW screens (T-10 to T-40) — RETIRED 2026-12-02
+
+> **Replaced by the real My list, Everyone and My claims (§3–§6).** Kept as the record of review rounds P1–P4 and the preview wording. Preview-only features not in the MVP (photos B-019, purchase details B-018, Last season until archive B-021) are no longer on screen; the preview code is in git history (commit `9343e7e` and earlier).
 
 ## 2.0 What these are *(TPM, 2026-12-01)*
 The TPM chose to review the rest of the workflow **on the real dev app** first: walkable placeholder screens for every step of the task map (UI_TASK_MAP §3.2–§3.4 and §5), commented on with the **Comment** button (DEV_REVIEW.md). Comments then drive these maps and the wording below, the same way prototype flags did for Section 1. The full loop still applies to each feature when it's built for real: these maps, TPM approval, build with tests, prototype scenarios, dev.
@@ -953,7 +955,7 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-ITEM-10 | Links label (something like this) | Example links (up to 5) |
 | C-ITEM-11 | Button | Add another link |
 | C-ITEM-12 | Description label | Or describe it |
-| C-ITEM-13 | Notes label | Notes (optional) |
+| C-ITEM-13 | "Describe it" label (G51: one box replaces "Or describe it" and "Notes") | Describe it (optional) |
 | C-ITEM-14 | Notes placeholder | e.g. size M, any colour but pink |
 | C-ITEM-15 | Visibility label | Who can see this? |
 | C-ITEM-16 | Visibility option | Everyone in the group |

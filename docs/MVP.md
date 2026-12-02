@@ -18,14 +18,14 @@
 | M2 | **Prod joining rule:** on prod, a new browser joins only by link or code → choosing a name → creating its own PIN; no admin-added joined members, no default PIN | Brief FR-1.12; G47; REL-10 | ✅ Enforced by the server (ADM-21) |
 | M3 | **Several groups per browser**, group switcher, Invite (share the link), People | FR-1.9, FR-1.2.5, FR-1.8; T-10 to T-13; G19, G20 | ✅ Built (frame) |
 | M4 | **Admin without screens:** admin protocol (plan → review → apply, audit log, admin key): approve/decline requests, create groups, add / remove people, reset PINs | FR-2.1 to FR-2.7; ADR-17; ADMIN_PROTOCOL.md | ✅ Built |
-| M5 | **My list:** add and edit items ("What is it?", optional link shown everywhere, optional "Describe it"), two item types, up to 5 links, who can see each item, Really want ★, order starred → newest | FR-3; G51, G52; UI_INTERACTION_MAPS §3 | 🔨 To build (next step) |
-| M6 | **Remove, Restore, Delete forever**, and what others see ("Removed by …", "No longer on …'s list"); **no automatic deletion** | FR-7.1, FR-7.2; G53, G55 | 🔨 To build |
-| M7 | **Everyone:** every person's visible items, item pop-up with clickable links, **I'll get this**, someone-was-faster | FR-4, FR-5.1, FR-5.2, NFR-2; UI_INTERACTION_MAPS §4 | 🔨 To build |
-| M8 | **My claims:** a section for every person with counts, collapse, still-to-buy then Bought (gliding move), "Are you sure?" with Yes/No, Updated / Got it, notes for deleted items | FR-5.3 to FR-5.8; UI_INTERACTION_MAPS §5 | 🔨 To build |
-| M9 | **Fair share:** warning and one-line reminder at 5+ items and 3+ / 60%+ yours | FR-6; G45 | 🔨 To build |
-| M10 | **Off-list gifts:** "Add something not on [Name's] list", only the giver sees it | FR-5.9; G48 | 🔨 To build |
-| M11 | **Freshness:** own changes instant, latest on tab switch, others' changes within 5 seconds | FR-4.3; G50 | 🔨 To build |
-| M12 | **Privacy rules enforced by the server:** owners never see claims on their items; hidden items never sent; Bought and off-list gifts only to their giver | FR-3.4, FR-3.2, NFR-5; glossary Part D; success criteria 5–6 | 🔨 Tested with M5–M10 (VIS-01 to VIS-10) |
+| M5 | **My list:** add and edit items ("What is it?", optional link shown everywhere, optional "Describe it"), two item types, up to 5 links, who can see each item, Really want ★, order starred → newest | FR-3; G51, G52; UI_INTERACTION_MAPS §3 | ✅ Built 2026-12-02 (on dev) |
+| M6 | **Remove, Restore, Delete forever**, and what others see ("Removed by …", "No longer on …'s list"); **no automatic deletion** | FR-7.1, FR-7.2; G53, G55 | ✅ Built 2026-12-02 (on dev) |
+| M7 | **Everyone:** every person's visible items, item pop-up with clickable links, **I'll get this**, someone-was-faster | FR-4, FR-5.1, FR-5.2, NFR-2; UI_INTERACTION_MAPS §4 | ✅ Built 2026-12-02 (on dev) |
+| M8 | **My claims:** a section for every person with counts, collapse, still-to-buy then Bought (gliding move), "Are you sure?" with Yes/No, Updated / Got it, notes for deleted items | FR-5.3 to FR-5.8; UI_INTERACTION_MAPS §5 | ✅ Built 2026-12-02 (on dev) |
+| M9 | **Fair share:** warning and one-line reminder at 5+ items and 3+ / 60%+ yours | FR-6; G45 | ✅ Built 2026-12-02 (on dev) |
+| M10 | **Off-list gifts:** "Add something not on [Name's] list", only the giver sees it | FR-5.9; G48 | ✅ Built 2026-12-02 (on dev) |
+| M11 | **Freshness:** own changes instant, latest on tab switch, others' changes within 5 seconds | FR-4.3; G50 | ✅ Built 2026-12-02 (on dev) |
+| M12 | **Privacy rules enforced by the server:** owners never see claims on their items; hidden items never sent; Bought and off-list gifts only to their giver | FR-3.4, FR-3.2, NFR-5; glossary Part D; success criteria 5–6 | ✅ Tested (VIS-01 to VIS-10, VIS-08 with archive) |
 | M13 | **Security and safety:** 4-digit PINs hashed with a secret key, lockout, rate limits, CSRF protection, fail-closed secrets, no personal data beyond names and items | NFR-3, NFR-4, NFR-6, NFR-7; ADR-05, ADR-17 | ✅ Built (and extended with each feature) |
 | M14 | **Phone-first, accessible layout**, light and dark mode, no sideways scroll at 360 px | NFR-1; GR rules; UI_TASK_MAP §1 | ✅ / 🔨 with each screen |
 

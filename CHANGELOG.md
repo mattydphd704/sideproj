@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### MVP build: My list, Everyone and My claims for real (2026-12-02, PP1-1)
+- **Server** (`src/worker/routes/lists.ts`): My list (add, edit, star, who can see, remove, restore, delete forever with notes for givers), Everyone (per person, A–Z, states available / yours / taken / removed), "I'll get this" with the fair-share warning (G45) and someone-was-faster, Bought, "Got it" on Updated, "I'm not getting this", off-list gifts, notes, and a one-row version check for 5-second freshness (G50). Privacy is enforced in every response (FR-3.4, FR-3.2, FR-5.5, FR-5.9).
+- **Migration 0006:** `items.private_for_member_id` for off-list gifts (additive). The admin protocol's `member.remove` also deletes the removed person's off-list gifts.
+- **Screens:** the group screens read and save on the server; the preview banner, samples, photos and purchase details are gone (G49; photos B-019, purchase details B-018). "Describe it (optional)" replaces "Notes" (C-ITEM-13, G51).
+- **Tests:** 34 API tests (ITM, VIS, CLM, FS, LIF, OFF, DSH; VIS-01 and VIS-02 checked against deliberate breaks), browser tests UI-25 to UI-28 and ITM-14 (freshness with two people), prototype walkthroughs PROTO-20 to PROTO-37. The preview tests GRP-01 to GRP-08 are retired.
+- **Prototype:** scenarios SC-20 to SC-37 with an "Others in the group" panel (Jo or Sam act on their own phones). SC-32 uses 4 of 6 (Alex can also see "Surprise for Alex"); SC-36 uses Jo (Grandma hasn't joined in the shared data).
+
 ### Releases: dev and prod split; prod-push1 started (2026-12-02)
 - New **docs/RELEASES.md**: environment ledger (what's on dev vs prod) and each prod push managed like a sprint (scope, gate, decisions, deploy log).
 - **prod-push1:** the TPM asked to push the MVP so far, then decided (**PP1-1**) to build My list, Everyone and My claims for real first. **The MVP build plan (UI_INTERACTION_MAPS §3–§6) is approved.** Gate status and open decisions PP1-2 to PP1-5 recorded.
