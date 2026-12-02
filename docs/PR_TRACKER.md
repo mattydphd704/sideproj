@@ -154,3 +154,6 @@ Candidate features that are built and tested as their own scenario, with a test 
 - **Cost:** within R2's free allowance at v1 scale (to verify).
 
 **Scenarios to test:** add, change and remove a photo; a non-picture refused; a large photo shrunk; a hidden item's photo never reaches people it's hidden from (API); location data removed.
+
+
+> **2026-12-02:** PIN recovery hardening is tracked as **B-027 (top priority security, after the MVP)**; it supersedes the recovery part of PR-004.

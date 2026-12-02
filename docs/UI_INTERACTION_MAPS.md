@@ -805,7 +805,7 @@ When this ships, the preview screens and sample data are removed: all three tabs
 
 | | |
 |---|---|
-| **Status** | **DRAFT v0.1 for TPM approval** (2026-12-02). No code until approved. |
+| **Status** | **DRAFT v0.2 for TPM approval** (2026-12-02): S-1 to S-3 decided. No code until approved. |
 | **From** | TPM, 2026-12-02: set-up changes (a) and (b); B-023 split (Sign out and an in-app PIN-reset request in the MVP; Change my PIN after). RELEASES.md PP1-5, PP1-7. |
 | **MVP sign-in rule (TPM)** | Open the link or enter the group code → choose your name from the list (or add it) → create a PIN. A forgotten PIN is a request to the admin. |
 
@@ -877,13 +877,31 @@ Prod joining rule (G47) still holds: names are added **not joined**; every perso
 
 **Server:** `POST /api/groups/:gid/sign-out` revokes this browser's token only and clears its cookie.
 
-## 7.4 Ask for a PIN reset (B-023)
+## 7.4 Forgotten PIN: two ways, no email or text (B-023, S-2 decided: A + B)
+**The rule (TPM):** nobody who merely has the group code may reset someone else's PIN. Email or link recovery is logged as a top-priority security item for after the MVP (B-027): it needs Workers Paid, a domain of our own for sending, and collecting email addresses, which changes NFR-5/NFR-6.
+
+### A. Set a new PIN from a device where you're still signed in
+| Step | What happens | Wording |
+|---|---|---|
+| 1 | On a phone or computer still signed in to the group: **People → Set a new PIN** | C-RST-10 |
+| 2 | Create a new PIN (twice), optional new hint. The old PIN isn't asked for (it's the one forgotten); being signed in on this device is the proof. | C-JOIN-10, 13, 26 |
+| 3 | Saved: the new PIN works everywhere at once; other devices stay signed in. | C-RST-11 |
+Risk noted: someone using a shared device that's still signed in could set a new PIN. Sign out (§7.3) is the protection for shared devices.
+
+**Server:** `POST /api/groups/:gid/pin {pin, pinHint?}` with the member cookie and CSRF header; same PIN and hint rules as joining; clears any lock.
+
+| ID | Element | Text |
+|---|---|---|
+| C-RST-10 | Button in People | Set a new PIN |
+| C-RST-11 | Toast | New PIN saved. Use it next time you sign in on another device. |
+
+### B. Ask the admin, from the new device (when no signed-in device is left)
 | Step | What happens | Wording |
 |---|---|---|
 | 1 | Join → choose your name → wrong PIN → **I can't remember my PIN** (today: shows the hint and "ask the organiser") → new button **Ask for a PIN reset** | C-RST-01 |
-| 2 | Sent: "Request sent…". The request is tied to **this browser** (S-2). Asking again later just says it's already sent. | C-RST-02, 03 |
+| 2 | Sent: "Request sent…". The request is tied to **this browser** (S-2). Asking again later just says it's already sent. The admin checks with the person (outside the app) before approving. | C-RST-02, 03 |
 | 3 | **Admin:** `npm run admin -- requests` lists it (group, name, when). Approve = the existing `member.resetPin` (plan → approval card → apply), which also closes the request; or `pinreset.decline`. | Admin protocol 1.3 |
-| 4 | Back on the Join screen, choosing their name: **Create a new PIN** (twice). Only the browser that asked can set it (S-2). | C-RST-04, C-REC-11 |
+| 4 | Back on the Join screen, choosing their name: **Create a new PIN** (twice). **Only the browser that asked can set it** (S-2); any other browser still gets "That PIN didn't match". | C-RST-04, C-REC-11 |
 | 5 | If declined, or the admin resets by phone instead, the person is told on their next visit. | C-RST-05 |
 
 | ID | Element | Text |
@@ -899,12 +917,12 @@ Prod joining rule (G47) still holds: names are added **not joined**; every perso
 ## 7.5 Decisions needed
 | # | Question | Recommendation |
 |---|---|---|
-| S-1 | Before approval, should the code say "This group is waiting for approval" (helps the requester; tells a code-guesser a request exists) or give the usual "That group code didn't work"? | **Say it's waiting.** Codes are random 8 characters with rate limits, so guessing one is unrealistic, and the requester is the person most likely to try it. |
-| S-2 | After a PIN reset from an in-app request, should **only the browser that asked** be able to set the new PIN? | **Yes.** Otherwise whoever picks that name first after the reset could take it over. Resets the admin does by phone (no request) work as today. |
-| S-3 | Can the creator remove a name they added by mistake (only while it's "Not joined yet")? | **Yes, from People** (small); anyone who has joined is removed only by the admin. |
+| S-1 | Before approval, what does the code say? | **TPM, 2026-12-02: "This group is waiting for approval. Try again later."** (C-SET-05) |
+| S-2 | How is a forgotten PIN reset without letting someone with the code take over a name? | **TPM, 2026-12-02: A + B** (§7.4): A, set a new PIN from a device still signed in; B, an admin-approved request tied to the asking device. Email or link recovery: B-027, top priority after the MVP. |
+| S-3 | Can the creator remove a name they added by mistake? | **TPM, 2026-12-02: no, admin only for the MVP**; refine later (B-028). |
 
 ## 7.6 Tests and scenarios (planned)
-API: SET-01 to SET-06 (code reserved, shown only to the requester, used at approval, waiting message, declined never works, no clashes); PPL-01 to PPL-06 (creator only, validation, duplicates, pending not joined, prod rule, version bump); OUT-01 to OUT-03 (only this browser signed out); RST-01 to RST-08 (rate limits, one open request, only the asking browser sets the PIN, admin approve and decline, lock lifted). Browser: UI-32 to UI-35. Prototype: SC-38 to SC-42 (ask for a group and save the code; creator adds names and shares; a named person joins; sign out; ask for a PIN reset).
+API: SET-01 to SET-06 (code reserved, shown only to the requester, used at approval, waiting message, declined never works, no clashes); PPL-01 to PPL-06 (creator only, validation, duplicates, pending not joined, prod rule, version bump); OUT-01 to OUT-03 (only this browser signed out); RST-01 to RST-10 (A: only a signed-in member sets their own PIN; B: rate limits, one open request, only the asking browser sets the PIN, someone with only the code can't, admin approve and decline, lock lifted). Browser: UI-32 to UI-36. Prototype: SC-38 to SC-43 (ask for a group and save the code; creator adds names and shares; a named person joins; sign out; set a new PIN while signed in; ask for a PIN reset).
 
 ---
 
