@@ -273,11 +273,11 @@ One test for each cell of glossary Part D, for each viewer role.
 Placeholder screens with browser-only preview data, for TPM comments. They don't replace the planned ITM, VIS, CLM, FS, LIF and DSH tests, which come with the real build.
 | ID | Test | Status |
 |---|---|---|
-| GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove (no time limit), restore; Last season re-add | ✅ |
+| GRP-01 | My list: empty state; add an item with its checks (title, link or description, at least one person for "only these people"); who can see it; star; remove (no time limit), restore; Last season hidden for now (P4-4, logic kept for archive) | ✅ |
 | GRP-02 | Everyone (one card per joined person), item details, "I'll get this", fair-share warning at the G45 threshold (Cancel and Get it anyway; none below it), item pop-up from My claims, collapse/expand, someone was faster; My claims (nudge, Updated and Got it, Bought, I'm not getting this, note for an item deleted for good); Invite link; People; no sideways scroll | ✅ |
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
 | GRP-06 | TPM comments round P3: photo option on off-list gifts (shared control), no photo heading, bought items grouped below the claimed ones and moved there when ticked, with a gliding animation that's skipped under reduced motion (P3-6) | ✅ |
-| GRP-07 | TPM comments round P4: no list pictures on Everyone and My claims; gift icon in the pop-up when there is no photo; person names 24 px; item blocks with a 4 px teal left bar | P4-1–P4-3 | ✅ |
+| GRP-07 | TPM comments round P4: no list pictures on Everyone and My claims; gift icon in the pop-up when there is no photo; person names stay 20 px (P4-3 reverted); item blocks with a 4 px teal left bar | ✅ |
 | GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
 

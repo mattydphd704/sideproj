@@ -22,6 +22,11 @@ type Ctx = {
   s: PreviewState; update: (fn: (s: PreviewState) => PreviewState) => void;
   open: (sheet: GroupSheet, itemId?: string) => void; close: () => void;
 };
+/**
+ * "Last season" on My list (T-29) is hidden for now (TPM comment P4-4): it comes back with archive and
+ * restore (Section 4, MVP-Q1 / B-021). The sample data and the Re-add logic below are kept for then.
+ */
+const SHOW_LAST_SEASON = false;
 const C = React.createContext<Ctx | null>(null);
 const useG = () => React.useContext(C)!;
 const nameOf = (ctx: Ctx, id: string) => ctx.byId.get(id)?.displayName ?? "?";
@@ -201,7 +206,7 @@ function PersonSection({ id, name, meta, children, footer }: { id: string; name:
     <Card className="gap-3 py-4"><CardContent className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-primary text-2xl font-bold leading-tight">{name}</h2>
+          <h2 className="text-primary text-xl font-bold leading-tight">{name}</h2>
           {meta && <p className="text-muted-foreground text-sm">{meta}</p>}
         </div>
         <Button size="icon" variant="ghost" aria-expanded={open} aria-controls={bodyId} aria-label={`${t(open ? "C-GRP-06" : "C-GRP-07")}: ${name}`} title={t(open ? "C-GRP-06" : "C-GRP-07")} onClick={() => setOpen(!open)}>
@@ -329,7 +334,7 @@ function ListTab() {
           </ul>
         </details>
       )}
-      {lastSeason.length > 0 && (
+      {SHOW_LAST_SEASON && lastSeason.length > 0 && (
         <details className="bg-surface rounded-lg p-4">
           <summary className="cursor-pointer text-sm font-bold">{t("C-LIST-13")}</summary>
           <ul className="mt-2 flex flex-col gap-2">

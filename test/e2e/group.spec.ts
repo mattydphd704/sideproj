@@ -45,10 +45,9 @@ test("[GRP-01] My list: empty state, add with checks, who can see it, star, remo
   await expect(page.getByText("Removed (you can restore these any time)")).toBeVisible(); // no time limit (G55)
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByRole("heading", { name: "Camera" })).toBeVisible();
-  // Last season (T-29): re-add a copy.
-  await page.getByText("Last season").click();
-  await page.getByRole("button", { name: "Re-add to my list" }).click();
-  await expect(page.getByRole("heading", { name: "Sample: last year's wish" })).toBeVisible();
+  // Last season (T-29) is hidden until archive is built (TPM comment P4-4, B-021); the logic is kept.
+  await expect(page.getByText("Last season")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Re-add to my list" })).toHaveCount(0);
 });
 
 test("[GRP-02] Everyone, item details, fair share, someone faster; My claims; Invite and People", async ({ page, request }) => {
@@ -312,7 +311,7 @@ test("[GRP-06] TPM comments round P3: photo on off-list gifts, no photo heading,
   expect((await titles())[0]).toContain(first);
 });
 
-test("[GRP-07] TPM comments round P4: no list thumbnails on Everyone and My claims, gift icon in the pop-up, bigger names, item edge", async ({ page, request }) => {
+test("[GRP-07] TPM comments round P4: no list thumbnails on Everyone and My claims, gift icon in the pop-up, names back to 20 px, item edge", async ({ page, request }) => {
   const g = await seed.group("Edge Family");
   await othersJoin(request, g.display, ["Ann", "Ben"]);
   await joinAs(page, g.display, "Pat");
@@ -324,8 +323,8 @@ test("[GRP-07] TPM comments round P4: no list thumbnails on Everyone and My clai
   const edge = await ann.locator("li.item-block").first().evaluate((el) => { const c = getComputedStyle(el); return { left: parseFloat(c.borderLeftWidth), color: c.borderLeftColor }; });
   expect(edge.left).toBeGreaterThanOrEqual(4);
   expect(edge.color).toBe("rgb(31, 78, 91)");
-  // Names are larger (24 px).
-  expect(await ann.getByRole("heading", { name: "Ann" }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
+  // Names stay at 20 px (P4-3 re-opened by the TPM: back to the previous size).
+  expect(await ann.getByRole("heading", { name: "Ann" }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(20);
   // An item without a photo shows a gift icon in its pop-up, and no "picture" placeholder.
   await ann.getByRole("button", { name: "Sample: Cookbook" }).first().click();
   const pop = page.getByRole("dialog", { name: "Sample: Cookbook" });

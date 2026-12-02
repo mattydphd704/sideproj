@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Review round P4, second pass (2026-12-02)
+- **P4-3 reverted** at the TPM's request: person names back to 20 px on My claims and Everyone.
+- **P4-4** My list: "Last season" hidden for now (switch off, logic and sample data kept for archive, B-021).
+- Tests GRP-01 and GRP-07 updated.
+
 ### Review round P4 on dev (2026-12-02): 3 TPM comments fixed
 - **P4-1** Item blocks everywhere: clearer edge and a teal bar on the left.
 - **P4-2** Everyone and My claims: no picture in the list; the item pop-up shows the photo, or a gift icon when there is none.

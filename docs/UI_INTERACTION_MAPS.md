@@ -864,8 +864,9 @@ Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Dec
 |---|---|---|
 | P4-1 | Everyone (whole app): "Increase the border contrast around items so it more clearly delineates between different items; consider a small design element on the left" | Every item block (My list, Everyone, My claims) has a stronger edge and a **4 px teal bar on its left side** (GR-9). |
 | P4-2 | My claims and Everyone: remove the thumbnail from items in the list; show the picture only in the item pop-up if there is one, otherwise a present with a bow like on My list | Items on **Everyone and My claims** show no picture spot. The **item pop-up** shows the photo when there is one, otherwise a teal **gift icon** (decorative). My list keeps its picture spot. |
-| P4-3 | My claims: "Update all names to larger font size" | Person names on My claims ("For Adam") and Everyone (same section header, GR-1) are now 24 px (were 20 px). |
-Tests: GRP-06 updated (off-list photo now in the pop-up, not the list); new GRP-07.
+| P4-3 | My claims: "Update all names to larger font size" | Made 24 px, then **re-opened by the TPM: "revert back to previous size, changed mind"**. Names are back to 20 px on My claims and Everyone. |
+| P4-4 | My list: remove "Last season" for now (in the backlog), but preserve the logic | The section is hidden behind a switch (`SHOW_LAST_SEASON = false`); the sample data and Re-add logic are kept and come back with archive (Section 4, MVP-Q1 / B-021). |
+Tests: GRP-06 updated (off-list photo now in the pop-up, not the list); GRP-01 updated (Last season hidden); new GRP-07.
 
 ## 2.0c TPM review round P3 (2026-12-02): changes made
 | # | Comment / request | Change |

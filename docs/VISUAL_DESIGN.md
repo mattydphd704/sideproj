@@ -48,7 +48,7 @@ Contrast checked: button text 9.1 / 8.9 : 1; teal headings 9.1 : 1; grey details
 | Cards and item blocks | Light shadow | Flat, thin border, inner padding 14–16 px; item blocks get a clearer edge and a 4 px teal bar on the left (P4-1) |
 | Fields and dropdowns | White, thin border | Soft grey fill with a 3 : 1 border |
 | Page titles | 20 px bold sans | 28 px Fraunces, teal |
-| Person names (Everyone, My claims) | Bold black | Bold teal, 24 px (P4-3) |
+| Person names (Everyone, My claims) | Bold black | Bold teal, 20 px (24 px was tried in P4-3 and reverted by the TPM) |
 | Picture spot | 56 px, bordered | My list: 64 px, soft surface, no border. Everyone and My claims: none in the list; the pop-up shows the photo or a gift icon (P4-2) |
 | Section labels (Removed, Last season) | Bold sentence case in a bordered box | Bold sentence case on a soft panel (capitals were tried, but the long "Removed (you can restore these any time)" read badly) |
 | Bottom tabs | Orange line on active tab | Bold teal label with a short teal bar; translucent bar |
