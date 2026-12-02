@@ -57,7 +57,7 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
   const g = me?.groups.find((x) => x.id === groupId);
   const mePerson = people?.find((p) => p.me);
   if (!g || !members || !people || !mePerson || !state) {
-    return <main className="mx-auto w-full max-w-[560px] px-4 py-6"><Card aria-busy="true"><CardContent><div className="bg-muted h-24 animate-pulse rounded-md" /></CardContent></Card></main>;
+    return <main className="mx-auto w-full max-w-[560px] px-5 py-6"><Card aria-busy="true"><CardContent><div className="bg-muted h-24 animate-pulse rounded-md" /></CardContent></Card></main>;
   }
   const ctx: Ctx = {
     groupId, tab, people, me: mePerson, byId: new Map(people.map((p) => [p.id, p])), currency: members.group.currency, s: state, update,
@@ -66,7 +66,7 @@ export function Group({ groupId, tab, sheet, itemId }: { groupId: string; tab: G
   };
   return (
     <C.Provider value={ctx}>
-      <main className="mx-auto flex w-full max-w-[560px] flex-col gap-4 px-4 pt-4 pb-28">
+      <main className="mx-auto flex w-full max-w-[560px] flex-col gap-5 px-5 pt-4 pb-28">
         <TopBar me={me!} groupName={g.name} memberName={g.member.displayName} count={people.length} />
         <div role="note" className="preview-banner flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-sm">
           <span>{t("C-PREV-01")}</span>
@@ -115,11 +115,11 @@ function TabBar() {
   const ctx = useG();
   const tabs: [GroupTab, CopyId][] = [["everyone", "C-NAV-01"], ["list", "C-NAV-02"], ["claims", "C-NAV-03"]];
   return (
-    <nav aria-label="Group" className="bg-card fixed inset-x-0 bottom-0 z-40 border-t">
+    <nav aria-label="Group" className="bg-card/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-md">
       <div className="mx-auto grid max-w-[560px] grid-cols-3">
         {tabs.map(([k, id]) => (
           <button key={k} type="button" aria-current={ctx.tab === k ? "page" : undefined} onClick={() => navigate(groupPath(ctx.groupId, k))}
-            className={cn("h-14 text-sm font-medium", ctx.tab === k ? "text-foreground border-t-2 border-[var(--brand)]" : "text-muted-foreground")}>
+            className={cn("relative h-14 text-sm", ctx.tab === k ? "text-primary font-bold before:bg-primary before:absolute before:top-0 before:left-1/2 before:h-[3px] before:w-10 before:-translate-x-1/2 before:rounded-b-full" : "text-muted-foreground font-medium")}>
             {t(id)}
           </button>
         ))}
@@ -138,11 +138,11 @@ function Sheet({ title, children, onClose, centered }: { title: string; children
   return (
     <div className={cn("fixed inset-0 z-50 flex justify-center bg-black/40", centered ? "items-center p-4" : "items-end")} onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-label={title} data-screen-sheet=""
-        className={cn("bg-card text-card-foreground flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto p-4 shadow-2xl",
-          centered ? "max-w-[440px] rounded-xl" : "max-w-[560px] rounded-t-xl pb-8")}
+        className={cn("bg-card text-card-foreground flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto p-5 shadow-2xl",
+          centered ? "max-w-[440px] rounded-2xl" : "max-w-[560px] rounded-t-2xl pb-8")}
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-[1.375rem] leading-tight font-semibold">{title}</h2>
           <Button size="icon" variant="ghost" onClick={onClose} aria-label={t("C-SHEET-01")}><X /></Button>
         </div>
         {children}
@@ -156,7 +156,7 @@ function Confirm({ title, body, action, cancel, destructive, onConfirm, onCancel
 }) {
   return (
     <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/40 p-4">
-      <section role="alertdialog" aria-modal="true" aria-label={title} data-screen-sheet="" className="bg-card flex w-full max-w-[400px] flex-col gap-3 rounded-xl p-5 shadow-2xl">
+      <section role="alertdialog" aria-modal="true" aria-label={title} data-screen-sheet="" className="bg-card flex w-full max-w-[400px] flex-col gap-3 rounded-2xl p-5 shadow-2xl">
         <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-muted-foreground text-sm">{body}</p>
         <div className={cn("flex gap-2", cancel ? "flex-col" : "justify-end")}>
@@ -172,12 +172,12 @@ function Confirm({ title, body, action, cancel, destructive, onConfirm, onCancel
 /** Picture spot (TPM comment): a real picture comes from the link once auto-fill is built (PR-002). */
 function Thumb({ it, size = "sm" }: { it: PItem; size?: "sm" | "lg" }) {
   if (it.photo) {
-    return <img src={it.photo} alt={t("C-ITEM-30", { title: it.title })} className={cn("shrink-0 rounded-md border object-cover", size === "lg" ? "h-48 w-full" : "size-14")} />;
+    return <img src={it.photo} alt={t("C-ITEM-30", { title: it.title })} className={cn("shrink-0 rounded-md object-cover", size === "lg" ? "h-48 w-full" : "size-16")} />;
   }
   return (
     <div role="img" aria-label={t("C-ITEM-27")} title={t("C-ITEM-27")}
-      className={cn("bg-muted text-muted-foreground flex shrink-0 flex-col items-center justify-center rounded-md border",
-        size === "lg" ? "h-40 w-full gap-1 text-xs" : "size-14")}>
+      className={cn("bg-surface text-muted-foreground flex shrink-0 flex-col items-center justify-center rounded-md",
+        size === "lg" ? "h-40 w-full gap-1 text-xs" : "size-16")}>
       <ImageIcon className={size === "lg" ? "size-8" : "size-5"} aria-hidden />
       {size === "lg" && <span>{t("C-ITEM-27")}{it.links[0] && hostOf(it.links[0]) ? ` · ${hostOf(it.links[0])}` : ""}</span>}
     </div>
@@ -195,7 +195,7 @@ function PersonSection({ id, name, meta, children, footer }: { id: string; name:
     <Card className="gap-3 py-4"><CardContent className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold leading-tight">{name}</h2>
+          <h2 className="text-primary text-xl font-bold leading-tight">{name}</h2>
           {meta && <p className="text-muted-foreground text-sm">{meta}</p>}
         </div>
         <Button size="icon" variant="ghost" aria-expanded={open} aria-controls={bodyId} aria-label={`${t(open ? "C-GRP-06" : "C-GRP-07")}: ${name}`} title={t(open ? "C-GRP-06" : "C-GRP-07")} onClick={() => setOpen(!open)}>
@@ -214,14 +214,14 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
   actions?: React.ReactNode; dim?: boolean; thumb?: React.ReactNode; motionId?: string;
 }) {
   const name = (
-    <span className="text-base font-semibold leading-snug break-words">
+    <span className="text-base font-bold leading-snug break-words">
       {starred && <Star className="mr-1 inline size-4 fill-[var(--brand)] align-[-2px] text-[var(--brand)]" aria-label={t("C-LIST-05")} />}{title}
     </span>
   );
   return (
-    <li className={cn("bg-card rounded-lg border shadow-xs", dim && "opacity-60")}
+    <li className={cn("bg-card rounded-lg border", dim && "opacity-60")}
       data-motion-id={motionId}>
-      <div className="flex items-start gap-3 p-3">
+      <div className="flex items-start gap-3.5 px-4 py-3.5">
         {thumb}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3>{onOpen ? <button type="button" className="text-left underline-offset-2 hover:underline" onClick={onOpen}>{name}</button> : name}</h3>
@@ -229,7 +229,7 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
           {meta}
         </div>
       </div>
-      {actions && <div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-3 py-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 rounded-b-lg border-t px-3 py-2">{actions}</div>}
     </li>
   );
 }
@@ -279,12 +279,12 @@ function ListTab() {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t("C-LIST-01")}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-LIST-01")}</h1>
         <Button onClick={() => ctx.open("add")}><Plus />{t("C-LIST-02")}</Button>
       </div>
       {active.length === 0 ? (
         <Card><CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Gift className="text-brand size-8" aria-hidden />
+          <Gift className="text-primary size-8" aria-hidden />
           <h2 className="font-semibold">{t("C-LIST-03")}</h2>
           <p className="text-muted-foreground text-sm">{t("C-LIST-04")}</p>
           <Button onClick={() => ctx.open("add")}><Plus />{t("C-LIST-02")}</Button>
@@ -308,8 +308,8 @@ function ListTab() {
         </ul>
       )}
       {removed.length > 0 && (
-        <details className="rounded-md border p-3" open>
-          <summary className="cursor-pointer text-sm font-semibold">{t("C-LIST-10")}</summary>
+        <details className="bg-surface rounded-lg p-4" open>
+          <summary className="cursor-pointer text-sm font-bold">{t("C-LIST-10")}</summary>
           <ul className="mt-2 flex flex-col gap-2">
             {removed.map((it) => (
               <li key={it.id} className="flex flex-wrap items-center justify-between gap-2 opacity-70">
@@ -324,8 +324,8 @@ function ListTab() {
         </details>
       )}
       {lastSeason.length > 0 && (
-        <details className="rounded-md border p-3">
-          <summary className="cursor-pointer text-sm font-semibold">{t("C-LIST-13")}</summary>
+        <details className="bg-surface rounded-lg p-4">
+          <summary className="cursor-pointer text-sm font-bold">{t("C-LIST-13")}</summary>
           <ul className="mt-2 flex flex-col gap-2">
             {lastSeason.map((it) => (
               <li key={it.id} className="flex flex-wrap items-center justify-between gap-2">
@@ -420,8 +420,8 @@ function ItemForm({ itemId }: { itemId?: string }) {
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">{t("C-ITEM-05")} / {t("C-ITEM-06")}</legend>
         {(["exact", "choice"] as const).map((m) => (
-          <label key={m} className={cn("flex cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm", mode === m && "border-[var(--brand)] ring-1 ring-[var(--brand)]")}>
-            <span className="flex items-center gap-2 font-medium"><input type="radio" name="item-mode" checked={mode === m} onChange={() => setMode(m)} className="accent-[var(--brand)]" />{t(m === "exact" ? "C-ITEM-05" : "C-ITEM-06")}</span>
+          <label key={m} className={cn("flex cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm", mode === m && "border-primary bg-accent ring-1 ring-primary")}>
+            <span className="flex items-center gap-2 font-medium"><input type="radio" name="item-mode" checked={mode === m} onChange={() => setMode(m)} className="accent-primary" />{t(m === "exact" ? "C-ITEM-05" : "C-ITEM-06")}</span>
             <span className="text-muted-foreground text-xs">{t(m === "exact" ? "C-ITEM-07" : "C-ITEM-08")}</span>
           </label>
         ))}
@@ -449,17 +449,17 @@ function ItemForm({ itemId }: { itemId?: string }) {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="item-notes">{t("C-ITEM-13")}</Label>
         <textarea id="item-notes" rows={2} maxLength={500} value={notes} placeholder={t("C-ITEM-14")} onChange={(e) => setNotes(e.target.value)}
-          className="border-input w-full rounded-md border bg-transparent px-3 py-2 text-base" />
+          className="border-input bg-muted w-full rounded-md border px-3.5 py-2 text-base" />
       </div>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1 text-sm font-medium">{t("C-ITEM-15")}</legend>
-        <label className="flex items-center gap-2 text-sm"><input type="radio" name="item-vis" checked={visibility === "everyone"} onChange={() => setVisibility("everyone")} className="accent-[var(--brand)]" />{t("C-ITEM-16")}</label>
-        <label className="flex items-center gap-2 text-sm"><input id="item-vis-some" type="radio" name="item-vis" checked={visibility === "some"} onChange={() => setVisibility("some")} className="accent-[var(--brand)]" />{t("C-ITEM-17")}</label>
+        <label className="flex items-center gap-2 text-sm"><input type="radio" name="item-vis" checked={visibility === "everyone"} onChange={() => setVisibility("everyone")} className="accent-primary" />{t("C-ITEM-16")}</label>
+        <label className="flex items-center gap-2 text-sm"><input id="item-vis-some" type="radio" name="item-vis" checked={visibility === "some"} onChange={() => setVisibility("some")} className="accent-primary" />{t("C-ITEM-17")}</label>
         {visibility === "some" && (
           <div className="ml-6 grid grid-cols-2 gap-1.5" aria-describedby="item-people-err">
             {others.map((p) => (
               <label key={p.id} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-[var(--brand)]" checked={visibleTo.includes(p.id)}
+                <input type="checkbox" className="accent-primary" checked={visibleTo.includes(p.id)}
                   onChange={(e) => { setVisibleTo(e.target.checked ? [...visibleTo, p.id] : visibleTo.filter((x) => x !== p.id)); setErrors((x) => ({ ...x, people: "" })); }} />
                 {p.displayName}
               </label>
@@ -469,7 +469,7 @@ function ItemForm({ itemId }: { itemId?: string }) {
         <FieldError id="item-people-err">{errors.people}</FieldError>
       </fieldset>
       <PhotoField id="item-photo" photo={photo} title={title} onChange={setPhoto} />
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--brand)]" checked={starred} onChange={(e) => setStarred(e.target.checked)} /><Star className="size-4" aria-hidden />{t("C-ITEM-18")}</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={starred} onChange={(e) => setStarred(e.target.checked)} /><Star className="size-4" aria-hidden />{t("C-ITEM-18")}</label>
       {existing && <p className="text-muted-foreground text-xs">{t("C-ITEM-25")}</p>}
       <Button onClick={save}>{t("C-ITEM-19")}</Button>
     </Sheet>
@@ -516,7 +516,7 @@ function EveryoneTab() {
   const others = ctx.people.filter((p) => !p.me && p.joined);
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-xl font-semibold">{t("C-ALL-01")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-ALL-01")}</h1>
       {others.map((p) => {
         const items = ctx.s.items
           .filter((i) => i.ownerId === p.id && (i.status === "active" || i.status === "removed") && canSee(i, ctx.me.id))
@@ -578,7 +578,7 @@ function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: (
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-notes">{t("C-ITEM-13")}</Label>
-        <textarea id="off-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className="border-input w-full rounded-md border bg-transparent px-3 py-2 text-base" />
+        <textarea id="off-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className="border-input bg-muted w-full rounded-md border px-3.5 py-2 text-base" />
       </div>
       <PhotoField id="off-photo" photo={photo} title={title} onChange={setPhoto} />
       <Button onClick={save}>{t("C-ITEM-19")}</Button>
@@ -665,7 +665,7 @@ function ClaimsTab() {
   };
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-xl font-semibold">{t("C-CLM-01")}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-semibold">{t("C-CLM-01")}</h1>
       {!mine.length && !tombs.length && <p className="text-muted-foreground text-sm">{t("C-CLM-02")}</p>}
       {people.map((person) => {
         const name = person.displayName;
@@ -706,7 +706,7 @@ function ClaimsTab() {
                         )}
                       </>}
                       actions={<>
-                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-[var(--brand)]" checked={c.bought} onChange={(e) => setBought(it.id, e.target.checked)} />{t("C-CLM-04")}</label>
+                        <label className="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" className="accent-primary" checked={c.bought} onChange={(e) => setBought(it.id, e.target.checked)} />{t("C-CLM-04")}</label>
                         {c.bought && <Button size="sm" variant="outline" onClick={() => setDetailsFor(it)}><Receipt />{t(d ? "C-BUY-02" : "C-BUY-01")}</Button>}
                         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (c.bought || it.privateFor ? setConfirmRelease(it) : release(it))}>{t("C-CLM-05")}</Button>
                       </>} />

@@ -1,6 +1,16 @@
-/* shadcn/ui "neutral" theme (ADR-15). Light and dark follow the device setting (G23). */
+/* shadcn/ui (ADR-15) with the Gift Lists brand theme (G57, docs/VISUAL_DESIGN.md): deep teal, flat cards, pill buttons.
+   Light and dark follow the device setting (G23). Contrast checked in VISUAL_DESIGN.md §2. */
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* Heading font (AR-11): Fraunces, self-hosted, Latin only. Body text uses the device's own font. */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+}
 
 /* "dark:" utilities follow the device setting, unless a host page sets data-theme explicitly. */
 @custom-variant dark {
@@ -11,83 +21,92 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  /* Single accent colour for stars and highlights (UI_TASK_MAP §1). */
-  --brand: oklch(0.646 0.222 41.116);
+  --radius: 0.875rem;
+  --background: #FFFFFF;
+  --foreground: #1A2124;
+  --card: #FFFFFF;
+  --card-foreground: #1A2124;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A2124;
+  --primary: #1F4E5B;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E8F0F2;
+  --secondary-foreground: #1F4E5B;
+  --muted: #F2F4F5;
+  --muted-foreground: #5E6A6F;
+  --accent: #EDF3F4;
+  --accent-foreground: #1F4E5B;
+  --destructive: #B4382B;
+  --border: #E1E6E8;
+  --input: #848F95;
+  --ring: #1F4E5B;
+  --surface: #F4F6F8;
+  --success: #2F7D57;
+  /* Stars (Really want) only; also the dev comment tool's highlight. */
+  --brand: #B7791F;
 }
 
 /* Dark: follows the device, unless a host page sets data-theme explicitly. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 14%);
-    --input: oklch(1 0 0 / 22%);
-    --ring: oklch(0.556 0 0);
-    --brand: oklch(0.769 0.188 70.08);
-      color-scheme: dark;
+    --background: #0E1719;
+    --foreground: #E8EFF0;
+    --card: #152226;
+    --card-foreground: #E8EFF0;
+    --popover: #182729;
+    --popover-foreground: #E8EFF0;
+    --primary: #86C1CC;
+    --primary-foreground: #0B1A1E;
+    --secondary: #1E3338;
+    --secondary-foreground: #CFE6EA;
+    --muted: #1B2B2F;
+    --muted-foreground: #9DAEB2;
+    --accent: #1E3338;
+    --accent-foreground: #CFE6EA;
+    --destructive: #F0806F;
+    --border: rgb(255 255 255 / 10%);
+    --input: #647479;
+    --ring: #86C1CC;
+    --surface: #1A2A2E;
+    --success: #6CC497;
+    --brand: #E6B656;
+    color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 22%);
-  --ring: oklch(0.556 0 0);
-  --brand: oklch(0.769 0.188 70.08);
-    color-scheme: dark;
+  --background: #0E1719;
+  --foreground: #E8EFF0;
+  --card: #152226;
+  --card-foreground: #E8EFF0;
+  --popover: #182729;
+  --popover-foreground: #E8EFF0;
+  --primary: #86C1CC;
+  --primary-foreground: #0B1A1E;
+  --secondary: #1E3338;
+  --secondary-foreground: #CFE6EA;
+  --muted: #1B2B2F;
+  --muted-foreground: #9DAEB2;
+  --accent: #1E3338;
+  --accent-foreground: #CFE6EA;
+  --destructive: #F0806F;
+  --border: rgb(255 255 255 / 10%);
+  --input: #647479;
+  --ring: #86C1CC;
+  --surface: #1A2A2E;
+  --success: #6CC497;
+  --brand: #E6B656;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Noto Serif", serif;
+  --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 6px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -107,11 +126,15 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground antialiased; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  /* Page and pop-up titles use the heading font in teal (G57). */
+  h1, [data-slot="card-title"], [data-screen-sheet] > div:first-child > h2 { font-family: var(--font-display); color: var(--primary); letter-spacing: -0.01em; font-variation-settings: "SOFT" 50, "opsz" 72; }
   html { -webkit-text-size-adjust: 100%; }
 }
 
@@ -132,8 +155,8 @@ body.review-picking #root * { cursor: crosshair !important; }
 .review-pill.is-done { color: var(--muted-foreground); }
 
 /* Sections 2–4 preview screens (src/web/screens/Group.tsx). */
-.preview-banner { background: color-mix(in oklch, var(--brand) 12%, transparent); border: 1px dashed var(--brand); }
-.preview-nudge { background: color-mix(in oklch, var(--brand) 12%, transparent); border-left: 3px solid var(--brand); }
+.preview-banner { background: var(--surface); border: 1px dashed var(--input); }
+.preview-nudge { background: color-mix(in oklch, var(--primary) 10%, transparent); border-left: 3px solid var(--primary); }
 body.has-tabbar.review-on .review-fab { bottom: 4.5rem; }
 body.has-tabbar .review-banner { top: 0; }
 
@@ -146,3 +169,6 @@ body.has-tabbar .review-banner { top: 0; }
 @media (prefers-reduced-motion: reduce) { .review-target { animation: none; } }
 .review-callout { background: color-mix(in oklch, var(--brand) 12%, transparent); border: 1px solid var(--brand); }
 
+
+/* Home wordmark (G57, C-HOME-01). */
+.wordmark { font-family: var(--font-display); font-weight: 700; font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.02em; color: var(--primary); font-variation-settings: "SOFT" 50, "opsz" 72; }

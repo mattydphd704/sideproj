@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Brand theme built (2026-12-02, G57 approved)
+- New look across the app: deep teal palette for light and dark mode, Fraunces heading font (self-hosted, AR-11 granted), pill buttons, flat cards, soft filled fields, teal tabs and person names, larger picture spots, 20 px side margins, "Gift Lists" wordmark on Home (C-HOME-01). Changes live in the theme tokens and shared components; no screen's content changed.
+- **Nothing lost:** accessibility-tree snapshots of 19 screens and states in light and dark mode are identical before and after, apart from the new wordmark (VISUAL_DESIGN.md §7).
+- New test **UI-31** (theme in light and dark); **UI-18** updated: Home still has no heading, intro or card title, and now shows the approved wordmark once. Review screenshots regenerated. Prototype rebuilt for the TPM's review. Not yet deployed to dev.
+
 ### Proposed: visual design refresh (2026-12-02), for TPM approval
 - **docs/VISUAL_DESIGN.md (G57):** teal palette for light and dark mode (contrast checked), Fraunces headings with the device font for body text, pill buttons, flat cards, soft filled fields and small padding changes. Same components, wording and flows. Before/after review page with screenshots of the real screens (test data only).
 - Access request **AR-11** (heading font package). No code changed.

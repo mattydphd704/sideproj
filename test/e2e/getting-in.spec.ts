@@ -232,10 +232,12 @@ test("[UI-17] PIN hint: can't contain the PIN; \"Show my hint\" after choosing y
   await expect(second.getByText("You didn't set a hint.")).toBeVisible();
 });
 
-test("[UI-18] Home has no heading, intro or card title (review round 1) @desktop", async ({ page }) => {
+test("[UI-18] Home has no heading, intro or card title (review round 1); only the wordmark (G57) @desktop", async ({ page }) => {
   await page.goto("/?add=1");
   await expect(page.getByLabel("Group code")).toBeVisible();
-  await expect(page.getByText("Gift Lists", { exact: true })).toHaveCount(0);
+  // G57 (TPM, 2026-12-02): the "Gift Lists" wordmark is shown once, as brand text, not as a heading.
+  await expect(page.getByText("Gift Lists", { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("heading")).toHaveCount(0);
   await expect(page.getByText("Have a group code?")).toHaveCount(0);
   await expect(page.getByText("No accounts. No passwords.", { exact: false })).toHaveCount(0);
   await expect(page.locator("header")).toHaveCount(1); // header line kept for future use

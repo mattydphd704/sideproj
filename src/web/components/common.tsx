@@ -11,7 +11,7 @@ import { toast } from "sonner";
 /** Centred single-card layout for screens outside a group (UI_INTERACTION_MAPS §1.0). */
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col gap-5 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[420px] flex-col gap-5 px-5 py-6">
       {children}
     </main>
   );

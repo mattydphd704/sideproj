@@ -39,8 +39,8 @@ export function Home() {
 
   return (
     <Shell>
-      {/* Header line kept empty for future use (TPM UI review round 1: heading and intro removed). */}
-      <header className="h-10" aria-hidden="true" />
+      {/* The wordmark (G57). TPM review round 1 removed the heading and intro; the brand name is all that shows here. */}
+      <header className="pt-1"><p className="wordmark">{t("C-HOME-01")}</p></header>
       {rateWait > 0 && <RateLimitAlert seconds={rateWait} />}
       <Card>
         <CardContent>
@@ -53,14 +53,14 @@ export function Home() {
             />
             <FieldError id="code-error">{error}</FieldError>
             <Helper id="code-help">{t("C-HOME-07")}</Helper>
-            <Button type="submit" className="w-full" disabled={busy || rateWait > 0}>{busy ? t("C-HOME-09") : t("C-HOME-08")}</Button>
+            <Button type="submit" size="lg" className="w-full" disabled={busy || rateWait > 0}>{busy ? t("C-HOME-09") : t("C-HOME-08")}</Button>
           </form>
         </CardContent>
       </Card>
       <div className="flex items-center gap-3 text-muted-foreground text-sm">
         <Separator className="flex-1" /><span>{t("C-HOME-10")}</span><Separator className="flex-1" />
       </div>
-      <Button variant="outline" className="w-full" onClick={() => navigate("/new")}>{t("C-HOME-11")}</Button>
+      <Button variant="outline" size="lg" className="w-full" onClick={() => navigate("/new")}>{t("C-HOME-11")}</Button>
     </Shell>
   );
 }

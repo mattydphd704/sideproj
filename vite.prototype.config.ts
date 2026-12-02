@@ -12,6 +12,7 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     modulePreload: false,
+    assetsInlineLimit: 100_000, // inline the heading font (AR-11) so the prototype stays one file
     rollupOptions: { input: "prototype.html" },
   },
 });

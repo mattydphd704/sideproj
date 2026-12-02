@@ -132,7 +132,7 @@ function RequestForm({ onSent }: { onSent: (groupName: string) => void }) {
             </div>
             <PinBlock values={pinValues} onChange={setPinValues} submitted={submitted} serverHintError={server.hint}
               ids={{ pin: "npin", pin2: "npin2", hint: "hint" }} />
-            <Button type="submit" className="w-full" disabled={busy || rateWait > 0}>{busy ? t("C-NEW-09") : t("C-NEW-08")}</Button>
+            <Button type="submit" size="lg" className="w-full" disabled={busy || rateWait > 0}>{busy ? t("C-NEW-09") : t("C-NEW-08")}</Button>
           </form>
         </CardContent>
       </Card>
@@ -160,7 +160,7 @@ function Waiting({ groupName, checkedAt, onCheck }: { groupName: string; checked
         <CardContent className="flex flex-col gap-4">
           <Alert><Info /><AlertDescription>{t("C-NEW-12")}</AlertDescription></Alert>
           <p className="text-muted-foreground text-sm" aria-live="polite">{t("C-NEW-13", { time: relative(checkedAt) })}</p>
-          <Button variant="outline" className="w-full" onClick={() => void onCheck()}>{t("C-NEW-14")}</Button>
+          <Button variant="outline" size="lg" className="w-full" onClick={() => void onCheck()}>{t("C-NEW-14")}</Button>
         </CardContent>
       </Card>
     </Shell>
@@ -175,7 +175,7 @@ function Declined({ groupName, onAgain }: { groupName: string; onAgain: () => vo
           <CardTitle>{t("C-NEW-15")}</CardTitle>
           <CardDescription aria-live="polite">{t("C-NEW-16", { groupName })}</CardDescription>
         </CardHeader>
-        <CardContent><Button className="w-full" onClick={onAgain}>{t("C-NEW-17")}</Button></CardContent>
+        <CardContent><Button size="lg" className="w-full" onClick={onAgain}>{t("C-NEW-17")}</Button></CardContent>
       </Card>
     </Shell>
   );

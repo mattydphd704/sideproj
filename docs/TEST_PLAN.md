@@ -322,12 +322,13 @@ Runs on a phone (Pixel 7) and, for tests tagged `@desktop`, also desktop Chrome,
 | UI-15 | The dropdown lists everyone in the group; joined names lead to Enter your PIN, added names to Create a PIN; an empty group pre-chooses "No, I'm new here" (round 3) | FR-2.2, G32, G33 | ✅ |
 | UI-16 | PIN boxes show the numbers as typed; exactly 4 boxes | FR-1.4 | ✅ |
 | UI-17 | Hint can't contain the PIN; "Show my hint" after choosing your name; "You didn't set a hint" otherwise | G29 | ✅ |
-| UI-18 | Home has no heading, intro or card title (review round 1) | R1-1 | ✅ |
+| UI-18 | Home has no heading, intro or card title (review round 1); since G57 the "Gift Lists" wordmark shows once, as text, not a heading | R1-1, G57 | ✅ |
 | UI-19 | PIN match checked the moment the 4th number is typed, on Join and Start a group; "PINs match." shown | GR-3, R2-1 | ✅ |
 | UI-20 | Join is answered in order: dropdown first (error if skipped), then name for new people only, then the PIN block | GR-2, GR-7 | ✅ |
 | UI-22 | "I don't have a PIN yet" explains, switches to a new name, refuses the same name again, and joins as "Alex B" (round 3) | FR-1.7, FR-1.11 | ✅ |
 | UI-23 | "I can't remember my PIN" shows the hint and says to ask the organiser (round 3) | FR-1.7 | ✅ |
 | UI-24 | Dark mode: outline buttons have a visible surface and border (global flag, round 3) | R3-1 | ✅ |
+| UI-31 | Brand theme (G57) in light and dark: teal wordmark in the Fraunces font served by the app (AR-11), teal pill buttons at least 48 px tall on Home | G57, NFR-1 | ✅ |
 | UI-21 | Every dropdown uses the phone's own picker; the old sign-in address opens the same Join screen | GR-4 | ✅ |
 
 ### 2.12b Prototype scenario walkthroughs (PROTO): ✅ `test/e2e/prototype.spec.ts`
@@ -436,7 +437,7 @@ Every requirement must map to at least one test before v1 ships.
 
 | Requirement | Tests |
 |---|---|
-| FR-1 Groups and access | ID-01–ID-26, REQ-01–05, ENV-08, SCH-02–08, UI-01–UI-24; FR-1.12 prod joining rule: ADM-21, REL-10 |
+| FR-1 Groups and access | ID-01–ID-26, REQ-01–05, ENV-08, SCH-02–08, UI-01–UI-24, UI-31 (brand theme, G57); FR-1.12 prod joining rule: ADM-21, REL-10 |
 | FR-2 Admin | ADM-01–17, LIF-12, REQ-03–04 |
 | FR-3 My list | ITM-01–08, SCH-09–16, AF-01–07 |
 | FR-4 Dashboard | DSH-01–03, VIS-01–10; FR-4.4/4.5 in the preview: GRP-02, GRP-04 |

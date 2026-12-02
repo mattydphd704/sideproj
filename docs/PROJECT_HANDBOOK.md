@@ -115,7 +115,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 | [GLOSSARY.md](GLOSSARY.md) | Every term (Part A), field catalogue for every table (Part B), status lifecycles (Part C), **what each viewer sees** (Part D), field decisions (Part E). G-numbers are shared across documents: G1–G17 and G34–G37 are logged here, G18–G23 in UI_TASK_MAP, G24–G33 in UI_INTERACTION_MAPS. | Rev 5 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cloudflare Workers + D1 design, plan compatibility, key designs (identity, PINs, response shaping, claims, archive, admin), API outline, capacity and cost, **access requests AR-01–AR-09** | v1.1 |
 | [DATA_SCHEMA.md](DATA_SCHEMA.md) | 14 tables as SQL, key queries, lifecycle mapping, migration history | v1.0 + migrations 0002–0005 (0005: `members.joined_via`, G42) |
-| [VISUAL_DESIGN.md](VISUAL_DESIGN.md) | **Brand refresh proposal (G57):** colours for light and dark, fonts, layout tweaks; review page with before/after screenshots | Proposal, awaiting TPM |
+| [VISUAL_DESIGN.md](VISUAL_DESIGN.md) | **Brand theme (G57):** colours for light and dark, fonts, layout; proof that no feature was lost | Approved and built |
 | [DEV_REVIEW.md](DEV_REVIEW.md) | Dev as the testbed: the comment loop (DR-1–DR-5), the prod data checkpoint (REL-07, G39), and **how to use the Comment button** on dev | Decided; comment tool built |
 | [ADMIN_PROTOCOL.md](ADMIN_PROTOCOL.md) | How the admin reviews, approves and builds groups and people without screens: rules AP-1–AP-10, admin key, operations, plan, apply, audit log | v1.0 |
 | [DECISIONS/](DECISIONS/README.md) | ADR-01 to ADR-17: platform, plans, stack, admin sign-in (superseded for now by ADR-17), PIN hashing, advisory fair share, refresh, auto-fill, view builder, URLs, ownership, schema conventions, dependency policy, branching, shadcn/ui, dev deploy, admin protocol | All accepted |
@@ -154,7 +154,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 | `src/worker/admin/protocol.ts` | Admin protocol: change set checks, plan, apply (guarded single batch) |
 | `src/worker/routes/admin.ts` | `/api/admin/*`: admin key check (fail closed, rate-limited), read endpoints, plan, apply |
 | `src/worker/routes/review.ts`, `src/web/review/` | Dev comment tool: endpoints (off unless `REVIEW_TOOL=on`, never prod) and the Comment button, picking, form and My comments. `identify.ts` is shared with the prototype's flags. |
-| `src/web/` | React + shadcn/ui app. `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, Group (Sections 2–4 preview: tabs, sheets; preview data in `src/web/preview/store.ts`). Shared `PinBlock` and `NativeSelect`. |
+| `src/web/` | React + shadcn/ui app, brand theme G57 (tokens in `index.css`, VISUAL_DESIGN.md). `copy.ts` holds every on-screen string under its C- ID. Screens: Home, Join (the one way in), NewGroup, Group (Sections 2–4 preview: tabs, sheets; preview data in `src/web/preview/store.ts`). Shared `PinBlock` and `NativeSelect`. |
 | `src/shared/limits.ts` | Field limits (G1–G17, 4-digit PIN, hint 40 characters) |
 | `src/prototype/` | Clickable prototype: scenarios, mock server (reuses real validation), flags |
 | `test/schema`, `test/api`, `test/ui` | Vitest: database rules, API behaviour (including `admin.test.ts`), doc/code wording sync |
@@ -204,7 +204,7 @@ Once a section is on dev, the TPM uses it with real data and leaves comments wit
 - **Q17:** timeline.
 - G30 (extra protection for 4-digit PINs), G31 ("Already here" line), G32 (pre-choose "No, I'm new here").
 - PR-003: repurpose or remove the fair-share buffer setting.
-- **G57 visual refresh** (VISUAL_DESIGN.md) and **AR-11** (heading font package).
+- Review the **brand theme (G57)** in the prototype; then it goes to dev.
 - Approval of the MVP build plan (UI_INTERACTION_MAPS §3–§6): TPM said "not yet" on 2026-12-02.
 - Whether to open a pull request from the work branch.
 

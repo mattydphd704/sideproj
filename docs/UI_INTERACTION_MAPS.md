@@ -147,7 +147,7 @@ flowchart TD
 ### Wording
 | ID | Element | Text |
 |---|---|---|
-| C-HOME-01 | Page title (browser tab) | Gift Lists |
+| C-HOME-01 | Page title (browser tab) and the wordmark at the top of Home (G57) | Gift Lists |
 | C-HOME-05 | Field label | Group code |
 | C-HOME-06 | Placeholder | K7QM-4XTR |
 | C-HOME-07 | Helper | Got an invite link? Just open it. It fills this in for you. |

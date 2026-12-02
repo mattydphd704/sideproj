@@ -71,7 +71,7 @@ export function Join({ code }: { code: string }) {
             <CardTitle>{t("C-JOIN-21")}</CardTitle>
             <CardDescription>{t("C-JOIN-22")}</CardDescription>
           </CardHeader>
-          <CardContent><Button className="w-full" onClick={() => navigate("/?add=1")}>{t("C-JOIN-23")}</Button></CardContent>
+          <CardContent><Button size="lg" className="w-full" onClick={() => navigate("/?add=1")}>{t("C-JOIN-23")}</Button></CardContent>
         </Card>
       )}
       {state === "ready" && lookup && <JoinForm code={clean} lookup={lookup} />}
@@ -304,7 +304,7 @@ function JoinForm({ code, lookup }: { code: string; lookup: Lookup }) {
               </div>
             )}
 
-            <Button type="submit" className="h-auto min-h-11 w-full whitespace-normal py-2 text-center"
+            <Button type="submit" className="h-auto min-h-12 w-full whitespace-normal py-2 text-center text-base"
               disabled={busy || rateWait > 0 || (mode === "signin" && locked)}>
               {busy ? (mode === "signin" ? t("C-REC-07") : t("C-JOIN-15")) : mode === "signin" ? t("C-REC-06") : t("C-JOIN-14", { groupName })}
             </Button>

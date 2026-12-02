@@ -1,8 +1,8 @@
-# Visual Design: the brand refresh (proposal)
+# Visual Design: the brand refresh
 
 | | |
 |---|---|
-| **Status** | **PROPOSAL for TPM approval (G57).** No code changed yet. |
+| **Status** | **Approved by the TPM (G57, 2026-12-02) and built.** Font package AR-11 granted; Home wordmark: yes. In the prototype for review; not yet on dev. |
 | **Date** | 2026-12-02 |
 | **Review page** | Private artifact with before/after screenshots in light and dark mode: https://claude.ai/artifact/JBCmpvp1wRaKVobBnpoiiE |
 | **Scope** | Colour, font, corner rounding and spacing only. **No change to workflow, features, wording (C- IDs), order of things or steps.** Same shadcn/ui components (ADR-15). |
@@ -23,7 +23,7 @@
 | `--primary-foreground` | `#FFFFFF` | `#0B1A1E` | Text on buttons |
 | `--background` | `#FFFFFF` | `#0E1719` | Page |
 | `--card` / `--popover` | `#FFFFFF` | `#152226` / `#182729` | Item blocks, sections, pop-ups |
-| `--surface` *(new)* | `#F4F6F8` | `#132024` | Picture spots, Removed panel, banners |
+| `--surface` *(new)* | `#F4F6F8` | `#1A2A2E` | Picture spots, Removed panel, banners |
 | `--secondary` / `--accent` | `#E8F0F2` | `#1E3338` | Secondary buttons, badges, hover |
 | `--foreground` | `#1A2124` | `#E8EFF0` | Body text |
 | `--muted` | `#F2F4F5` | `#1B2B2F` | Field fill |
@@ -50,20 +50,25 @@ Contrast checked: button text 9.1 / 8.9 : 1; teal headings 9.1 : 1; grey details
 | Page titles | 20 px bold sans | 28 px Fraunces, teal |
 | Person names (Everyone, My claims) | Bold black | Bold teal, 20 px |
 | Picture spot | 56 px, bordered | 64 px, soft surface, no border |
-| Section labels (Removed, Bought, Last season) | Bold sentence case | Small bold capitals, letter-spaced; Removed on a soft panel |
+| Section labels (Removed, Last season) | Bold sentence case in a bordered box | Bold sentence case on a soft panel (capitals were tried, but the long "Removed (you can restore these any time)" read badly) |
 | Bottom tabs | Orange line on active tab | Bold teal label with a short teal bar; translucent bar |
 | Badges, tick-boxes | Grey; orange tick-boxes | Teal-tint pills; teal tick-boxes |
 | Page side margins | 16 px | 20 px |
-| Home header line | Empty | "Gift Lists" wordmark (TPM choice) |
+| Home header line | Empty | "Gift Lists" wordmark (C-HOME-01), approved |
+| Selected item type (Add / Edit item) | Orange border | Teal border on a teal-tint background |
+| Destructive buttons in dark mode | White text | Dark text on the light red, for contrast |
 
 Unchanged: 44 px tap targets, no sideways scroll at 360 px (NFR-1), dark mode following the device (G23), all wording and flows.
 
-## 5. How it would be built (after approval)
-Change the tokens in `src/web/index.css` and the shared parts (`button`, `card`, `input`, `native-select`, `badge`, item block, tab bar, sheet, confirm) — not screen by screen. Re-run `npm run screens` and `npm run verify`, add a browser test that the theme tokens are applied, then the usual loop: prototype → dev with the Comment button. Nothing to prod.
+## 5. How it was built
+Changed the tokens in `src/web/index.css` and the shared parts (`button`, `card`, `input`, `native-select`, `badge`, item block, tab bar, sheet, confirm) — not screen by screen. Re-ran `npm run screens` and `npm run verify`; new browser test **UI-31** checks the theme in light and dark. Next: the TPM reviews the prototype, then dev with the Comment button. Nothing to prod.
 
-## 6. Decisions needed
-| # | Question | Recommendation |
+## 6. Decisions (TPM, 2026-12-02)
+| # | Question | Decision |
 |---|---|---|
-| G57 | Approve the palette, fonts and layout changes above | Approve |
-| AR-11 | Add `@fontsource-variable/fraunces` (self-hosted heading font) | Approve; the alternative is a system serif, which looks different on every phone |
-| G57a | Show the "Gift Lists" wordmark in Home's empty header line | Yes: it gives the app a recognisable face without adding words to read |
+| G57 | The palette, fonts and layout changes above | **Approved** |
+| AR-11 | Add `@fontsource-variable/fraunces` 5.3.0 (self-hosted heading font, OFL) | **Granted** |
+| G57a | Show the "Gift Lists" wordmark in Home's empty header line | **Yes** |
+
+## 7. Proof that nothing was lost
+Before and after the change, an automated walk captured the accessibility tree (every heading, button, label, text and its order) of 19 screens and states in light and dark mode: Home, Start a group, Join (first open, new person, signing in), My list (empty, with an item, after Remove), Add item (empty, with errors), Edit item, the Remove confirmation, Invite, People, Everyone, the item pop-up and My claims. **The only difference is the new wordmark paragraph "Gift Lists" on Home.** All existing tests pass (`npm run verify`), and UI-31 checks the theme itself.
