@@ -7,8 +7,8 @@ Generated automatically by `npm run verify` (`scripts/verify.mjs`). **Don't edit
 | | |
 |---|---|
 | **Result** | ✅ **PASS**: stable baseline |
-| **When** | 2026-12-02 02:33 UTC |
-| **Code version** | `e787b15` (plus uncommitted changes) |
+| **When** | 2026-12-02 02:54 UTC |
+| **Code version** | `829b361` (plus uncommitted changes) |
 | **Environment** | Node v22.23.5, local (this container), no Cloudflare account used |
 | **Environment checks** | 11 of 11 passed |
 | **Automated tests** | 143 of 143 passed |
@@ -31,154 +31,155 @@ Generated automatically by `npm run verify` (`scripts/verify.mjs`). **Don't edit
 ### Automated tests
 | ID | Test | Area | Result | Time |
 |---|---|---|---|---|
-| ADM-01 | admin endpoints need the right key, and are switched off when no key is configured | test/api/admin.test.ts | ✅ | 124 ms |
-| ADM-02 | repeated wrong keys from one network are rate-limited | test/api/admin.test.ts | ✅ | 259 ms |
-| ADM-03 | group.create makes a group with a code in the right format and an invite link | test/api/admin.test.ts | ✅ | 158 ms |
-| ADM-04 | member.add adds people as not joined yet; duplicate names are refused at plan time | test/api/admin.test.ts | ✅ | 454 ms |
-| ADM-05 | member.remove deletes their items, releases their claims, leaves notes for claimers and signs them out | test/api/admin.test.ts | ✅ | 578 ms |
-| ADM-06 | member.resetPin signs them out, clears the hint and lifts a lock; not for people who haven't joined | test/api/admin.test.ts | ✅ | 297 ms |
-| ADM-07 | request.approve and request.decline; the expect guard stops acting on the wrong request | test/api/admin.test.ts | ✅ | 339 ms |
-| ADM-09 | group.setFairShare changes the buffer within 0.5 to 3 | test/api/admin.test.ts | ✅ | 251 ms |
-| ADM-10 | planning writes nothing except the stored plan | test/api/admin.test.ts | ✅ | 323 ms |
-| ADM-11 | apply is all or nothing: if the state changed after the checks, the whole batch rolls back | test/api/admin.test.ts | ✅ | 373 ms |
-| ADM-12 | a plan is refused if anything changed since it was reviewed | test/api/admin.test.ts | ✅ | 429 ms |
-| ADM-13 | the same change set is applied only once; repeating apply returns the first result | test/api/admin.test.ts | ✅ | 284 ms |
-| ADM-14 | the audit log records each change set, without codes, PINs, hints or the key | test/api/admin.test.ts | ✅ | 177 ms |
-| ADM-15 | reading: requests, groups and one group's people with their states | test/api/admin.test.ts | ✅ | 120 ms |
-| ADM-16 | change sets are checked strictly: version, IDs, unknown ops or fields, references and limits | test/api/admin.test.ts | ✅ | 172 ms |
-| ADM-17 | plans expire after 24 hours | test/api/admin.test.ts | ✅ | 104 ms |
-| ADM-18 | unexpected errors show a detail only to a verified admin, and never in prod | test/api/admin.test.ts | ✅ | 57 ms |
-| ADM-19 | member.add as joined (1.1): joined with no PIN; the first PIN entered becomes theirs; 1.0 refuses it | test/api/admin.test.ts | ✅ | 470 ms |
-| ADM-20 | joined_via records how each member became joined, and a later sign-in or PIN reset doesn't change it | test/api/admin.test.ts | ✅ | 885 ms |
-| ADM-21 | prod joining rule (G47): adding people already joined is refused on prod; the normal add still works there | test/api/admin.test.ts | ✅ | 86 ms |
-| REQ-01 | submitting a request stores it as pending and sets a request cookie | test/api/groupRequests.test.ts | ✅ | 38 ms |
-| — | [REQ-01b] request fields are validated | test/api/groupRequests.test.ts | ✅ | 10 ms |
-| REQ-07 | a hint given with a request carries over to the new member when approved | test/api/groupRequests.test.ts | ✅ | 74 ms |
-| REQ-02 | while pending, the status check says pending | test/api/groupRequests.test.ts | ✅ | 32 ms |
-| REQ-03 | approval creates the group with the requester as first member and moves the browser in | test/api/groupRequests.test.ts | ✅ | 197 ms |
-| REQ-04 | a declined request reports declined and creates no group | test/api/groupRequests.test.ts | ✅ | 54 ms |
-| REQ-05 | more than 5 requests from one network in an hour are blocked | test/api/groupRequests.test.ts | ✅ | 109 ms |
+| ADM-01 | admin endpoints need the right key, and are switched off when no key is configured | test/api/admin.test.ts | ✅ | 122 ms |
+| ADM-02 | repeated wrong keys from one network are rate-limited | test/api/admin.test.ts | ✅ | 241 ms |
+| ADM-03 | group.create makes a group with a code in the right format and an invite link | test/api/admin.test.ts | ✅ | 144 ms |
+| ADM-04 | member.add adds people as not joined yet; duplicate names are refused at plan time | test/api/admin.test.ts | ✅ | 390 ms |
+| ADM-05 | member.remove deletes their items, releases their claims, leaves notes for claimers and signs them out | test/api/admin.test.ts | ✅ | 540 ms |
+| ADM-06 | member.resetPin signs them out, clears the hint and lifts a lock; not for people who haven't joined | test/api/admin.test.ts | ✅ | 287 ms |
+| ADM-07 | request.approve and request.decline; the expect guard stops acting on the wrong request | test/api/admin.test.ts | ✅ | 310 ms |
+| ADM-09 | group.setFairShare changes the buffer within 0.5 to 3 | test/api/admin.test.ts | ✅ | 180 ms |
+| ADM-10 | planning writes nothing except the stored plan | test/api/admin.test.ts | ✅ | 291 ms |
+| ADM-11 | apply is all or nothing: if the state changed after the checks, the whole batch rolls back | test/api/admin.test.ts | ✅ | 300 ms |
+| ADM-12 | a plan is refused if anything changed since it was reviewed | test/api/admin.test.ts | ✅ | 353 ms |
+| ADM-13 | the same change set is applied only once; repeating apply returns the first result | test/api/admin.test.ts | ✅ | 258 ms |
+| ADM-14 | the audit log records each change set, without codes, PINs, hints or the key | test/api/admin.test.ts | ✅ | 156 ms |
+| ADM-15 | reading: requests, groups and one group's people with their states | test/api/admin.test.ts | ✅ | 121 ms |
+| ADM-16 | change sets are checked strictly: version, IDs, unknown ops or fields, references and limits | test/api/admin.test.ts | ✅ | 167 ms |
+| ADM-17 | plans expire after 24 hours | test/api/admin.test.ts | ✅ | 75 ms |
+| ADM-18 | unexpected errors show a detail only to a verified admin, and never in prod | test/api/admin.test.ts | ✅ | 49 ms |
+| ADM-19 | member.add as joined (1.1): joined with no PIN; the first PIN entered becomes theirs; 1.0 refuses it | test/api/admin.test.ts | ✅ | 451 ms |
+| ADM-20 | joined_via records how each member became joined, and a later sign-in or PIN reset doesn't change it | test/api/admin.test.ts | ✅ | 679 ms |
+| ADM-21 | prod joining rule (G47): adding people already joined is refused on prod; the normal add still works there | test/api/admin.test.ts | ✅ | 67 ms |
+| REQ-01 | submitting a request stores it as pending and sets a request cookie | test/api/groupRequests.test.ts | ✅ | 67 ms |
+| — | [REQ-01b] request fields are validated | test/api/groupRequests.test.ts | ✅ | 13 ms |
+| REQ-07 | a hint given with a request carries over to the new member when approved | test/api/groupRequests.test.ts | ✅ | 72 ms |
+| REQ-02 | while pending, the status check says pending | test/api/groupRequests.test.ts | ✅ | 35 ms |
+| REQ-03 | approval creates the group with the requester as first member and moves the browser in | test/api/groupRequests.test.ts | ✅ | 182 ms |
+| REQ-04 | a declined request reports declined and creates no group | test/api/groupRequests.test.ts | ✅ | 48 ms |
+| REQ-05 | more than 5 requests from one network in an hour are blocked | test/api/groupRequests.test.ts | ✅ | 132 ms |
 | REQ-06 | no request cookie → 404 no_request | test/api/groupRequests.test.ts | ✅ | 1 ms |
-| ID-22 | after an admin PIN reset, recovery reports pinWasReset (G25) | test/api/groupRequests.test.ts | ✅ | 193 ms |
-| CFG-01 | without a proper PIN pepper the API refuses to run (fails closed) | test/api/groupRequests.test.ts | ✅ | 10 ms |
-| ID-01 | join with a valid code creates a joined member and sets a cookie | joining | ✅ | 111 ms |
-| ID-02 | unknown and malformed codes give the same generic error | joining | ✅ | 64 ms |
-| ID-03 | a display name already in use is rejected with a helpful message | joining | ✅ | 129 ms |
-| ID-04 | picking a pending name on first visit sets the PIN and joins | joining | ✅ | 155 ms |
-| ID-05 | the member cookie is HttpOnly, Secure, SameSite=Lax, one per group | joining | ✅ | 86 ms |
-| ID-06 | only the token's hash is stored; the raw token is not in the database | joining | ✅ | 96 ms |
-| ID-11 | PIN must be exactly 4 numbers (TPM UI review round 1) | joining | ✅ | 98 ms |
-| ID-23 | optional PIN hint: saved, max 40 characters, can't contain the PIN (G29) | joining | ✅ | 189 ms |
-| ID-24 | the hint endpoint returns a joined member's hint only; lookup never includes hints | joining | ✅ | 303 ms |
-| ID-25 | an admin PIN reset also clears the hint | joining | ✅ | 138 ms |
-| ID-12 | PINs are stored as salted HMACs with the pepper, never as plain text | joining | ✅ | 190 ms |
-| ID-14 | codes work with or without the dash, in any case | joining | ✅ | 183 ms |
-| ID-20 | a pending member has no session until they set a PIN | joining | ✅ | 74 ms |
-| ID-21 | lookup shows the group name and member names (pending flagged), not removed members | joining | ✅ | 128 ms |
-| ID-07 | correct PIN on a new browser issues a new token; the old device stays signed in | recovery | ✅ | 211 ms |
-| ID-08 | a wrong PIN is rejected and counted | recovery | ✅ | 176 ms |
-| ID-09 | 5 wrong PINs lock the name for 15 minutes, even against the correct PIN | recovery | ✅ | 429 ms |
-| ID-10 | after the lock expires the correct PIN works and the count resets | recovery | ✅ | 169 ms |
-| ID-18 | an admin PIN reset signs the member out everywhere; their next PIN becomes the new one | recovery | ✅ | 256 ms |
-| ID-16 | one browser in several groups: /api/me lists them all | sessions | ✅ | 206 ms |
-| ID-17 | a removed member's tokens stop working | sessions | ✅ | 101 ms |
-| ID-19 | data-changing requests without the app header, or from another site, are blocked | sessions | ✅ | 19 ms |
-| — | [ID-13a] 10 failed attempts from one IP in 15 minutes → further attempts blocked | rate limits and logging | ✅ | 459 ms |
-| — | [ID-13b] more than 30 attempts on one code in an hour → blocked | rate limits and logging | ✅ | 1248 ms |
-| — | [ID-13c] rate-limit keys don't store IP addresses or codes in plain text | rate limits and logging | ✅ | 8 ms |
-| ID-15 | codes, PINs and tokens never appear in logs | rate limits and logging | ✅ | 162 ms |
-| ID-26 | who's in a group: only its signed-in members see the names, the invite link and which one is them (G19) | test/api/identity.test.ts | ✅ | 187 ms |
-| REV-01 | the comment tool is off unless switched on, and never on prod | test/api/review.test.ts | ✅ | 10 ms |
-| REV-02 | a comment is saved with what was tapped; the group code is removed from the address; the CSRF rule applies | test/api/review.test.ts | ✅ | 84 ms |
-| REV-03 | My comments shows only mine; a signed-in member sees theirs from any browser, with their name | test/api/review.test.ts | ✅ | 385 ms |
-| REV-04 | the engineer resolves through the admin protocol (1.1); the reviewer sees Re-check, then confirms | test/api/review.test.ts | ✅ | 301 ms |
-| REV-05 | Still not right re-opens with the history kept; a plan made before the re-open is stale | test/api/review.test.ts | ✅ | 260 ms |
-| REV-06 | only open comments of mine can be deleted | test/api/review.test.ts | ✅ | 210 ms |
-| REV-07 | comments are rate-limited per network | test/api/review.test.ts | ✅ | 1984 ms |
-| SCH-01 | are enforced (a member must belong to a real group) | foreign keys | ✅ | 30 ms |
+| ID-22 | after an admin PIN reset, recovery reports pinWasReset (G25) | test/api/groupRequests.test.ts | ✅ | 226 ms |
+| CFG-01 | without a proper PIN pepper the API refuses to run (fails closed) | test/api/groupRequests.test.ts | ✅ | 9 ms |
+| ID-01 | join with a valid code creates a joined member and sets a cookie | joining | ✅ | 102 ms |
+| ID-02 | unknown and malformed codes give the same generic error | joining | ✅ | 61 ms |
+| ID-03 | a display name already in use is rejected with a helpful message | joining | ✅ | 117 ms |
+| ID-04 | picking a pending name on first visit sets the PIN and joins | joining | ✅ | 135 ms |
+| ID-05 | the member cookie is HttpOnly, Secure, SameSite=Lax, one per group | joining | ✅ | 85 ms |
+| ID-06 | only the token's hash is stored; the raw token is not in the database | joining | ✅ | 86 ms |
+| ID-11 | PIN must be exactly 4 numbers (TPM UI review round 1) | joining | ✅ | 97 ms |
+| ID-23 | optional PIN hint: saved, max 40 characters, can't contain the PIN (G29) | joining | ✅ | 177 ms |
+| ID-24 | the hint endpoint returns a joined member's hint only; lookup never includes hints | joining | ✅ | 277 ms |
+| ID-25 | an admin PIN reset also clears the hint | joining | ✅ | 111 ms |
+| ID-12 | PINs are stored as salted HMACs with the pepper, never as plain text | joining | ✅ | 152 ms |
+| ID-14 | codes work with or without the dash, in any case | joining | ✅ | 158 ms |
+| ID-20 | a pending member has no session until they set a PIN | joining | ✅ | 73 ms |
+| ID-21 | lookup shows the group name and member names (pending flagged), not removed members | joining | ✅ | 125 ms |
+| ID-07 | correct PIN on a new browser issues a new token; the old device stays signed in | recovery | ✅ | 178 ms |
+| ID-08 | a wrong PIN is rejected and counted | recovery | ✅ | 142 ms |
+| ID-09 | 5 wrong PINs lock the name for 15 minutes, even against the correct PIN | recovery | ✅ | 430 ms |
+| ID-10 | after the lock expires the correct PIN works and the count resets | recovery | ✅ | 183 ms |
+| ID-18 | an admin PIN reset signs the member out everywhere; their next PIN becomes the new one | recovery | ✅ | 209 ms |
+| ID-16 | one browser in several groups: /api/me lists them all | sessions | ✅ | 185 ms |
+| ID-17 | a removed member's tokens stop working | sessions | ✅ | 83 ms |
+| ID-19 | data-changing requests without the app header, or from another site, are blocked | sessions | ✅ | 26 ms |
+| — | [ID-13a] 10 failed attempts from one IP in 15 minutes → further attempts blocked | rate limits and logging | ✅ | 394 ms |
+| — | [ID-13b] more than 30 attempts on one code in an hour → blocked | rate limits and logging | ✅ | 1124 ms |
+| — | [ID-13c] rate-limit keys don't store IP addresses or codes in plain text | rate limits and logging | ✅ | 6 ms |
+| ID-15 | codes, PINs and tokens never appear in logs | rate limits and logging | ✅ | 121 ms |
+| ID-26 | who's in a group: only its signed-in members see the names, the invite link and which one is them (G19) | test/api/identity.test.ts | ✅ | 142 ms |
+| REV-01 | the comment tool is off unless switched on, and never on prod | test/api/review.test.ts | ✅ | 11 ms |
+| REV-02 | a comment is saved with what was tapped; the group code is removed from the address; the CSRF rule applies | test/api/review.test.ts | ✅ | 81 ms |
+| REV-03 | My comments shows only mine; a signed-in member sees theirs from any browser, with their name | test/api/review.test.ts | ✅ | 295 ms |
+| REV-04 | the engineer resolves through the admin protocol (1.1); the reviewer sees Re-check, then confirms | test/api/review.test.ts | ✅ | 264 ms |
+| REV-05 | Still not right re-opens with the history kept; a plan made before the re-open is stale | test/api/review.test.ts | ✅ | 231 ms |
+| REV-06 | only open comments of mine can be deleted | test/api/review.test.ts | ✅ | 183 ms |
+| REV-07 | comments are rate-limited per network | test/api/review.test.ts | ✅ | 2027 ms |
+| SCH-01 | are enforced (a member must belong to a real group) | foreign keys | ✅ | 13 ms |
 | SCH-02 | group code must be exactly 8 characters (G2) | groups | ✅ | 10 ms |
-| SCH-03 | group codes are unique | groups | ✅ | 20 ms |
-| SCH-04 | group name max 60 characters (G1) | groups | ✅ | 25 ms |
-| SCH-05 | display names are unique in a group, ignoring case (Q12) | members | ✅ | 35 ms |
+| SCH-03 | group codes are unique | groups | ✅ | 21 ms |
+| SCH-04 | group name max 60 characters (G1) | groups | ✅ | 20 ms |
+| SCH-05 | display names are unique in a group, ignoring case (Q12) | members | ✅ | 29 ms |
 | SCH-06 | the same name is fine in a different group | members | ✅ | 47 ms |
-| SCH-07 | a removed member's name can be reused (G12 interim) | members | ✅ | 35 ms |
-| SCH-08 | display name max 30 characters (G4) | members | ✅ | 23 ms |
-| SCH-09 | title max 100 characters (G6) and must not be blank | items | ✅ | 55 ms |
-| SCH-10 | deleted items must record when they were deleted | items | ✅ | 40 ms |
-| SCH-11 | archived items must belong to an archive batch | items | ✅ | 34 ms |
-| SCH-12 | mode and visibility only accept the glossary values | items | ✅ | 41 ms |
-| SCH-13 | need a URL or a description | product links | ✅ | 52 ms |
-| SCH-14 | at most 5 positions per item (G8) | product links | ✅ | 102 ms |
-| SCH-15 | a price needs a currency, and is a whole non-negative number (G16) | product links | ✅ | 57 ms |
-| SCH-16 | URLs must look like http(s) links | product links | ✅ | 43 ms |
-| CLM-01 | a second live claim on the same item is rejected | claims (NFR-2: at most one live claim per item) | ✅ | 78 ms |
-| CLM-02 | a frozen claim (archived item) also blocks a second claim | claims (NFR-2: at most one live claim per item) | ✅ | 81 ms |
-| CLM-03 | after a claim is released, someone else can claim | claims (NFR-2: at most one live claim per item) | ✅ | 83 ms |
-| CLM-04 | simultaneous claims: exactly one succeeds | claims (NFR-2: at most one live claim per item) | ✅ | 131 ms |
-| CLM-05 | a released claim must record when it was released | claims (NFR-2: at most one live claim per item) | ✅ | 70 ms |
-| SCH-17 | deleting an item removes its links, visibility rows and all claims | permanent delete (FR-7.2, G14) | ✅ | 150 ms |
-| SCH-18 | members.joined_via: required when joined, empty when pending, never changed (migration 0005) | test/schema/constraints.test.ts | ✅ | 131 ms |
-| SMK-01 | all 14 tables exist | test/schema/smoke.test.ts | ✅ | 11 ms |
-| UI-13 | every C- ID in the interaction maps exists in copy.ts with the same text, and vice versa | test/ui/copy.test.ts | ✅ | 2 ms |
-| UI-01 | Home: a valid code opens the Join screen with the group name | browser (phone) | ✅ | 2035 ms |
-| UI-02 | Home: an invalid code shows the error and keeps focus on the box | browser (phone) | ✅ | 999 ms |
-| UI-03 | /j/<code> opens Join directly; an already-joined browser goes straight in | browser (phone) | ✅ | 2188 ms |
+| SCH-07 | a removed member's name can be reused (G12 interim) | members | ✅ | 32 ms |
+| SCH-08 | display name max 30 characters (G4) | members | ✅ | 22 ms |
+| SCH-09 | title max 100 characters (G6) and must not be blank | items | ✅ | 57 ms |
+| SCH-10 | deleted items must record when they were deleted | items | ✅ | 36 ms |
+| SCH-11 | archived items must belong to an archive batch | items | ✅ | 29 ms |
+| SCH-12 | mode and visibility only accept the glossary values | items | ✅ | 43 ms |
+| SCH-13 | need a URL or a description | product links | ✅ | 51 ms |
+| SCH-14 | at most 5 positions per item (G8) | product links | ✅ | 118 ms |
+| SCH-15 | a price needs a currency, and is a whole non-negative number (G16) | product links | ✅ | 60 ms |
+| SCH-16 | URLs must look like http(s) links | product links | ✅ | 39 ms |
+| CLM-01 | a second live claim on the same item is rejected | claims (NFR-2: at most one live claim per item) | ✅ | 74 ms |
+| CLM-02 | a frozen claim (archived item) also blocks a second claim | claims (NFR-2: at most one live claim per item) | ✅ | 78 ms |
+| CLM-03 | after a claim is released, someone else can claim | claims (NFR-2: at most one live claim per item) | ✅ | 82 ms |
+| CLM-04 | simultaneous claims: exactly one succeeds | claims (NFR-2: at most one live claim per item) | ✅ | 130 ms |
+| CLM-05 | a released claim must record when it was released | claims (NFR-2: at most one live claim per item) | ✅ | 52 ms |
+| SCH-17 | deleting an item removes its links, visibility rows and all claims | permanent delete (FR-7.2, G14) | ✅ | 151 ms |
+| SCH-18 | members.joined_via: required when joined, empty when pending, never changed (migration 0005) | test/schema/constraints.test.ts | ✅ | 132 ms |
+| SMK-01 | all 14 tables exist | test/schema/smoke.test.ts | ✅ | 9 ms |
+| UI-13 | every C- ID in the interaction maps exists in copy.ts with the same text, and vice versa | test/ui/copy.test.ts | ✅ | 3 ms |
+| UI-01 | Home: a valid code opens the Join screen with the group name | browser (phone) | ✅ | 2069 ms |
+| UI-02 | Home: an invalid code shows the error and keeps focus on the box | browser (phone) | ✅ | 1024 ms |
+| UI-03 | /j/<code> opens Join directly; an already-joined browser goes straight in | browser (phone) | ✅ | 2170 ms |
 | UI-04 | Joining as a new person lands inside the group with a welcome message | browser (phone) | ✅ | 1818 ms |
-| UI-05 | Choosing a pre-added name in the dropdown joins as that person | browser (phone) | ✅ | 1865 ms |
-| UI-06 | A new person typing a name already in the group is asked "Is that you?"; Yes leads to their PIN | browser (phone) | ✅ | 2371 ms |
-| UI-07 | PINs that don't match are caught before sending | browser (phone) | ✅ | 1787 ms |
-| UI-08 | Sign back in on a second browser by choosing your own name | browser (phone) | ✅ | 2312 ms |
-| UI-09 | Wrong PIN shows the message and two help buttons; the 5th wrong PIN locks the name | browser (phone) | ✅ | 2838 ms |
-| UI-10 | Request a group → waiting → approved → moved in automatically | browser (phone) | ✅ | 2808 ms |
-| UI-11 | Declined request → message → 'Send a new request' | browser (phone) | ✅ | 2446 ms |
-| UI-12 | 360 px wide: no sideways scrolling on any Section 1 screen | browser (phone) | ✅ | 4538 ms |
-| UI-14 | Keyboard only: join with Tab and Enter; errors are announced | browser (phone) | ✅ | 1745 ms |
-| UI-15 | The dropdown lists everyone in the group; joined names lead to Enter your PIN, added names to Create a PIN (round 3) | browser (phone) | ✅ | 3186 ms |
-| UI-16 | PIN boxes: exactly 4, numbers visible as typed | browser (phone) | ✅ | 1301 ms |
-| UI-17 | PIN hint: can't contain the PIN; "Show my hint" after choosing your name | browser (phone) | ✅ | 2932 ms |
-| UI-18 | Home has no heading, intro or card title (review round 1) | browser (phone) | ✅ | 839 ms |
-| UI-19 | PIN match is checked the moment the 4th number is typed, on Join and Start a group (GR-3) | browser (phone) | ✅ | 2104 ms |
-| UI-20 | Join is answered in order: dropdown first, then name (new people only), then PIN block (GR-2) | browser (phone) | ✅ | 1559 ms |
-| UI-21 | Every dropdown uses the phone's own picker (GR-4) | browser (phone) | ✅ | 1866 ms |
-| UI-22 | "I don't have a PIN yet" explains and switches to a new, distinguishing name (round 3) | browser (phone) | ✅ | 3054 ms |
-| UI-23 | "I can't remember my PIN" shows the hint and says to ask the organiser (round 3) | browser (phone) | ✅ | 2555 ms |
-| UI-24 | Dark mode: outline buttons have a visible surface and border (global flag, round 3) | browser (phone) | ✅ | 880 ms |
-| UI-01 | Home: a valid code opens the Join screen with the group name | browser (desktop) | ✅ | 1701 ms |
-| UI-02 | Home: an invalid code shows the error and keeps focus on the box | browser (desktop) | ✅ | 918 ms |
-| UI-04 | Joining as a new person lands inside the group with a welcome message | browser (desktop) | ✅ | 1806 ms |
-| UI-18 | Home has no heading, intro or card title (review round 1) | browser (desktop) | ✅ | 831 ms |
-| GRP-01 | My list: empty state, add with checks, who can see it, star, remove, restore | browser (phone) | ✅ | 2520 ms |
-| GRP-02 | Everyone, item details, fair share, someone faster; My claims; Invite and People | browser (phone) | ✅ | 8077 ms |
-| GRP-03 | the preview is per browser and can be reset; nobody else's browser sees it | browser (phone) | ✅ | 3116 ms |
-| GRP-04 | TPM comments round P1: pictures, centred details, off-list gifts, purchase details, counts, nudge below, names | browser (phone) | ✅ | 3448 ms |
-| GRP-05 | TPM comments round P2b: add a photo to an item; purchase details start empty with example text | browser (phone) | ✅ | 3463 ms |
-| GRP-06 | TPM comments round P3: photo on off-list gifts, no photo heading, bought grouped below claimed | browser (phone) | ✅ | 3640 ms |
-| REV-08 | tap an element, comment on it; the tapped button isn't pressed | browser (phone) | ✅ | 673 ms |
-| REV-09 | whole-screen comments, and re-checking a resolved comment | browser (phone) | ✅ | 493 ms |
-| REV-10 | no Comment button where the tool is off | browser (phone) | ✅ | 313 ms |
-| REV-11 | Review changes: goes to each resolved comment, points at it, and confirms or re-opens | browser (phone) | ✅ | 2248 ms |
-| REV-08 | tap an element, comment on it; the tapped button isn't pressed | browser (desktop) | ✅ | 632 ms |
-| REV-11 | Review changes: goes to each resolved comment, points at it, and confirms or re-opens | browser (desktop) | ✅ | 2248 ms |
-| PROTO-01 | SC-01 Join from an invite link | prototype scenarios | ✅ | 1933 ms |
-| PROTO-02 | SC-02 Type a group code | prototype scenarios | ✅ | 2470 ms |
-| PROTO-03 | SC-03 Join under a name the organiser added | prototype scenarios | ✅ | 1766 ms |
-| PROTO-04 | SC-04 Same name as someone already in the group | prototype scenarios | ✅ | 2329 ms |
-| PROTO-05 | SC-05 Sign back in on a new device, using the hint | prototype scenarios | ✅ | 1591 ms |
-| PROTO-06 | SC-06 Wrong PIN, then too many wrong PINs | prototype scenarios | ✅ | 3329 ms |
-| PROTO-15 | SC-13 Types their name instead of choosing it | prototype scenarios | ✅ | 1307 ms |
-| PROTO-09 | SC-09 Start a new group (approved) | prototype scenarios | ✅ | 3296 ms |
-| PROTO-10 | SC-10 Start a new group (declined) | prototype scenarios | ✅ | 1936 ms |
-| PROTO-07 | SC-07 PIN typo while joining | prototype scenarios | ✅ | 1011 ms |
-| PROTO-08 | SC-08 Broken invite link | prototype scenarios | ✅ | 723 ms |
-| PROTO-12 | SC-12 Too many attempts from one network | prototype scenarios | ✅ | 1167 ms |
-| PROTO-00 | every scenario card uses the shared group data and opens its start screen | prototype scenarios | ✅ | 579 ms |
-| PROTO-13 | "Works as expected" puts a green check on the scenario and counts it | prototype scenarios | ✅ | 125 ms |
-| PROTO-14 | A global change on the Join screen appears in every scenario that shows Join, and only those | prototype scenarios | ✅ | 1345 ms |
+| UI-05 | Choosing a pre-added name in the dropdown joins as that person | browser (phone) | ✅ | 1816 ms |
+| UI-06 | A new person typing a name already in the group is asked "Is that you?"; Yes leads to their PIN | browser (phone) | ✅ | 2395 ms |
+| UI-07 | PINs that don't match are caught before sending | browser (phone) | ✅ | 1808 ms |
+| UI-08 | Sign back in on a second browser by choosing your own name | browser (phone) | ✅ | 2345 ms |
+| UI-09 | Wrong PIN shows the message and two help buttons; the 5th wrong PIN locks the name | browser (phone) | ✅ | 2786 ms |
+| UI-10 | Request a group → waiting → approved → moved in automatically | browser (phone) | ✅ | 2669 ms |
+| UI-11 | Declined request → message → 'Send a new request' | browser (phone) | ✅ | 2464 ms |
+| UI-12 | 360 px wide: no sideways scrolling on any Section 1 screen | browser (phone) | ✅ | 4496 ms |
+| UI-14 | Keyboard only: join with Tab and Enter; errors are announced | browser (phone) | ✅ | 1801 ms |
+| UI-15 | The dropdown lists everyone in the group; joined names lead to Enter your PIN, added names to Create a PIN (round 3) | browser (phone) | ✅ | 3501 ms |
+| UI-16 | PIN boxes: exactly 4, numbers visible as typed | browser (phone) | ✅ | 1150 ms |
+| UI-17 | PIN hint: can't contain the PIN; "Show my hint" after choosing your name | browser (phone) | ✅ | 2986 ms |
+| UI-18 | Home has no heading, intro or card title (review round 1) | browser (phone) | ✅ | 838 ms |
+| UI-19 | PIN match is checked the moment the 4th number is typed, on Join and Start a group (GR-3) | browser (phone) | ✅ | 2103 ms |
+| UI-20 | Join is answered in order: dropdown first, then name (new people only), then PIN block (GR-2) | browser (phone) | ✅ | 1619 ms |
+| UI-21 | Every dropdown uses the phone's own picker (GR-4) | browser (phone) | ✅ | 1888 ms |
+| UI-22 | "I don't have a PIN yet" explains and switches to a new, distinguishing name (round 3) | browser (phone) | ✅ | 2734 ms |
+| UI-23 | "I can't remember my PIN" shows the hint and says to ask the organiser (round 3) | browser (phone) | ✅ | 2322 ms |
+| UI-24 | Dark mode: outline buttons have a visible surface and border (global flag, round 3) | browser (phone) | ✅ | 867 ms |
+| UI-01 | Home: a valid code opens the Join screen with the group name | browser (desktop) | ✅ | 1635 ms |
+| UI-02 | Home: an invalid code shows the error and keeps focus on the box | browser (desktop) | ✅ | 1007 ms |
+| UI-04 | Joining as a new person lands inside the group with a welcome message | browser (desktop) | ✅ | 1862 ms |
+| UI-18 | Home has no heading, intro or card title (review round 1) | browser (desktop) | ✅ | 883 ms |
+| GRP-01 | My list: empty state, add with checks, who can see it, star, remove, restore | browser (phone) | ✅ | 2320 ms |
+| GRP-02 | Everyone, item details, fair share, someone faster; My claims; Invite and People | browser (phone) | ✅ | 8036 ms |
+| GRP-03 | the preview is per browser and can be reset; nobody else's browser sees it | browser (phone) | ✅ | 2919 ms |
+| GRP-04 | TPM comments round P1: pictures, centred details, off-list gifts, purchase details, counts, nudge below, names | browser (phone) | ✅ | 3300 ms |
+| GRP-05 | TPM comments round P2b: add a photo to an item; purchase details start empty with example text | browser (phone) | ✅ | 3377 ms |
+| GRP-06 | TPM comments round P3: photo on off-list gifts, no photo heading, bought grouped below claimed | browser (phone) | ✅ | 3622 ms |
+| REV-08 | tap an element, comment on it; the tapped button isn't pressed | browser (phone) | ✅ | 622 ms |
+| REV-09 | whole-screen comments, and re-checking a resolved comment | browser (phone) | ✅ | 523 ms |
+| REV-10 | no Comment button where the tool is off | browser (phone) | ✅ | 295 ms |
+| REV-11 | Review changes: goes to each resolved comment, points at it, and confirms or re-opens | browser (phone) | ✅ | 2219 ms |
+| REV-08 | tap an element, comment on it; the tapped button isn't pressed | browser (desktop) | ✅ | 583 ms |
+| REV-11 | Review changes: goes to each resolved comment, points at it, and confirms or re-opens | browser (desktop) | ✅ | 2202 ms |
+| PROTO-01 | SC-01 Join from an invite link | prototype scenarios | ✅ | 1914 ms |
+| PROTO-02 | SC-02 Type a group code | prototype scenarios | ✅ | 2481 ms |
+| PROTO-03 | SC-03 Join under a name the organiser added | prototype scenarios | ✅ | 1791 ms |
+| PROTO-04 | SC-04 Same name as someone already in the group | prototype scenarios | ✅ | 2340 ms |
+| PROTO-05 | SC-05 Sign back in on a new device, using the hint | prototype scenarios | ✅ | 1556 ms |
+| PROTO-06 | SC-06 Wrong PIN, then too many wrong PINs | prototype scenarios | ✅ | 3313 ms |
+| PROTO-15 | SC-13 Types their name instead of choosing it | prototype scenarios | ✅ | 1303 ms |
+| PROTO-09 | SC-09 Start a new group (approved) | prototype scenarios | ✅ | 2473 ms |
+| PROTO-10 | SC-10 Start a new group (declined) | prototype scenarios | ✅ | 1965 ms |
+| PROTO-07 | SC-07 PIN typo while joining | prototype scenarios | ✅ | 977 ms |
+| PROTO-08 | SC-08 Broken invite link | prototype scenarios | ✅ | 715 ms |
+| PROTO-12 | SC-12 Too many attempts from one network | prototype scenarios | ✅ | 1133 ms |
+| PROTO-00 | every scenario card uses the shared group data and opens its start screen | prototype scenarios | ✅ | 419 ms |
+| PROTO-13 | "Works as expected" puts a green check on the scenario and counts it | prototype scenarios | ✅ | 128 ms |
+| PROTO-14 | A global change on the Join screen appears in every scenario that shows Join, and only those | prototype scenarios | ✅ | 1296 ms |
 
 ## Run history (newest first)
 <!-- history:start -->
 | When | Code version | Result | Env checks | Tests |
 |---|---|---|---|---|
+| 2026-12-02 02:54 UTC | `829b361` + uncommitted changes | ✅ PASS | 11/11 | 143/143 |
 | 2026-12-02 02:33 UTC | `e787b15` + uncommitted changes | ✅ PASS | 11/11 | 143/143 |
 | 2026-12-02 02:06 UTC | `da42465` + uncommitted changes | ✅ PASS | 11/11 | 143/143 |
 | 2026-12-02 01:53 UTC | `756c1f1` + uncommitted changes | ✅ PASS | 11/11 | 143/143 |
