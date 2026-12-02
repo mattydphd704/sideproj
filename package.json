@@ -19,6 +19,7 @@
     "screens": "playwright test --project=screens",
     "prototype": "node scripts/build-prototype.mjs",
     "deploy:dev": "vite build && node scripts/embed-assets.mjs && wrangler deploy --config wrangler.dev.jsonc",
+    "deploy:prod": "node scripts/prod-guard.mjs && vite build && node scripts/embed-assets.mjs && wrangler deploy --config wrangler.prod.jsonc",
     "admin": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 node scripts/admin.mjs"
   },
   "dependencies": {

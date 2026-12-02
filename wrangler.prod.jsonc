@@ -1,0 +1,29 @@
+// Cloudflare PROD deploy config (prod-push1, AR-07, RELEASES.md). Same embedded-assets build as dev.
+// No REVIEW_TOOL here: the dev Comment tool never runs on prod (and the server refuses it when APP_ENV is prod).
+// Deploy only through a prod push the TPM approved: PROD_GO_AHEAD=<push id> npm run deploy:prod
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "giftlist-prod",
+  "main": "src/worker/embedded.ts",
+  "compatibility_date": "2026-11-01",
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "giftlist-prod",
+      "database_id": "PENDING-CREATE",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "prod",
+    "SOFT_DELETE_DAYS": "90",
+    "PIN_MAX_ATTEMPTS": "5",
+    "PIN_LOCKOUT_MINUTES": "15",
+    "DASHBOARD_REFRESH_SECONDS": "5",
+    "FAIR_SHARE_BUFFER_DEFAULT": "1.0"
+  },
+  "triggers": { "crons": ["17 3 * * *"] }
+}

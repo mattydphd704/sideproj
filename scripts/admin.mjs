@@ -1,6 +1,6 @@
 // Admin protocol command line (docs/ADMIN_PROTOCOL.md, ADR-17).
 //
-//   npm run admin -- [--env dev|local] [--json] <command>
+//   npm run admin -- [--env dev|prod|local] [--json] <command>
 //     requests [pending|approved|declined|all]   the group request queue
 //     groups                                     every group, with code and invite link
 //     group <groupId>                            one group and the state of everyone in it
@@ -13,13 +13,13 @@
 // is never on this machine. Locally, it comes from ADMIN_KEY or .dev.vars. Never pass it as an argument.
 import { existsSync, readFileSync } from "node:fs";
 
-const HOSTS = { dev: "https://giftlist-dev.mcjdonovan.workers.dev", local: "http://127.0.0.1:5173" };
+const HOSTS = { dev: "https://giftlist-dev.mcjdonovan.workers.dev", prod: "https://giftlist-prod.mcjdonovan.workers.dev", local: "http://127.0.0.1:5173" };
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return null; const val = args[i + 1]; args.splice(i, 2); return val; };
 const env = flag("--env") ?? "dev";
 const base = flag("--url") ?? HOSTS[env];
 const asJson = args.includes("--json") && args.splice(args.indexOf("--json"), 1);
-if (!base) die(`Unknown --env "${env}". Use dev or local.`);
+if (!base) die(`Unknown --env "${env}". Use dev, prod or local.`);
 
 function die(msg) { console.error(msg); process.exit(1); }
 function localKey() {
@@ -129,5 +129,5 @@ switch (cmd) {
     });
     break;
   default:
-    die("Usage: npm run admin -- [--env dev|local] [--json] requests [status] | groups | group <id> | plan <file> | apply <changeId> <planId> | changes | comments [open|recheck|all]");
+    die("Usage: npm run admin -- [--env dev|prod|local] [--json] requests [status] | groups | group <id> | plan <file> | apply <changeId> <planId> | changes | comments [open|recheck|all]");
 }

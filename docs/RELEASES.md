@@ -33,24 +33,25 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | Gate | State today | Needed |
 |---|---|---|
 | REL-01 tests and audit | ✅ `npm run verify` PASS | — |
-| REL-02 UAT sign-off | ✅ TPM, 2026-12-02: screen review done (prototype SC-20 to SC-37 and dev) | — |
-| REL-03 Workers Paid ($5/mo, ADR-02) | ⏳ | TPM upgrades in the Cloudflare dashboard, or waives for push1 (PP1-2) |
+| REL-02 UAT sign-off | ✅ TPM, 2026-12-02: screen review done (prototype SC-20 to SC-37 and dev); SC-38 to SC-43 (§7) signed off the same day | — |
+| REL-03 Workers Paid ($5/mo, ADR-02) | ⚠️ **Waived for push1** by the TPM (PP1-2, 2026-12-02) | Revisit for push2 |
 | REL-04 prod secrets | ⏳ | New `PIN_PEPPER` (engineer generates; never shown) and a new prod `ADMIN_KEY` (TPM creates, AR-07) |
 | REL-05 export and restore tested | ✅ 2026-12-02: dev export restored into a scratch database with `scripts/restore-data.mjs`, every table's count matches (DEV_ENVIRONMENT.md "Restore procedure") | — |
 | REL-06 prod go-ahead (AR-07) | ⏳ | TPM, for this exact scope |
-| REL-07 data checkpoint | ⏳ | Start prod empty (recommended) or promote dev data (PP1-4) |
+| REL-07 data checkpoint | ✅ TPM, 2026-12-02: start prod empty (PP1-4) | — |
 | REL-08 no open comments | ✅ 2026-12-02: all 20 dev comments confirmed by the TPM, none open or waiting | — |
 | REL-09 test workarounds | ✅ 2026-12-02: PR-004 Change my PIN after the MVP (B-023); PR-005 after (B-026); PR-006 Sign out built (§7.3); PR-007 and the default PIN are refused by the prod server (G47, ADM-21) | Confirm live after deploy (REL-10) |
 | REL-10 prod joining rule | ✅ in code (ADM-21) | Checked live after deploy |
 | REL-11 MVP complete | ✅ M1–M16 built and on dev; MVP-Q1–Q6 all decided (2026-12-02) | — |
+| REL-12 prod config safe | ✅ 2026-12-02: `wrangler.prod.jsonc` + deploy guard + test (TEST_PLAN REL-12) | — |
 
 ### 2.3 Decisions (PP1-nn)
 | # | Question | Recommendation | Decision |
 |---|---|---|---|
 | PP1-1 | Push now with a placeholder inside groups (waive REL-11 for push1), or wait until My list / Everyone / My claims are built? | Build first | **TPM, 2026-12-02: build the lists first, then push.** The MVP build plan (UI_INTERACTION_MAPS §3–§6) is approved. |
-| PP1-2 | Upgrade to Workers Paid before push1 (REL-03)? | — | open |
-| PP1-3 | Prod access (AR-07): prod Worker and database `giftlist-prod`; prod admin key; prod host added to this environment for live checks | — | open |
-| PP1-4 | Data on prod (REL-07) | Start empty | open |
+| PP1-2 | Upgrade to Workers Paid before push1 (REL-03)? | Upgrade | **TPM, 2026-12-02: waived for push1** (launch on Free for a small family group; accepted risks: 10 ms CPU per request, 100,000 requests a day, 7-day rollback). Revisit for push2. |
+| PP1-3 | Prod access (AR-07): prod Worker and database `giftlist-prod`; prod admin key; prod host added to this environment for live checks | Use the current token | **TPM, 2026-12-02: use the current Cloudflare token** (the one this environment already injects) to create and deploy `giftlist-prod`. The prod `ADMIN_KEY` is new and separate from dev. |
+| PP1-4 | Data on prod (REL-07) | Start empty | **TPM, 2026-12-02: start empty.** No dev data or dev comments are copied. The TPM creates the first real group on prod with Start a new group. |
 | PP1-5 | Change PIN / sign out (MVP-Q3, REL-09) | — | **TPM, 2026-12-02:** Sign out (with a "you'll need the group code and your PIN" message) and an in-app "Ask for a PIN reset" request join push1's scope; Change my PIN after. |
 | PP1-6 | MVP-Q1, Q2, Q4 (archive, auto-fill, extra PIN protection) | After | **TPM, 2026-12-02: all after the MVP.** |
 | PP1-7 | MVP-Q5: Getting-in set-up details (G31, G32) | Keep | **TPM, 2026-12-02:** reviewed into the §7 set-up changes (code at request time, creator adds names and shares), built. G31 and G32 stay as built. |
@@ -58,6 +59,13 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 
 ### 2.4 Deploy log
 *(prod: empty until approved)*
+
+**Prod steps, once REL-06 is ✅** (each logged here with time and result):
+1. Create D1 `giftlist-prod`; put its id in `wrangler.prod.jsonc`; apply migrations 0001–0008 to it (empty database, nothing to back up).
+2. Set Worker secrets on `giftlist-prod`: `PIN_PEPPER` (generated here, never shown or stored) and `ADMIN_KEY` (the TPM's new prod key; also saved as this environment's network secret for the prod host, AR-07).
+3. `PROD_GO_AHEAD=prod-push1 npm run deploy:prod` (the guard refuses without REL-06 ✅).
+4. Live checks (REL-09, REL-10), touching no real data: health; the Comment tool answers 404; the home page loads; `npm run admin -- --env prod groups` shows none; a joined/default-PIN plan is refused.
+5. The TPM creates the first real group with Start a new group; approval goes through the usual approval card.
 
 **Dev, for this push's scope:** 2026-12-02 MVP lists deployed to dev (commit `92ca545`, version `9cb0123c`, migration 0006), after a database export. See DEV_ENVIRONMENT.md.
 

@@ -461,6 +461,7 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 | REL-09 | **Workarounds resolved (G41, G42):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out), PR-007 (added already joined) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
 | REL-10 | **Prod joining rule (G47, FR-1.12):** on prod, a new browser joins only by link or code → choosing a name → creating its own PIN (UI-04, UI-05, ADM-21); no `joined_via = admin` members exist; `REVIEW_TOOL` isn't set; nobody has been told a default PIN. |
 | REL-11 | **MVP complete (G56):** every MVP feature M1–M14 in MVP.md is built and passing, and every open question MVP-Q1 to Q6 is decided. |
+| REL-12 | **Prod config is safe** (`test/schema/prodConfig.test.ts`): `wrangler.prod.jsonc` is APP_ENV prod with its own Worker and database, never sets REVIEW_TOOL, matches dev's app settings otherwise; `npm run deploy:prod` is refused unless `PROD_GO_AHEAD` names a push whose REL-06 is ✅ in RELEASES.md and the prod database exists (`scripts/prod-guard.mjs`). |
 
 ---
 
