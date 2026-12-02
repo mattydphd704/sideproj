@@ -157,6 +157,13 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Deployed version `2c63f495-c3a3-4977-8324-41e579be9709`; `/api/health` ok; Christmas List BETA intact | ✅ |
 | `npm run admin -- requests` lists group requests and PIN-reset requests (none waiting) | ✅ |
 
+## BUG-013 fix deploy (2026-12-02, no migration)
+| Check | Result |
+|---|---|
+| Dev database exported first (outside the repo, G38) | ✅ |
+| Deployed version `494e27ef-e12f-4511-aa13-bdc6271abd0f`; `/api/health` ok | ✅ |
+| `npm run verify` PASS on the commit (incl. UI-37) | ✅ |
+
 ## Restore procedure (REL-05, tested 2026-12-02)
 A `wrangler d1 export` file can't be replayed as-is into an empty database: it inserts each table's rows right after creating that table, so `groups` rows arrive before `group_requests` exists. Restore in two steps:
 1. Create the target database from our migrations: `npx wrangler d1 migrations apply <DB> [--local|--remote] --config <config>`.

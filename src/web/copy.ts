@@ -111,6 +111,10 @@ export const COPY = {
   "C-PREV-02": "Reset preview",
   "C-PREV-03": "Preview reset",
   "C-SHEET-01": "Close",
+  "C-SHEET-02": "Discard what you typed?",
+  "C-SHEET-03": "It hasn't been saved yet.",
+  "C-SHEET-04": "Keep editing",
+  "C-SHEET-05": "Discard",
   "C-GRP-06": "Hide items",
   "C-GRP-07": "Show items",
   // Invite and people (T-11, T-12)

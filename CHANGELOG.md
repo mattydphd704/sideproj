@@ -4,7 +4,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
-- **BUG-013 logged (TPM, 2026-12-02):** tapping outside a form sheet (Add item and others) closes it and loses what was typed; open, fix approach to be decided.
+- **BUG-013 fixed on dev (TPM chose "lock + confirm", 2026-12-02):** forms no longer close on a tap outside; closing with something typed asks "Discard what you typed?" (Keep editing / Discard). GR-10 and C-SHEET-02 to 05 added; test UI-37. On prod with prod-push2.
 
 - **BUG-012 logged (TPM, 2026-12-02):** prod has no way to add a photo to an item; open, to be resolved via B-019 in prod-push2.
 

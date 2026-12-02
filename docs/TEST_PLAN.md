@@ -359,6 +359,7 @@ Runs on a phone (Pixel 7) and, for tests tagged `@desktop`, also desktop Chrome,
 | UI-34 | Sign out on this device, with the code in the question; back in with code + PIN; "Not now" isn't asked again (§7.3) | §7.3 | ✅ |
 | UI-35 | Set a new PIN on a signed-in device; works on another device (§7.4 A) | §7.4 | ✅ |
 | UI-36 | Ask for a PIN reset from a new device; a stranger can't use the reset; the asking device creates the new PIN (§7.4 B) | §7.4, S-2 | ✅ |
+| UI-37 | BUG-013: a tap outside Add item keeps it open with everything typed; Escape or the X with something typed asks "Discard what you typed?" (Keep editing focused; Escape keeps editing); an untouched form closes without asking; Discard discards | GR-10, BUG-013 | ✅ |
 | UI-31 | Brand theme (G57) in light and dark: teal wordmark in the Fraunces font served by the app (AR-11), teal pill buttons at least 48 px tall on Home | G57, NFR-1 | ✅ |
 | UI-21 | Every dropdown uses the phone's own picker; the old sign-in address opens the same Join screen | GR-4 | ✅ |
 

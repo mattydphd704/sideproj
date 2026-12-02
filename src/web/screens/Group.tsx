@@ -179,27 +179,42 @@ function TabBar() {
 }
 
 /** A panel that slides up from the bottom, or sits in the middle (GR-10). Its h2 names the screen for comments. */
-function Sheet({ title, children, onClose, centered }: { title: string; children: React.ReactNode; onClose: () => void; centered?: boolean }) {
+/**
+ * BUG-013 (TPM, 2026-12-02, "lock + confirm"): a form sheet never closes on a tap outside it.
+ * Only Save or the X (or Esc) closes it, and if something was typed it asks first (C-SHEET-02 to 05).
+ * Read-only sheets (Invite, People, item details) still close on an outside tap.
+ */
+function Sheet({ title, children, onClose, centered, form, dirty }: {
+  title: string; children: React.ReactNode; onClose: () => void; centered?: boolean; form?: boolean; dirty?: boolean;
+}) {
+  const [asking, setAsking] = React.useState(false);
+  const requestClose = React.useCallback(() => { if (form && dirty) setAsking(true); else onClose(); }, [form, dirty, onClose]);
   React.useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const esc = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (asking) setAsking(false); else requestClose(); };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
-  }, [onClose]);
+  }, [requestClose, asking]);
   return (
-    <div className={cn("fixed inset-0 z-50 flex justify-center bg-black/40", centered ? "items-center p-4" : "items-end")} onClick={onClose}>
+    <div className={cn("fixed inset-0 z-50 flex justify-center bg-black/40", centered ? "items-center p-4" : "items-end")} onClick={form ? undefined : onClose}>
       <section role="dialog" aria-modal="true" aria-label={title} data-screen-sheet=""
         className={cn("bg-card text-card-foreground flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto p-5 shadow-2xl",
           centered ? "max-w-[440px] rounded-2xl" : "max-w-[560px] rounded-t-2xl pb-8")}
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-[1.375rem] leading-tight font-semibold">{title}</h2>
-          <Button size="icon" variant="ghost" onClick={onClose} aria-label={t("C-SHEET-01")}><X /></Button>
+          <Button size="icon" variant="ghost" onClick={requestClose} aria-label={t("C-SHEET-01")}><X /></Button>
         </div>
-        {children}
+        <SheetClose.Provider value={requestClose}>{children}</SheetClose.Provider>
       </section>
+      {asking && (
+        <Confirm title={t("C-SHEET-02")} body={t("C-SHEET-03")} action={t("C-SHEET-05")} cancel={t("C-SHEET-04")} destructive
+          onConfirm={() => { setAsking(false); onClose(); }} onCancel={() => setAsking(false)} />
+      )}
     </div>
   );
 }
+/** Lets a button inside a form sheet (e.g. "Not now") close it through the same discard check. */
+const SheetClose = React.createContext<() => void>(() => {});
 
 function Confirm({ title, body, action, cancel, destructive, onConfirm, onCancel }: {
   title: string; body: string; action: string; cancel?: string; destructive?: boolean; onConfirm: () => void; onCancel: () => void;
@@ -372,7 +387,7 @@ function SetPinSheet() {
     } finally { setBusy(false); }
   };
   return (
-    <Sheet title={t("C-RST-10")} onClose={ctx.close}>
+    <Sheet form dirty={!!(values.pin || values.pin2 || values.hint)} title={t("C-RST-10")} onClose={ctx.close}>
       <PinBlock values={values} onChange={setValues} submitted={submitted} serverHintError={serverHint} />
       <Button onClick={() => void save()} disabled={busy}>{t(busy ? "C-ITEM-38" : "C-ITEM-19")}</Button>
     </Sheet>
@@ -417,7 +432,7 @@ function AddPeopleSheet({ onSaved }: { onSaved: () => void }) {
     } finally { setBusy(false); }
   };
   return (
-    <Sheet title={t("C-SET-10")} onClose={notNow}>
+    <Sheet form dirty={names.some((n) => n.trim() !== "")} title={t("C-SET-10")} onClose={notNow}>
       <p className="text-sm">{t("C-SET-11")}</p>
       <div className="flex flex-col gap-2">
         {names.map((n, i) => (
@@ -433,10 +448,15 @@ function AddPeopleSheet({ onSaved }: { onSaved: () => void }) {
       {names.length < 20 && <Button size="sm" variant="ghost" className="self-start" onClick={() => setNames([...names, ...Array(Math.min(5, 20 - names.length)).fill("")])}><Plus />{t("C-SET-14")}</Button>}
       <div className="flex flex-col gap-2">
         <Button onClick={() => void next()} disabled={busy}>{t(busy ? "C-ITEM-38" : "C-SET-15")}</Button>
-        <Button variant="ghost" onClick={notNow}>{t("C-SET-16")}</Button>
+        <NotNowButton />
       </div>
     </Sheet>
   );
+}
+
+function NotNowButton() {
+  const close = React.useContext(SheetClose);
+  return <Button variant="ghost" onClick={close}>{t("C-SET-16")}</Button>;
 }
 
 // ---------- My list (T-20 to T-28) ----------
@@ -538,12 +558,15 @@ function ItemForm({ itemId }: { itemId?: string }) {
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const others = ctx.people.filter((p) => !p.me && p.joined); // only joined people can be chosen (FR-5.8)
+  const snapshot = () => ({ title, mode, links: links.map((l) => l.trim()).filter(Boolean), notes, visibility, visibleTo, starred });
+  const initial = React.useRef(JSON.stringify(snapshot())); // BUG-013: what "nothing typed yet" looks like
   const shownLinks = links.slice(0, mode === "exact" ? 1 : 5);
   const focusFirst = (e: Record<string, string>) => {
     const k = Object.keys(e).find((x) => e[x]);
     document.getElementById(k === "title" ? "item-title" : k === "links" ? "item-link-0" : k === "notes" ? "item-notes" : "item-vis-some")?.focus();
   };
   const fill = (it: MyItem) => {
+    initial.current = JSON.stringify({ title: it.title, mode: it.mode, links: it.links, notes: it.notes ?? "", visibility: it.visibility, visibleTo: it.visibleTo, starred: it.starred });
     setBase(it); setTitle(it.title); setMode(it.mode); setLinks(it.links.length ? it.links : [""]); setNotes(it.notes ?? "");
     setVisibility(it.visibility); setVisibleTo(it.visibleTo); setStarred(it.starred);
   };
@@ -576,7 +599,7 @@ function ItemForm({ itemId }: { itemId?: string }) {
     } finally { setBusy(false); }
   };
   return (
-    <Sheet title={t(base ? "C-ITEM-02" : "C-ITEM-01")} onClose={ctx.close}>
+    <Sheet form dirty={JSON.stringify(snapshot()) !== initial.current} title={t(base ? "C-ITEM-02" : "C-ITEM-01")} onClose={ctx.close}>
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="sr-only">{t("C-ITEM-05")} / {t("C-ITEM-06")}</legend>
         {(["exact", "choice"] as const).map((m) => (
@@ -752,7 +775,7 @@ function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: (
     } finally { setBusy(false); }
   };
   return (
-    <Sheet centered title={t("C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
+    <Sheet centered form dirty={!!(title.trim() || link.trim() || notes.trim())} title={t("C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
       <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name })}</p>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-title">{t("C-ITEM-03")}</Label>

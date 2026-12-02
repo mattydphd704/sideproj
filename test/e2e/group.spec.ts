@@ -67,6 +67,7 @@ test("[UI-25] My list: empty, add with checks, link on the item, who can see it,
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(sheet.getByText("Choose at least one person.")).toBeVisible();
   await sheet.getByLabel("Close").click();
+  await page.getByRole("alertdialog", { name: "Discard what you typed?" }).getByRole("button", { name: "Discard" }).click(); // BUG-013
   await expect(page.getByRole("heading", { name: "Nothing on your list yet" })).toBeVisible();
 
   // SC-20: exact item with a link; the site name shows on the item, clickable.
@@ -99,6 +100,49 @@ test("[UI-25] My list: empty, add with checks, link on the item, who can see it,
   await page.reload();
   await expect(page.getByRole("heading", { name: "Big surprise" })).toBeVisible();
   await expectNoSideScroll(page);
+});
+
+test("[UI-37] BUG-013: a tap outside a form keeps it open; closing with something typed asks first", async ({ page, playwright }) => {
+  const g = await seed.group("Draft Family");
+  await other(playwright, g.display, "Alex");
+  await joinAs(page, g.display, "Sam");
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  const sheet = page.getByRole("dialog", { name: "Add item" });
+  await sheet.getByLabel("What is it?").fill("Bike helmet");
+  await sheet.getByLabel("Describe it (optional)").fill("Blue, size M");
+  // Tap on the dimmed background above the sheet: nothing is lost.
+  await page.mouse.click(10, 10);
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel("What is it?")).toHaveValue("Bike helmet");
+  // Escape asks; Keep editing is focused and keeps everything.
+  await page.keyboard.press("Escape");
+  const ask = page.getByRole("alertdialog", { name: "Discard what you typed?" });
+  await expect(ask.getByText("It hasn't been saved yet.")).toBeVisible();
+  await expect(ask.getByRole("button", { name: "Keep editing" })).toBeFocused();
+  await ask.getByRole("button", { name: "Keep editing" }).click();
+  await expect(ask).toBeHidden();
+  await expect(sheet.getByLabel("Describe it (optional)")).toHaveValue("Blue, size M");
+  // The X asks too; Escape on the question means keep editing.
+  await sheet.getByLabel("Close").click();
+  await page.keyboard.press("Escape");
+  await expect(ask).toBeHidden();
+  await expect(sheet.getByLabel("What is it?")).toHaveValue("Bike helmet");
+  // Save still works straight away.
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText("Bike helmet")).toBeVisible();
+  // An untouched form closes without asking (nothing to lose); Edit with no change too.
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  await sheet.getByLabel("Close").click();
+  await expect(sheet).toBeHidden();
+  await expect(ask).toHaveCount(0);
+  // Discard really discards.
+  await page.getByRole("button", { name: "Add item" }).first().click();
+  await sheet.getByLabel("What is it?").fill("Socks");
+  await sheet.getByLabel("Close").click();
+  await ask.getByRole("button", { name: "Discard" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText("Socks")).toHaveCount(0);
 });
 
 test("[UI-26] Remove, restore, delete forever; what the giver sees (SC-25, SC-26, SC-35)", async ({ page, playwright }) => {

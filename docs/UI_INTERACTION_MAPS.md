@@ -578,7 +578,7 @@ Carried over from the reviewed preview so all later sections look and behave the
 | Rule | What it means |
 |---|---|
 | **GR-9 Items are blocks** | Each item is its own bordered block: picture spot, **bold name** (a heading), details, then its actions in a separate strip below (P2-5). |
-| **GR-10 Pop-ups** | Forms (Add / Edit) slide up from the bottom; item details and confirmations sit in the middle (P1-2). Each has a title, Close, and Escape closes it. |
+| **GR-10 Pop-ups** | Forms (Add / Edit) slide up from the bottom; item details and confirmations sit in the middle (P1-2). Each has a title, Close, and Escape closes it. **Forms don't close on a tap outside them (BUG-013, TPM 2026-12-02, "lock + confirm"):** only Save, the X or Escape closes a form (Add / Edit item, off-list gift, Add people, Set a new PIN), and if anything was typed it first asks **Discard what you typed?** with **Keep editing** (focused) / **Discard** (C-SHEET-02 to 05). Read-only pop-ups (Invite, People, item details) still close on an outside tap. |
 | **GR-11 Confirm what can't be undone, or what loses something** | Remove, Delete forever, and (later) stopping a bought claim ask first, with buttons that say exactly what happens (P2-4). |
 | **GR-12 Problems** | As GR-3: field problems in red under the field when you leave it or press Save; nothing is sent until they're fixed; server problems shown under the field they're about; anything unexpected as a toast (C-ERR-SERVER). |
 | **GR-13 Instant, then saved** | Starring and the like update on screen straight away and save in the background; if saving fails the change is undone with a toast. Moves between groups of items glide (P3-6). |
@@ -1022,6 +1022,10 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-PREV-02 | Preview banner button | Reset preview |
 | C-PREV-03 | Toast after reset | Preview reset |
 | C-SHEET-01 | Close button on every sheet | Close |
+| C-SHEET-02 | Discard check title, when closing a form with something typed (BUG-013) | Discard what you typed? |
+| C-SHEET-03 | Discard check text | It hasn't been saved yet. |
+| C-SHEET-04 | Discard check: keep the form open (focused first) | Keep editing |
+| C-SHEET-05 | Discard check: close and lose what was typed | Discard |
 | C-GRP-06 | Collapse a person's items (header stays) | Hide items |
 | C-GRP-07 | Expand a person's items | Show items |
 
