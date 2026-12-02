@@ -148,3 +148,11 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Deployed version `9cb0123c-6ed2-4f00-9ae8-734bf18374e8`; `/api/health` ok; Christmas List BETA intact (Matt D) | ✅ |
 | List endpoints answer 404 without the group's cookie (no data to strangers) | ✅ |
 | Real use with the TPM's own group: left to the TPM (no test rows written into real data, G38) | ⏳ |
+
+## prod-push1 additions deploy (2026-12-02, commit `e4cf52e`, UI_INTERACTION_MAPS §7)
+| Check | Result |
+|---|---|
+| Dev database exported before the migrations (outside the repo, G38) | ✅ |
+| Migrations 0007 (`group_requests.reserved_group_code`) and 0008 (`pin_reset_requests`) applied to the remote D1; existing rows untouched | ✅ |
+| Deployed version `2c63f495-c3a3-4977-8324-41e579be9709`; `/api/health` ok; Christmas List BETA intact | ✅ |
+| `npm run admin -- requests` lists group requests and PIN-reset requests (none waiting) | ✅ |

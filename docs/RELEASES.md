@@ -59,3 +59,5 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 *(prod: empty until approved)*
 
 **Dev, for this push's scope:** 2026-12-02 MVP lists deployed to dev (commit `92ca545`, version `9cb0123c`, migration 0006), after a database export. See DEV_ENVIRONMENT.md.
+
+**Dev:** 2026-12-02 §7 additions (M15, M16) deployed (commit `e4cf52e`, version `2c63f495`, migrations 0007 and 0008), after a database export.
