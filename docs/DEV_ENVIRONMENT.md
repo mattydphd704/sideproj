@@ -156,3 +156,14 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Migrations 0007 (`group_requests.reserved_group_code`) and 0008 (`pin_reset_requests`) applied to the remote D1; existing rows untouched | ✅ |
 | Deployed version `2c63f495-c3a3-4977-8324-41e579be9709`; `/api/health` ok; Christmas List BETA intact | ✅ |
 | `npm run admin -- requests` lists group requests and PIN-reset requests (none waiting) | ✅ |
+
+## Restore procedure (REL-05, tested 2026-12-02)
+A `wrangler d1 export` file can't be replayed as-is into an empty database: it inserts each table's rows right after creating that table, so `groups` rows arrive before `group_requests` exists. Restore in two steps:
+1. Create the target database from our migrations: `npx wrangler d1 migrations apply <DB> [--local|--remote] --config <config>`.
+2. Load the data only: `node scripts/restore-data.mjs <export.sql> restore-data.sql`, then `npx wrangler d1 execute <DB> [--local|--remote] --file restore-data.sql --config <config>` (foreign keys deferred to the end; the target keeps its own migration record).
+
+| Check (2026-12-02, dev export before migration 0007, into a scratch local database) | Result |
+|---|---|
+| Rows restored per table equal the export (groups 1, members 8, member_tokens 1, group_requests 1, review_comments 20, admin_changes 11, rate_limits 4) | ✅ |
+| Nothing written to dev or prod | ✅ |
+If the export is older than the current migrations, restore into a database at that export's migration level, then apply the newer migrations. Cloudflare D1 Time Travel (7 days on Free, 30 on Paid) is the first choice for an in-place rollback.

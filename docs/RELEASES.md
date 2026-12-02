@@ -36,7 +36,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 | REL-02 UAT sign-off | ✅ TPM, 2026-12-02: screen review done (prototype SC-20 to SC-37 and dev) | — |
 | REL-03 Workers Paid ($5/mo, ADR-02) | ⏳ | TPM upgrades in the Cloudflare dashboard, or waives for push1 (PP1-2) |
 | REL-04 prod secrets | ⏳ | New `PIN_PEPPER` (engineer generates; never shown) and a new prod `ADMIN_KEY` (TPM creates, AR-07) |
-| REL-05 export and restore tested | ⏳ | Engineer restores a dev export into a scratch database and checks counts |
+| REL-05 export and restore tested | ✅ 2026-12-02: dev export restored into a scratch database with `scripts/restore-data.mjs`, every table's count matches (DEV_ENVIRONMENT.md "Restore procedure") | — |
 | REL-06 prod go-ahead (AR-07) | ⏳ | TPM, for this exact scope |
 | REL-07 data checkpoint | ⏳ | Start prod empty (recommended) or promote dev data (PP1-4) |
 | REL-08 no open comments | ✅ 2026-12-02: all 20 dev comments confirmed by the TPM, none open or waiting | — |
