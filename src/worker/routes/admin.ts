@@ -132,6 +132,7 @@ admin.get("/api/admin/changes", async (c) => {
 /** Plan: check a change set and store it for review. Writes nothing else. */
 admin.post("/api/admin/plan", async (c) => {
   const cs = protocol.parseChangeSet(await v.jsonBody(c.req.raw));
+  protocol.assertAllowedIn(c.env.APP_ENV, cs); // prod joining rule (G47)
   const p = await protocol.plan(c.env.DB, cs);
   if (!p.ok) return c.json({ error: "plan_invalid", message: "Nothing was planned. Fix the problems listed and plan again.", ...p }, 422);
   return c.json({ ...p, expiresAt: iso(p.expiresAt) });

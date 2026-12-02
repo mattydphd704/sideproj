@@ -65,6 +65,8 @@ At the checkpoint the TPM chooses one:
 
 A small review tool, **only on dev**, that works the same way as the prototype's flags: tap an element (its C- wording ID is captured) or the whole screen; Change, Question or Doesn't work; this screen only, or a global change for every place the screen appears or the whole app; resolved Done or Won't fix; Re-check; confirm.
 
+**Rounds so far:** P1 (8 comments, 2026-12-01) and P2 (re-checks plus 9 comments, 2026-12-02), logged in UI_INTERACTION_MAPS §2.0a and §2.0b.
+
 **What to review now (2026-12-01):** the Sections 2–4 preview screens inside your group (UI_INTERACTION_MAPS §2.0): My list, Add item, Everyone, item details, My claims, Invite, People. They run on sample data in your browser only.
 
 **How to use it (TPM):**

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Section 1 (Getting in) v0.3: **built, with review round 1 changes applied** (2026-11-21) and awaiting TPM feedback. Screenshots are in `docs/screens/section-1/`. Feedback updates this document and the UI together; test UI-13 fails if the two disagree. Other sections follow. |
-| **Last updated** | 2026-11-21 |
+| **Status** | **Section 1 (Getting in):** built, reviewed in prototype rounds R1–R3 and tested complete by the TPM (2026-11-21); this is also the **prod joining flow** (FR-1.12). **Sections 2–4:** preview screens on dev, under TPM review with the Comment button (rounds P1, P2; §2.0a, §2.0b). Feedback updates this document and the UI together; test UI-13 fails if the two disagree. |
+| **Last updated** | 2026-12-02 |
 | **Branch** | `claude/sharp-knuth-889h6a-ui-workflow` |
 | **Design language** | shadcn/ui (ADR-15) |
 | **Task IDs** | From `UI_TASK_MAP.md` |
@@ -565,24 +565,26 @@ The TPM chose to review the rest of the workflow **on the real dev app** first: 
 |---|---|
 | Group switcher, Invite (with the group's real invite link), People (the group's real members), the three tabs | **Real** (`GET /api/groups/:id/members`, G19) |
 | Items, claims, "bought", removals, Last season, notes for removed items | **Preview data in this browser only** (`src/web/preview/store.ts`), seeded with *Sample:* items for up to four of the real members. Nothing is sent to the server. **Reset preview** starts again. |
-| Rules shown | Follow the brief: owners never see claims on their own items (FR-3.4); "only these people" items aren't shown to anyone else (FR-3.2); only joined people can be chosen (FR-5.8); fair share rule (a) with buffer 1.0 (FR-6.3); Removed keeps items for 90 days (FR-7.1); deleting forever leaves claimers a note (FR-7.2). |
+| Rules shown | Follow the brief: owners never see claims on their own items (FR-3.4); "only these people" items aren't shown to anyone else (FR-3.2); only joined people can be chosen (FR-5.8); fair share by the G45 threshold (5+ items, and 3+ and 60%+ of them yours) (FR-6.3); Removed keeps items for 90 days (FR-7.1); deleting forever leaves claimers a note (FR-7.2). |
 
 **Screens and addresses** (each is a separate screen for comments):
 | Screen | Address | Tasks |
 |---|---|---|
 | My list (default tab; empty state, items, Removed, Last season) | `/g/<id>` | T-20 to T-29 |
-| Add item / Edit item (sheet) | `/g/<id>?sheet=add`, `?sheet=edit&item=…` | T-20 to T-25 |
+| Add item / Edit item (sheet, with Add a photo) | `/g/<id>?sheet=add`, `?sheet=edit&item=…` | T-20 to T-25, T-43 |
 | Remove and Delete forever (confirmations) | over My list | T-26, T-28 |
 | Everyone (one card per joined person) | `/g/<id>/everyone` | T-30, T-12 |
-| Item details (sheet) | `/g/<id>/everyone?sheet=item&item=…` | T-31 |
+| Item details (centred pop-up) | `/g/<id>/everyone?sheet=item&item=…` | T-31 |
 | "Leave some for others?" (confirmation) | over Everyone | T-33 |
 | Someone was faster (message) | on Everyone | T-34 |
-| My claims (by person: bought, updated, removed by owner, note for deleted items, nudge) | `/g/<id>/claims` | T-35 to T-40 |
+| My claims (a section for every person: count, items, bought and details, updated, removed by owner, add an off-list gift, one-line reminder; notes for deleted items) | `/g/<id>/claims` | T-35 to T-42 |
+| Item details from My claims (pop-up) | `/g/<id>/claims?sheet=item&item=…` | T-31 |
+| Off-list gift, Purchase details (pop-ups) | over My claims | T-41, T-42 |
 | Invite (sheet) | `?sheet=invite` on any tab | T-11 |
 | People (sheet) | `?sheet=people` on any tab | T-12 |
 | Group switcher (phone's own picker, GR-4), with "Join another group" | top of every tab | T-10, T-13 |
 
-**Sample states seeded** so every step can be seen: a starred item; a "something like this" item with two links; an item someone else is getting; an item you're getting and have bought; an item you're getting that its owner changed ("Updated"); an item whose owner removed it; a note for an item deleted for good; an item where someone is faster than you (T-34); one of your own items under Last season. Fair-share warnings and the My claims nudge appear wherever the real rule says so.
+**Sample states seeded** (after **Reset preview**) so every step can be seen: one person with 5 items, 2 of them yours, so the next pick reaches the fair-share threshold; a starred item; a "something like this" item with two links; an item someone else is getting; an item you're getting and have bought; an item you're getting that its owner changed ("Updated"); an item whose owner removed it; a note for an item deleted for good; an item where someone is faster than you (T-34); one of your own items under Last season. Fair-share warnings and the one-line My claims reminder appear wherever the G45 rule says so. **My claims** has a section for every person, ending with "Add something not on [Name's] list" (PR-008); item details open from Everyone and My claims; Add item has "Add a photo" (PR-010); Bought has "Add details" (PR-009).
 
 ## 2.0a TPM review round P1 (comments on dev, 2026-12-01): changes made
 | # | Comment (screen) | Change |

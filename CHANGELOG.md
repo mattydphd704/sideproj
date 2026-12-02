@@ -4,6 +4,14 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Documentation audit and prod joining rule (2026-12-02)
+- **Prod joining rule (G47, brief FR-1.12):** on prod, a person on a new browser opens the link (or enters the group code), chooses their name and creates their own PIN. The server now **refuses `member.add` `"as": "joined"` on prod** (test ADM-21, checked against a deliberate break); default PINs and testing as others are dev only. New release item **REL-10**.
+- Brief v1.5: FR-1.12; FR-2.2 note; review decisions folded in (FR-3.6 picture, FR-4.4 item details, FR-4.5 layout, FR-5.3 every person in My claims, FR-5.4 confirmation); new §4a candidates PR-008 to PR-010; Q17 resolved except timeline; Q32 added; next steps current.
+- Glossary rev 6: G47; prod rule on the member transitions; Part D rows for item photos, off-list gifts, purchase details and fair-share messages; terms for preview data and the prod rule.
+- Task map v0.3: status current, G19–G23 statuses, candidate tasks T-41 to T-43, screen map updated. Interaction maps: status and §2.0 screens/samples current (G45 rule).
+- Architecture: fair-share step uses G45; §6.11 environment rules (test/beta vs prod); AR-08 marked approved; AR-10 (R2 for photos, future). Schema §7a: candidate fields not in the schema yet; buffer marked unused.
+- Test plan: ADM-21, REL-10, planned OFF/BUY/PHO tests, coverage updated. Handbook §7 rewritten to today's state; working-agreement item 10. Dev environment, dev review, backlog, PR tracker and admin protocol aligned.
+
 ### Changed: TPM review round P2 (2026-12-02)
 - **Fair-share threshold (G45, brief v1.4):** a warning only when the person has 5+ items and you'd have 3+ and 60%+ of them. Replaces the waiting-givers rule; the buffer setting no longer applies (PR-003 decides its future). The My claims reminder is one line: "Leave some for others · You have 3 of 5 items."
 - Off-list gifts (PR-008) move to My claims: every person has a section ending with "Add something not on [Name's] list".

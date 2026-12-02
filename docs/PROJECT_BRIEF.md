@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | v1.4, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45) |
+| **Status** | v1.5, approved by TPM (UI review rounds 1–3; admin protocol, ADR-17; fair-share threshold G45; dev review rounds P1–P2; prod joining rule G47) |
 | **Last updated** | 2026-11-21 |
-| **Phase** | Build: Section 1 (Getting in) on dev; admin protocol built (ADR-17) |
+| **Phase** | Build and review on dev: Section 1 (Getting in) built; admin protocol built (ADR-17); Sections 2–4 as preview screens under TPM review (comment rounds P1–P2) |
 
 ### Revision history
 | Version | Change |
@@ -18,6 +18,7 @@
 | v0.7 | Added fair-share alerts (FR-6). Replaced "expire lists" with soft delete, permanent delete and archive (FR-7). Groups and PINs persist. Auto-archive after 12 months. Q27 resolved. New questions Q28 to Q31. |
 | v0.8 | FR-6 marked as initial logic to be tuned in test (PR-003). The admin can restore archived lists using archive metadata. Q27 to Q30 resolved. Auto-archive (Q31) moved to the backlog (B-011). Created `BUGS.md`. |
 | v0.9 | Glossary field decisions G1 to G11 applied. Giver's choice items have up to 5 links. Each group has a currency. |
+| v1.5 | Documentation audit (2026-12-02). **FR-1.12 prod joining rule (G47)**, enforced by the server; test/beta workarounds (G41, G42) marked as never allowed on prod. Decisions from dev review rounds P1–P2 folded into FR-3 to FR-5 (picture spot, item details from Everyone and My claims, My claims shows every person, confirmation before un-getting something bought). New **§4a candidate features** PR-008 to PR-010, in preview, not yet in v1 scope. Q17 resolved; next steps updated. |
 | v1.4 | **FR-6 fair-share threshold changed by the TPM (G45, review round P2):** a warning only when the person has at least 5 items and the claimer would have at least 3 and at least 60% of them. Replaces the "waiting givers × buffer" rule; the per-group buffer no longer applies. |
 | v1.3 | No admin screens for now (G34). The admin works through the **admin protocol** (plan → review → apply) with an **admin key** instead of signing in to an admin area (roles, FR-2, NFR-7; ADR-17, `ADMIN_PROTOCOL.md`). Admin screens are backlog B-017. |
 | v1.2 | TPM UI review round 3: the Join screen's dropdown lists everyone in the group. Returning people choose their name and enter only their PIN, with "I don't have a PIN yet" / "I can't remember my PIN" help after a wrong PIN. New people who type a name already in use are asked "Is that you?" (FR-1.7, FR-2.2, FR-1.11). |
@@ -64,12 +65,17 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
   - An invalid or unknown code shows a friendly error, without revealing whether a group exists, and counts towards the join rate limit (NFR-3).
   - Invite links are **never** sent through third-party URL shorteners. Shortening the app's home page is fine.
 - FR-1.9: **Multiple groups.** One browser can belong to several groups. The member can see all their groups and switch between them. Each group has its own separate lists, claims and PIN.
+- FR-1.12: **Prod joining rule (TPM, G47).** On prod, a person on a new browser always joins **themselves**: they open the invite link (or type the group code on Home; the link fills it in), **choose their name** under "Have you already been added?" (or "No, I'm new here" and type it), and **create their own PIN**, typed twice (FR-1.4). Someone who already has a PIN signs in by choosing their name and entering it (FR-1.7). On prod:
+  - nobody is added **already joined** by the admin (the G42 test/beta shortcut): the server refuses `member.add` `"as": "joined"` when the environment is prod (test ADM-21);
+  - nobody is given a **shared or default PIN** (the G41 beta workaround, PR-004), and nobody signs in as someone else to test (PR-005);
+  - these are release items REL-09 and REL-10.
+  - *Test and beta (dev only, G41/G42):* the TPM may add people already joined and use a default PIN, as described in TEST_PLAN §2.16a. These never carry over to prod; if dev data is promoted (REL-07), every person sets their own PIN again.
 
 ### FR-2: Admin
 *In v1, every admin action below is an operation of the **admin protocol** (`ADMIN_PROTOCOL.md`): it is planned, reviewed by the admin, then applied all at once. There are no admin screens for now (B-017).*
 
 - FR-2.1: The admin can create groups. A group's name is set at creation.
-- FR-2.2: The admin can **manually add** members to a group by name. An added member shows as **pending** until someone opens the group with that name and sets its PIN. After that, the PIN is required to take over that name. On the Join screen, the dropdown "Have you already been added?" lists **everyone in the group**: people who have signed in before, and pending people. Choosing a pending name leads to creating its PIN. *(Round 1 listed only pending people; round 3 changed this, G33.)*
+- FR-2.2: The admin can **manually add** members to a group by name. An added member shows as **pending** ("Not joined yet") until someone opens the group with that name and sets its PIN. *(Test/beta only, G42: the admin may add people already joined with no PIN; never on prod, FR-1.12.)* After that, the PIN is required to take over that name. On the Join screen, the dropdown "Have you already been added?" lists **everyone in the group**: people who have signed in before, and pending people. Choosing a pending name leads to creating its PIN. *(Round 1 listed only pending people; round 3 changed this, G33.)*
 - FR-2.3: The admin can **delete** members from a group. The member's items are deleted, and any claims they made are released, so those items become available again.
 - FR-2.4: The admin can approve or decline "Create new group" requests from a queue.
 - FR-2.5: The admin can also be an ordinary member of a group, with their own list and claims.
@@ -89,17 +95,20 @@ A web-hosted app where a group shares gift lists and coordinates who buys what. 
 - FR-3.3: A member can edit and delete their own items.
 - FR-3.5: **Stars.** A member can star any number of their items to mark them as most important. Other members see the star. The dashboard may sort starred items first.
 - FR-3.4: **The owner never sees claim information about their own items:** not whether an item is claimed, nor who claimed it. *(Confirmed by TPM.)*
+- FR-3.6: **Picture on every item (review P1-1).** Each item shows a picture: from the owner's photo if they added one (candidate PR-010), otherwise from the link (auto-fill, FR-3.1b, PR-002), otherwise a placeholder.
 
 ### FR-4: Group dashboard
 - FR-4.1: One dashboard shows every other member's visible items, grouped by member.
 - FR-4.2: The UI is simple.
 - FR-4.3: The dashboard refreshes automatically about every 30 seconds, and whenever the page regains focus.
+- FR-4.4: **Item details (review P1-2, P2-1).** Tapping an item, on the dashboard (Everyone) **or** in My claims, opens a centred pop-up with the owner's entry: picture, whose list, the item type and what it means, description, notes, each link with its site name, and the claim action.
+- FR-4.5: **Layout (review P2-5, P2-6).** Each person's section has a prominent name and can be collapsed to hide its items while keeping the name (and, in My claims, the count) visible. Each item is its own clearly separated block with a prominent name and its actions in a separate strip.
 
 ### FR-5: Claiming
 - FR-5.1: A member can claim an available item on another member's list, to buy or reserve it.
 - FR-5.2: A claimed item appears **greyed out** to other viewers (never to its owner), along with the name of the member who claimed it.
-- FR-5.3: A claimed item is added to the claimer's **"Claimed" list**, sorted by recipient name.
-- FR-5.4: A claimer can **unclaim** an item, which makes it available again.
+- FR-5.3: A claimed item is added to the claimer's **"Claimed" list** ("My claims"), sorted by recipient name. **My claims has a section for every joined person** in the group, even with nothing claimed yet ("Nothing yet."), showing a count by the name ("2 items · 1 bought") (review P1-6, P2-2).
+- FR-5.4: A claimer can **unclaim** an item ("I'm not getting this"), which makes it available again. If it's marked as purchased, or it's an off-list gift, they're asked first: **"Are you sure?"** with **"Yes, remove from my claimed list for [Name]"** and **"No, keep as claimed for [Name]"** (review P1-8, P2-4).
 - FR-5.5: A claimer can mark a claimed item as **purchased**. Only the claimer can see this flag. Other members see only "Claimed by <name>", and the recipient sees nothing.
 - FR-5.6: One claim per item in v1. Partial claims for items with a quantity are being tested separately as **PR-001**.
 - FR-5.7: If the owner **edits** a claimed item, the claim stays and the claimer sees an **updated** flag. If the owner **deletes** a claimed item, see FR-7.
@@ -144,6 +153,15 @@ The goal is to stop one member from claiming most of a person's list and leaving
   - *Edge case, to test:* If the owner already re-added a copy, restoring creates a duplicate. In v1 both are kept, and the owner can delete one.
 - *Auto-archive is not in v1. It's in the backlog (B-011) and will be applied retroactively later.*
 - FR-7.5: How long claimed items, tombstones and archived items are kept is decided later (B-009).
+
+## 4a. Candidate features (from dev review; in the preview, not yet v1 scope)
+Each is tracked in `PR_TRACKER.md` and shown in the dev preview for the TPM to try. The TPM decides whether it joins v1; if it does, it gets an FR here and its maps, schema and tests.
+
+| ID | Feature | Rules shown in the preview |
+|---|---|---|
+| PR-008 | **Off-list gifts** (P1-3, P2-2): "Add something not on [Name's] list", the last action in each person's section of My claims | Only the giver ever sees it (marked "Not on their list"); it behaves like a claim (Bought, details); stopping it deletes it, after "Are you sure?"; it never counts for fair share. |
+| PR-009 | **Purchase details** (P1-4, P2-9): after Bought, "Add details": link, store, order or confirmation number, amount spent | Only the claimer sees them, like Bought (FR-5.5); the boxes start empty with example text; amounts in the group's currency. |
+| PR-010 | **Item photos** (P2-8): "Add a photo" from the camera, photo library or computer | Shown instead of the link picture (FR-3.6); change or remove; follows the item's visibility. The real build needs file storage (Cloudflare R2, a new access request). |
 
 ## 5. Non-functional requirements
 
@@ -214,7 +232,8 @@ The goal is to stop one member from claiming most of a person's list and leaving
 
 | # | Question | Engineer's assumption, pending TPM confirmation |
 |---|---|---|
-| Q17 | Stack, hosting, budget, domain, timeline? | **Hosting: Cloudflare, Free or $5/mo (TPM).** Stack and plan analysis are in `ARCHITECTURE.md` v0.1, with open items A1 to A5. The timeline is still open. |
+| Q17 | Stack, hosting, budget, domain, timeline? | **Resolved except the timeline:** Cloudflare Workers + D1 (ARCHITECTURE v1.1); Free plan for dev now, Workers Paid ($5/month) before prod (ADR-02); `workers.dev` address, no custom domain for now (ADR-10). **Timeline: still open (TPM).** |
+| Q32 | Do off-list gifts, purchase details and item photos (PR-008 to PR-010) join v1? | Decide after trying them in the preview (§4a). |
 
 ## 9. Success criteria for v1
 
@@ -229,9 +248,11 @@ The goal is to stop one member from claiming most of a person's list and leaving
 9. Archiving and then restoring a group returns every item and claim to exactly its state before archiving.
 10. Everything passes in dev/test, then gets TPM review, before any prod deploy.
 
-## 10. Next steps
+## 10. Next steps (current, 2026-12-02)
 
-1. TPM **approves this brief**. Q17 (stack and hosting) is answered in the architecture doc.
-2. Engineer drafts `ARCHITECTURE.md`, including stack and hosting options for Q17, and any access requests.
-3. Engineer drafts `DATA_SCHEMA.md`, then `DECISIONS/` and `CHANGELOG.md`. Bugs are tracked in `docs/BUGS.md`.
-4. No code until the TPM has approved the architecture and schema.
+1. **TPM re-checks** review round P2 on dev (comments marked "Please re-check") and leaves any further comments.
+2. **TPM decides** the candidate features (Q32: PR-008 to PR-010) and the timeline (Q17).
+3. **Section 2, My list, built for real:** final maps and wording from the reviewed preview → TPM approval → items API and screens with tests → prototype scenarios → dev. Then Section 3 (Giving: Everyone, claims, fair share) and Section 4 (delete, archive, restore; admin `group.archive` / `group.restore`).
+4. **Before prod:** the release gate in TEST_PLAN §2.17, including REL-07 (data checkpoint), REL-08 (no open comments), REL-09 (test/beta workarounds resolved) and REL-10 (the prod joining rule, FR-1.12).
+
+*Earlier next steps (approve the brief, draft architecture, schema and ADRs, no code before approval) are done.*

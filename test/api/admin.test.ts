@@ -426,3 +426,16 @@ test("[ADM-20] joined_via records how each member became joined, and a later sig
   const { applied } = await planApply([{ op: "request.approve", requestId: req.json.request.id, expect: { groupName: "Via Request", requester: "Rae" } }]);
   expect(await db.prepare("SELECT joined_via FROM members WHERE group_id = ?").bind(applied.newGroups[0].id).first("joined_via")).toBe("pin");
 });
+
+test("[ADM-21] prod joining rule (G47): adding people already joined is refused on prod; the normal add still works there", async () => {
+  const prod = makeEnv(db, { ADMIN_KEY: KEY, APP_ENV: "prod" });
+  const gid = await fx.group(db, { name: "Prod Family" });
+  const a = admin(prod);
+  const refused = await a.post("/api/admin/plan", { protocol: "giftlist-admin/1.1", changeId: cid("prod-joined"), ops: [{ op: "member.add", group: gid, names: ["Ken"], as: "joined" }] });
+  expect(refused.status).toBe(400);
+  expect(refused.json.message).toContain("isn't allowed on prod");
+  expect(await count("SELECT COUNT(*) AS n FROM admin_changes WHERE id LIKE 'prod-joined-%'")).toBe(0); // nothing stored
+  const ok = await a.post("/api/admin/plan", { protocol: "giftlist-admin/1.1", changeId: cid("prod-pending"), ops: [{ op: "member.add", group: gid, names: ["Ken"] }] });
+  expect(ok.status).toBe(200);
+  expect(ok.json.steps[0].summary).toContain("not joined yet");
+});

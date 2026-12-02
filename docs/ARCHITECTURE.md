@@ -143,7 +143,7 @@ At v1 scale (fewer than 100 groups), the $5 plan's included usage covers prod wi
 
 ### 6.4 Claiming and fair share
 1. Client sends `POST /api/items/:id/claim`, with `{acknowledgeFairShare?: true}` when the user has already seen the warning.
-2. The server loads the recipient's items and claims for the group and works out the fair-share threshold (FR-6.3).
+2. The server loads the recipient's items and the claimer's claims on them and checks the fair-share threshold (FR-6.3, **G45**: at least 5 items, and the claimer would have at least 3 and at least 60% of them; the three numbers are configuration settings).
 3. If the claim would breach the threshold and the user hasn't acknowledged the warning, the server returns **409 `fair_share_warning`** with the numbers for the warning. The client shows it and resends with the acknowledgement if the user chooses "Claim anyway".
 4. Insert the claim. **The unique index on `(item_id)` for active or frozen claims guarantees only one person can hold a claim**, even if two people click at once. The loser gets 409 `already_claimed`.
 5. `fair_share_override` is recorded for tuning in PR-003.
@@ -185,7 +185,7 @@ Steps 2 and 4 aren't in one transaction (AD-06), so a simultaneous claim by some
 - **Admin key:** every admin call carries `X-Admin-Key`, compared (hashed, constant time) with the Worker secret `ADMIN_KEY`. If the secret is missing or shorter than 32 characters, every admin endpoint answers `503` (fail closed, like the `PIN_PEPPER` check). 10 wrong keys from one network in 15 minutes block it for the rest of the window.
 - **On dev, the key stays off the session's machine:** it's saved as a network secret on the `sideproj` cloud environment for the dev host, and the session's proxy adds the header (AR-09).
 - **Plan → apply:** plan checks a change set and stores it (`admin_changes`, migration 0003), writing nothing else. Apply re-checks, refuses if anything differs from the reviewed plan, then runs every statement in one D1 `batch()` that starts with a guard statement. If the state changed in between, the guard fails and D1 rolls the whole batch back.
-- **Covered now:** approve or decline requests, create groups, add, remove and reset people, fair-share setting. **Later (protocol 1.1):** archive and restore, once items exist.
+- **Covered now:** approve or decline requests, create groups, add, remove and reset people, fair-share setting. **Since protocol 1.1:** review comments (`comment.resolve`) and the test/beta joined-bypass (refused on prod, G47). **Later (protocol 1.2):** archive and restore, once items exist.
 - **Audit:** every change set is kept in `admin_changes`, without codes, PINs, hints or the key. `actor` is `admin-key`; with one shared key there's no per-person identity, which suits the single admin (FR-2.7).
 - **Later:** admin screens (B-017) can sit behind Cloudflare Access (AD-04, AR-04) and call the same plan and apply endpoints.
 
@@ -205,6 +205,10 @@ Steps 2 and 4 aren't in one transaction (AD-06), so a simultaneous claim by some
   - An unknown code gives the same response as a wrong one, without revealing whether a group exists, and counts towards the rate limit.
   - The code is never written to logs. The path is logged as `/j/<redacted>`.
   - Third-party shorteners are **not** used for invite links. TinyURL and similar are fine for the app's home page only.
+
+### 6.11 Environment rules: test/beta vs prod (G41, G42, G47)
+- **Prod joining rule (FR-1.12, G47):** on prod every person joins themselves (link or code → choose their name → create their own PIN). The admin protocol refuses `member.add` `"as": "joined"` when `APP_ENV` is `prod` (ADM-21), and the comment tool and its endpoints are off on prod (`REVIEW_TOOL`, DEV_REVIEW.md).
+- **Dev only:** the joined-bypass and the default PIN (TEST_PLAN §2.16a), the comment tool, the Sections 2–4 preview data (browser only), and error details for the admin (BUG-008). None carries over to prod; release items REL-07 to REL-10 check this.
 
 ### 6.9 Observability
 - Workers Logs: structured JSON logs. **No PINs, tokens or full product URLs in logs.**
@@ -311,7 +315,8 @@ None of these have been granted. **I won't use any of them until you approve eac
 | AR-09 | **Status: granted; the TPM set the dev key on 2026-12-01.** **Admin key for dev:** the TPM creates a random key of at least 32 characters, sets it as the Worker secret `ADMIN_KEY` on `giftlist-dev`, and saves the same key as a network secret on the `sideproj` cloud environment for host `giftlist-dev.mcjdonovan.workers.dev`, header `X-Admin-Key` | So this session can use the admin protocol on dev (ADR-17) | Now | The key is never in the repo, chat or command line. The engineer never sees it. Prod gets its own key at AR-07. |
 | AR-05 | *(Optional)* custom domain on Cloudflare | Nicer URL than `*.workers.dev` | Before prod | Costs about $10–$15 a year. |
 | AR-06 | *(Optional, later)* GitHub Actions running tests on pull requests | Automated checks before merging | After v1 is working | No secrets needed for tests. Deploys stay manual. |
-| AR-08 | **shadcn/ui build packages** (ADR-15): tailwindcss 4.3.5, @tailwindcss/vite 4.3.5, radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.0, lucide-react 1.70.0, sonner 2.0.8, input-otp 1.5.0, tw-animate-css 1.4.0 | To build the UI | Before the first screen is built | Checked 2026-11-21 without installing: compatible with React 19 and Vite 8, 0 known vulnerabilities, no install scripts, 111 packages including their dependencies. All at least 14 days old. **Awaiting TPM approval.** |
+| AR-08 | **shadcn/ui build packages** (ADR-15): tailwindcss 4.3.5, @tailwindcss/vite 4.3.5, radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.0, lucide-react 1.70.0, sonner 2.0.8, input-otp 1.5.0, tw-animate-css 1.4.0 | To build the UI | Before the first screen is built | Checked 2026-11-21 without installing: compatible with React 19 and Vite 8, 0 known vulnerabilities, no install scripts, 111 packages including their dependencies. All at least 14 days old. **Status: approved by the TPM and in use since the Section 1 build (2026-11-21).** Later change: `ws` pinned to 8.23.0 via `overrides` (BUG-010). |
+| AR-10 | *(Future, not requested yet)* **Cloudflare R2** (object storage) for item photos | To store photos if candidate PR-010 joins v1 | When PR-010 is built | Free tier at v1 scale (to verify); photos follow item visibility; location data stripped. |
 | AR-07 | **Prod deploy rights** | To deploy `giftlist-prod` | Only after the full review and your sign-off | Separate token. Granted per release, or you deploy yourself. |
 
 ---

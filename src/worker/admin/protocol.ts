@@ -156,6 +156,20 @@ function parseOp(raw: unknown, w: string): Op {
   }
 }
 
+/**
+ * Prod joining rule (G47): on prod, every person joins themselves: they open the link (or enter the
+ * group code), choose their name and create their own PIN. Adding people already joined (G42, a
+ * test/beta workaround) is refused there, so no shared default PIN or bypassed join reaches prod.
+ */
+export function assertAllowedIn(appEnv: string, cs: ChangeSet) {
+  if (appEnv !== "prod") return;
+  cs.ops.forEach((o, i) => {
+    if (o.op === "member.add" && o.as === "joined") {
+      throw bad(`ops[${i}].as`, '"joined" is a test/beta workaround and isn\'t allowed on prod: add people as not joined yet; each person chooses their name and creates their own PIN (G47)');
+    }
+  });
+}
+
 // ---------- Evaluation (shared by plan and apply) ----------
 
 type SimMember = {

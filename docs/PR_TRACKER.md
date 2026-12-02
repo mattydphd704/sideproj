@@ -4,7 +4,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 
 **Status values:** `proposed` → `scoped` → `in-dev` → `in-test` → `accepted` / `rejected`
 
@@ -19,7 +19,7 @@ Candidate features that are built and tested as their own scenario, with a test 
 | PR-008 | Off-list gifts: track something for a person that isn't on their list, visible only to you | in-test (preview) | TPM comment P1-3, 2026-12-01 | — | Shown on dev preview; decide after review |
 | PR-009 | Purchase details after Bought: link, store, order number, amount | in-test (preview) | TPM comment P1-4, 2026-12-01 | — | Shown on dev preview; decide after review |
 | PR-010 | Item photos: the owner adds a photo from their camera, photos or computer | in-test (preview) | TPM comment P2-8, 2026-12-02 | — | Shown on dev preview; needs file storage to build for real (new access request) |
-| PR-007 | Adding people already joined (no PIN) instead of letting them join | proposed | TPM, 2026-12-01 (test/beta workaround W4, G42) | — | Resolve or accept before prod (REL-09) |
+| PR-007 | Adding people already joined (no PIN) instead of letting them join | proposed | TPM, 2026-12-01 (test/beta workaround W4, G42) | — | **Refused on prod by the server (G47, ADM-21)**; decide before prod whether organisers keep it on dev (REL-09) |
 
 ---
 

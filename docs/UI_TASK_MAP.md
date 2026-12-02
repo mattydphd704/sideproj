@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT v0.2, awaiting TPM review of L1–L18 and G19–G23 |
-| **Last updated** | 2026-11-21 |
+| **Status** | v0.3 (2026-12-02). L1–L18 are in use as the wording on dev and are being reviewed with the Comment button (UI_INTERACTION_MAPS §2.0); G18–G23 are decided (statuses in §7). Candidate tasks T-41 to T-43 added from dev review. |
+| **Last updated** | 2026-12-02 |
 | **Branch** | `claude/sharp-knuth-889h6a-ui-workflow` |
 | **Design language** | **shadcn/ui** (TPM decision, ADR-15) |
 | **Based on** | `PROJECT_BRIEF.md` v1.0, `GLOSSARY.md` (Part D, what each viewer sees), `ARCHITECTURE.md` §7 |
@@ -114,10 +114,13 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | T-37 | Release a claim | FR-5.4 | Occasional | "My claims", or the item card | Item available to others again |
 | T-38 | See that an item I claimed was changed | FR-5.7 | Occasional | "Updated" badge in "My claims" | Change reviewed; badge cleared |
 | T-39 | Deal with an item the owner deleted | FR-7.1, FR-7.2 | Rare | "Deleted by owner" or "No longer on the list" | Kept, released, or dismissed |
-| T-40 | Act on a fair-share nudge | FR-6.5 | Rare | Banner on "My claims" | Some claims released, or nudge dismissed for now |
+| T-40 | Act on a fair-share nudge | FR-6.5 | Rare | One line at the end of a person's section in "My claims" (G45) | Some claims released |
+| T-41 | Track something not on someone's list *(candidate PR-008)* | §4a | Occasional | "My claims" → that person's section → "Add something not on [Name's] list" | Shown only to me, marked "Not on their list" |
+| T-42 | Record purchase details *(candidate PR-009)* | §4a | Occasional | "My claims" → Bought → "Add details" | Link, store, order number, amount saved (only I see them) |
+| T-43 | Add a photo to my item *(candidate PR-010)* | §4a, FR-3.6 | Occasional | Add or edit item → "Add a photo" | Photo shown on the item instead of the link picture |
 
 ### 3.5 Admin
-> **Update 2026-11-21 (ADR-17, G34):** no admin screens for now. Each admin task is done through the **admin protocol** (`ADMIN_PROTOCOL.md`): T-50 is replaced by the admin key; T-51 to T-55 and T-58 are protocol operations (`request.approve` / `request.decline`, `group.create`, `member.add`, `member.remove`, `member.resetPin`, `group.setFairShare`); T-56 and T-57 come as protocol 1.1 once items exist; T-59 isn't needed without an admin area. The tasks below stay as the design for admin screens later (backlog B-017).
+> **Update 2026-11-21 (ADR-17, G34):** no admin screens for now. Each admin task is done through the **admin protocol** (`ADMIN_PROTOCOL.md`): T-50 is replaced by the admin key; T-51 to T-55 and T-58 are protocol operations (`request.approve` / `request.decline`, `group.create`, `member.add`, `member.remove`, `member.resetPin`, `group.setFairShare`); T-56 and T-57 come as protocol 1.2 once items exist (1.1 added `comment.resolve` and the test/beta `member.add` `"as": "joined"`, refused on prod); T-59 isn't needed without an admin area. The tasks below stay as the design for admin screens later (backlog B-017).
 
 | ID | Task | Requirement | How often | Starts from | Done when |
 |---|---|---|---|---|---|
@@ -129,7 +132,7 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | T-55 | Reset someone's PIN | FR-2.6 | Rare | Group → "Members" | PIN cleared; they choose a new one next time |
 | T-56 | Archive all lists in a group | FR-2.8 | Once a season | Group → "Archive lists" | Everything moved to "Archived", after a confirmation |
 | T-57 | Restore an archive | FR-7.4 | Rare | Group → "Archive history" | Items and claims back exactly as before |
-| T-58 | Adjust the fair-share setting | G3 | Rare | Group → "Settings" | New buffer value saved |
+| T-58 | Adjust the fair-share setting | G3 | Rare | Group → "Settings" | New buffer value saved *(the buffer no longer applies since G45; PR-003)* |
 | T-59 | Switch between admin and member views | FR-2.5 | Occasional | Header link | The other view opens |
 
 ### 3.6 Things the app does by itself (System)
@@ -143,7 +146,7 @@ Every task a person can do in v1. **IDs (T-xx) are used in the workflow map and 
 | S-06 | No internet connection | "You're offline. Changes will need a connection." |
 | S-07 | Something unexpected went wrong | "Something went wrong. Please try again." |
 
-**Totals:** 8 getting-in tasks, 4 navigation, 10 my list, 11 giving, 10 admin and 7 system events: **50**.
+**Totals:** 8 getting-in tasks, 4 navigation, 10 my list, 11 giving, 10 admin and 7 system events: **50**, plus 3 candidate tasks (T-41 to T-43) from dev review.
 
 ---
 
@@ -253,11 +256,13 @@ App
 ├── Join screen (/j/<code> or after entering a code)
 ├── Inside a group
 │   ├── Top bar: group switcher ▾ · Invite
-│   ├── Tab 1: Everyone      (dashboard, one card per person)
-│   │     └── Item details (Sheet)
+│   ├── Tab 1: Everyone      (dashboard, one collapsible section per person)
+│   │     └── Item details (centred pop-up, FR-4.4)
 │   ├── Tab 2: My list       (Active · Deleted ▸ · Archived ▸)
 │   │     └── Add / edit item (Sheet)
-│   └── Tab 3: My claims     (grouped by person · bought · nudges · removed items)
+│   └── Tab 3: My claims     (a section for every person: count, items, "Add something not on
+│                              [Name's] list", one-line fair-share reminder · bought · details ·
+│                              removed items; item details pop-up from here too, FR-4.4)
 └── Admin (/admin, Cloudflare Access)
     ├── Requests
     ├── Groups → one group → Members · Archive · Settings
@@ -299,12 +304,12 @@ The glossary uses precise internal terms such as "claim" and "Giver's choice". O
 
 | # | Point | Proposed |
 |---|---|---|
-| G18 | **Decided: build the APIs and UI together, screen by screen (TPM, 2026-11-21).** APIs not built yet: Items, claims, the dashboard, fair share, delete, archive, admin and group requests are planned (ARCHITECTURE §7) but not built; they were step 4, now paused. The UI can be designed now, but most screens can't be tested end to end until those APIs exist. | Design all maps now. Build the UI in the same order as the APIs, either by resuming step 4 here first or building both together on this branch. **TPM decision.** |
-| G19 | **Seeing who's in the group (T-12).** There's no "list members" API for members yet. Only the code lookup exists. | Add `GET /api/groups/:id/members` (names and joined or not, no IDs beyond what the UI needs) |
-| G20 | **"Join another group" from inside the app (T-13).** Not in the brief, but needed for FR-1.9 if someone gets a second invite while already in one group. Opening the invite link works anyway. | Add it to the group switcher menu |
-| G21 | **Last tab remembered (§5).** A per-browser convenience. | Store in the browser (local storage); fine if it's lost |
-| G22 | **Declined requests (T-08).** What can the requester do next? | Show "Your request wasn't approved", with a button to send a new request |
-| G23 | **Dark mode** | Follow the phone's setting; no in-app toggle in v1 |
+| G18 | **Decided: build the APIs and UI together, screen by screen (TPM, 2026-11-21).** *Update 2026-12-01: the TPM chose to review Sections 2–4 first as preview screens on dev, then build each for real.* APIs not built yet: Items, claims, the dashboard, fair share, delete, archive, admin and group requests are planned (ARCHITECTURE §7) but not built; they were step 4, now paused. The UI can be designed now, but most screens can't be tested end to end until those APIs exist. | Design all maps now. Build the UI in the same order as the APIs, either by resuming step 4 here first or building both together on this branch. **TPM decision.** |
+| G19 | **Seeing who's in the group (T-12).** | **Done (2026-12-01):** `GET /api/groups/:id/members` for the group's signed-in members: names, joined or not, which is me, the invite link and the currency (ID-26). |
+| G20 | **"Join another group" from inside the app (T-13).** | **Done:** an option in the group switcher (C-GRP-03). |
+| G21 | **Last tab remembered (§5).** A per-browser convenience. | **Open:** the last *group* is remembered; the last *tab* isn't yet (every visit opens My list). Build with Section 2. |
+| G22 | **Declined requests (T-08).** | **Done:** "Your request wasn't approved" with "Send a new request" (C-NEW-15 to 17). |
+| G23 | **Dark mode** | **Done:** follows the device setting; no in-app toggle in v1. |
 
 ---
 

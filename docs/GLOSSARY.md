@@ -4,7 +4,7 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 
 | | |
 |---|---|
-| **Last updated** | 2026-11-21 (glossary rev 5: admin protocol, ADR-17) |
+| **Last updated** | 2026-12-02 (glossary rev 6: dev review rounds P1–P2, fair-share threshold G45, prod joining rule G47, candidates PR-008 to PR-010) |
 | **Status** | Reviewed by TPM. Part E decisions applied. |
 
 **Key:**
@@ -135,7 +135,9 @@ The project's shared vocabulary and field catalogue. Every term used in the brie
 | **Off-list gift** | *(Candidate, PR-008)* Something a giver tracks for a person that isn't on that person's list. Only the giver can see it; it doesn't count for fair share. |
 | **Item photo** | *(Candidate, PR-010)* A photo the owner adds to an item from their camera, photos or computer. Shown instead of the picture from the link. |
 | **Purchase details** | *(Candidate, PR-009)* What a giver records after marking a claim Bought: link, store, order number, amount spent. Only the claimer sees them. |
-| **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. Not allowed on prod. |
+| **Default PIN** | A beta workaround (G41, PR-004): one PIN, agreed outside the app, that family use the first time they sign in. Never written in the repo, docs or chat. **Not allowed on prod** (G47). |
+| **Prod joining rule** | On prod every person joins themselves: link (or group code) → choose their name → create their own PIN (G47, FR-1.12). |
+| **Preview data** | Sample items and claims for the Sections 2–4 screens, kept in one browser only and never sent to the server; **Reset preview** starts again. |
 | **Beta** | The phase where the TPM's family use the dev app with real data (TEST_PLAN §2.16a). |
 | **Data checkpoint** | Release item REL-07: deciding whether dev data is promoted to prod (G39). |
 
@@ -363,7 +365,7 @@ A member who joins with a code or invite link, or the requester of an approved r
 | (new) → joined | Join with a code or link | `joined` | `self` | `pin` | now | set | `last_seen_at` now; token issued |
 | (new) → joined | Request approved (`request.approve`) | `joined` | `request` | `pin` | now | from the request | moved in on their next check |
 | (new) → pending | `member.add` (default) | `pending` | `admin` | empty | empty | empty | |
-| (new) → joined, no PIN | `member.add` `"as": "joined"` (G42, test/beta only) | `joined` | `admin` | `admin` | now | empty | `last_seen_at` empty |
+| (new) → joined, no PIN | `member.add` `"as": "joined"` (G42, **test/beta only; refused on prod, G47**) | `joined` | `admin` | `admin` | now | empty | `last_seen_at` empty |
 | pending → joined | Someone chooses the added name and creates a PIN | `joined` | unchanged | `pin` | now | set | `last_seen_at` now; token issued |
 | joined, no PIN → PIN set | First PIN entered for the name (sign-in path, G25) | unchanged | unchanged | **unchanged** | **unchanged** | set | `last_seen_at` now; token issued |
 | joined → joined, no PIN | `member.resetPin` | unchanged | unchanged | unchanged | unchanged | cleared; hint cleared; lock lifted | all tokens revoked |
@@ -377,6 +379,8 @@ A member who joins with a code or invite link, or the requester of an approved r
 | Locked (`locked`) | `status = joined`, `locked_until` in the future |
 | Joined, no PIN yet (`joined_no_pin_yet`) | `status = joined`, no PIN, `joined_via = admin`, never signed in |
 | PIN reset, waiting (`pin_reset_waiting`) | `status = joined`, no PIN, otherwise |
+
+**Prod rule (G47, FR-1.12):** on prod the only ways into `joined` are the person's own: joining with a code or link and creating a PIN, claiming a name the admin added and creating its PIN, or being the requester of an approved request. Every one has `joined_via = pin`; a `joined_via = admin` member can't be created on prod.
 
 **Test safety:** test and beta use only these transitions, through the app or the admin protocol (plan → review → apply). Nobody edits member rows by hand, and test fixtures follow the same rules because the database enforces them.
 
@@ -413,6 +417,14 @@ The server builds each response from this table. Nothing outside a viewer's colu
 | Deleted (soft) | Deleted section, greyed out, with **Restore** and **Permanently delete** | "Deleted by owner" | Greyed out, "Deleted by owner", can't be claimed | Nothing |
 | Permanently deleted | Gone | Tombstone: "No longer on <name>'s list" | Gone | Nothing |
 | Archived | Archived section, with **Re-add** | Archived section of their Claimed list | "Archived", can't be claimed | Nothing |
+| Item photo *(candidate PR-010)* | The photo, with Change / Remove | The photo | The photo | Nothing (the photo follows the item's visibility) |
+
+**Candidate items and claim data (in the preview; must hold in the real build):**
+| Data | Its creator sees | The person it's for | Other members |
+|---|---|---|---|
+| Off-list gift *(PR-008)* | In that person's section of My claims and on Everyone, marked "Not on their list", with Bought and details | **Nothing**, ever | **Nothing** |
+| Purchase details *(PR-009)* | Under the item in My claims | **Nothing** (like Purchased, FR-5.5) | **Nothing** |
+| Fair-share warning and reminder *(G45)* | The claimer only | **Nothing** (FR-6.6) | **Nothing** |
 
 ---
 
@@ -455,4 +467,5 @@ The TPM confirmed these field-level decisions on 2026-11-21.
 | G44 | Purchase details (TPM comment P1-4) | **In preview as candidate PR-009**; private to the claimer like Bought. Brief updated if accepted. |
 | G45 | Fair-share threshold | **TPM, 2026-12-02:** warn only when the person has 5+ items and the claimer would have 3+ and 60%+ of them (5 → 3, 10 → 6). Replaces the waiting-givers rule; the buffer setting (G3) no longer applies. The reminder in My claims is one line. |
 | G46 | Item photos (TPM comment P2-8) | **In preview as candidate PR-010**; building it for real needs file storage (R2) and an access request. |
+| G47 | Prod joining rule | **TPM, 2026-12-02:** on prod, a person on a new browser opens the link (or enters the group code), chooses their name and creates their own PIN. No admin-added joined members and no shared default PIN on prod; the server refuses the joined-bypass there (ADM-21). Release item REL-10. FR-1.12. |
 | G37 | Are change set files kept in the repo? | No. They're working files; the audit log in the database is the record. They name people, and the repo isn't the place for that. |

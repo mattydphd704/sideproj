@@ -233,7 +233,7 @@ One test for each cell of glossary Part D, for each viewer role.
 | ADM-05 | `member.remove`: items, links and claims on them deleted, tombstones for other claimers, their own claims released (`claimer_removed`), tokens revoked, name reusable (covers LIF-12) | FR-2.3, G12 | ✅ |
 | ADM-06 | `member.resetPin`: PIN and hint cleared, lock lifted, signed out everywhere; refused for someone who hasn't joined | FR-2.6, G5 | ✅ |
 | ADM-07 | `request.approve` / `request.decline`; the `expect` guard refuses the wrong request; the approved requester is moved in by the waiting screen; a decided request can't be decided again | FR-2.4, FR-1.2, AP-9 | ✅ |
-| ADM-08 | Archive and restore through the protocol (see LIF-07–LIF-09) | FR-2.8 | 🟡 protocol 1.1, after items exist |
+| ADM-08 | Archive and restore through the protocol (see LIF-07–LIF-09) | FR-2.8 | 🟡 protocol 1.2, after items exist |
 | ADM-09 | `group.setFairShare` within 0.5–3; anything else refused | G3, G36 | ✅ |
 | ADM-10 | Planning writes nothing except the stored plan | AP-1, AP-2 | ✅ |
 | ADM-11 | All or nothing: a change landing between apply's checks and its batch makes the guard fail and rolls back every statement | AP-4 | ✅ (checked against a deliberate break) |
@@ -245,6 +245,7 @@ One test for each cell of glossary Part D, for each viewer role.
 | ADM-17 | Plans expire after 24 hours; applying an unknown plan is 404 | AP-6 | ✅ |
 | ADM-18 | An unexpected error shows its detail only to a caller who passed the admin key, never in prod (BUG-008 diagnostics) | NFR-7 | ✅ |
 | ADM-19 | `member.add` `"as": "joined"` (1.1 only): joined with no PIN, listed on the Join screen as signed in before; the first PIN entered becomes theirs; a wrong PIN after that is refused | G42 | ✅ |
+| ADM-21 | **Prod joining rule (G47):** on prod, `member.add` `"as": "joined"` is refused and nothing is stored; the normal add (not joined yet) works | FR-1.12 | ✅ (checked against a deliberate break) |
 | ADM-20 | `joined_via` is recorded correctly on every path (self-join, added name, approved request, admin bypass) and isn't changed by a first PIN or a reset | G42, glossary C2 | ✅ |
 
 ### 2.10a Dev review comments (REV): ✅ `test/api/review.test.ts`, `test/e2e/review.spec.ts` (DEV_REVIEW.md §3)
@@ -270,6 +271,17 @@ Placeholder screens with browser-only preview data, for TPM comments. They don't
 | GRP-03 | Preview data stays in this browser (kept on reload, not seen by another member's browser) and Reset preview starts again | ✅ |
 | GRP-05 | TPM comments P2-8, P2-9: add a photo (shown on the item, kept after reload, shrunk to JPEG; non-pictures refused; change and remove); purchase details start empty with example text | ✅ |
 | GRP-04 | TPM comments rounds P1–P2 (off-list gifts added from My claims for every person; "Are you sure?" with Yes/No): picture spot; centred item details with more details; off-list gift (only the giver sees it; stopping deletes it after asking); purchase details (amount check, summary); count by each name; nudge below the items; confirm before un-getting something bought; names ending in "s" | ✅ |
+
+### 2.10c Candidate features (planned, if accepted into v1)
+Shown in the preview (GRP-04, GRP-05); these are the server-side tests they'll need when built for real.
+| ID | Test | Requirement | Status |
+|---|---|---|---|
+| OFF-01 | An off-list gift is returned only to its creator: never to the person it's for, never to other members (API) | PR-008, NFR-5 | 🟡 |
+| OFF-02 | Off-list gifts don't count for fair share; stopping one deletes it | PR-008, G45 | 🟡 |
+| BUY-01 | Purchase details are returned only to the claimer; amount stored as smallest unit + currency (G16) | PR-009, FR-5.5 | 🟡 |
+| BUY-02 | Releasing a claim removes its details, after the confirmation | PR-009, FR-5.4 | 🟡 |
+| PHO-01 | A photo follows its item's visibility; location data removed; deleted with the item | PR-010, NFR-5, FR-7.2 | 🟡 |
+| PHO-02 | Non-picture and oversized files refused; large photos shrunk | PR-010 | 🟡 |
 
 ### 2.11 Dashboard (DSH): 🟡
 | ID | Test | Requirement | Status |
@@ -391,7 +403,7 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 3. Feedback from family comes to the TPM, who records it with the Comment button. Family don't need to use it.
 4. **Known beta risks, accepted for now:** anyone in the group who knows the default PIN can sign in as anyone who hasn't changed it, see what they see and act in their name, and nobody can change their PIN yet (PR-004). Dev also has the 4-digit PIN limit (G30) and open BUG-008. Beta data is real (G38): never in the repo, never wiped without the TPM's go-ahead.
 
-**Exit:** prod needs PR-004 to PR-007 resolved, or each explicitly accepted by the TPM (REL-09).
+**Exit:** prod needs PR-004 to PR-007 resolved, or each explicitly accepted by the TPM (REL-09), and the **prod joining rule** (REL-10, FR-1.12): on prod nobody is added already joined (the server refuses it) and nobody is given a default PIN; each person opens the link or enters the code, chooses their name and creates their own PIN.
 
 ### 2.17 Release gate (REL): before prod
 | ID | Item |
@@ -405,6 +417,7 @@ How we test the app with the TPM's real group ("Christmas List BETA" on dev), fi
 | REL-07 | **Data checkpoint (G39):** the TPM chooses to start prod empty, or to promote the dev data through a reviewed promotion plan (PINs set again, new codes, export first). See DEV_REVIEW.md §2. |
 | REL-08 | **Dev review comments (G40)** (`npm run admin -- comments open` and `… recheck` both empty): no comment open or awaiting re-check; every comment Done (confirmed by the TPM) or Won't fix (agreed). See DEV_REVIEW.md §1. |
 | REL-09 | **Workarounds resolved (G41, G42):** PR-004 (personal PINs), PR-005 (testing as others), PR-006 (switch person / sign out), PR-007 (added already joined) are accepted into v1 and built, or each explicitly accepted as-is by the TPM. In particular, nobody on prod may share a default PIN. |
+| REL-10 | **Prod joining rule (G47, FR-1.12):** on prod, a new browser joins only by link or code → choosing a name → creating its own PIN (UI-04, UI-05, ADM-21); no `joined_via = admin` members exist; `REVIEW_TOOL` isn't set; nobody has been told a default PIN. |
 
 ---
 
@@ -414,12 +427,13 @@ Every requirement must map to at least one test before v1 ships.
 
 | Requirement | Tests |
 |---|---|
-| FR-1 Groups and access | ID-01–ID-21, REQ-01–05, ENV-08, SCH-02–08 |
+| FR-1 Groups and access | ID-01–ID-26, REQ-01–05, ENV-08, SCH-02–08, UI-01–UI-24; FR-1.12 prod joining rule: ADM-21, REL-10 |
 | FR-2 Admin | ADM-01–17, LIF-12, REQ-03–04 |
 | FR-3 My list | ITM-01–08, SCH-09–16, AF-01–07 |
-| FR-4 Dashboard | DSH-01–03, VIS-01–10 |
-| FR-5 Claiming | CLM-01–13, VIS-03–05 |
-| FR-6 Fair share | FS-01–08, PR-003 |
+| FR-4 Dashboard | DSH-01–03, VIS-01–10; FR-4.4/4.5 in the preview: GRP-02, GRP-04 |
+| FR-5 Claiming | CLM-01–13, VIS-03–05; FR-5.3/5.4 in the preview: GRP-02, GRP-04 |
+| FR-6 Fair share | FS-01–04, FS-06–08 (G45), PR-003; shown in the preview: GRP-02 |
+| §4a Candidates | OFF-01–02, BUY-01–02, PHO-01–02 (planned); preview: GRP-04, GRP-05 |
 | FR-7 Delete, archive, restore | LIF-01–12, SCH-10–11, SCH-17, VIS-06–08 |
 | NFR-1 Mobile | E2E-08 |
 | NFR-2 Atomic claims | CLM-01–05, CLM-13 |
@@ -459,13 +473,14 @@ Every requirement must map to at least one test before v1 ships.
 | REQ (group requests) | 8 | 8 | 0 | 0 |
 | UI, Section 1 | 24 | 24 | 0 | 0 |
 | PROTO (prototype walkthroughs) | 15 | 15 | 0 | 0 |
-| ADM (admin protocol) | 20 | 19 | 1 | 0 |
+| ADM (admin protocol) | 21 | 20 | 1 | 0 |
 | REV (dev review comments) | 10 | 10 | 0 | 0 |
 | GRP (preview screens) + ID-26 | 6 | 6 | 0 | 0 |
+| OFF / BUY / PHO (candidates) | 6 | 0 | 6 | 0 |
 | ITM / VIS / CLM-API / FS / LIF / DSH | 49 | 0 | 49 | 0 |
 | AF | 7 | 0 | 6 | 1 |
 | E2E | 8 | 0 | 8 | 0 |
 | DEV | 7 | 1 | 0 | 6 |
-| **Total automated** | **217** | **146** | **64** | **7** |
+| **Total automated** | **224** | **147** | **70** | **7** |
 
 *This table is updated by hand whenever tests move between states. Per-run results come from TEST_RESULTS.md.*

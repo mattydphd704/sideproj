@@ -74,7 +74,7 @@ CREATE TABLE groups (
   group_code         TEXT NOT NULL UNIQUE                                             -- G2: stored normalised,
                        CHECK (length(group_code) = 8),                                --   8 chars, uppercase, no dash
   currency           TEXT NOT NULL CHECK (length(currency) = 3),                      -- G9
-  fair_share_buffer  REAL NOT NULL DEFAULT 1.0 CHECK (fair_share_buffer > 0),         -- G3
+  fair_share_buffer  REAL NOT NULL DEFAULT 1.0 CHECK (fair_share_buffer > 0),         -- G3 (unused since G45; PR-003 decides)
   version            INTEGER NOT NULL DEFAULT 0,          -- incremented on every change in the group (dashboard refresh)
   created_via        TEXT NOT NULL CHECK (created_via IN ('admin','request')),
   request_id         TEXT REFERENCES group_requests(id),  -- set when created_via = 'request'
@@ -434,6 +434,15 @@ At 100 groups × 15 members × 20 items × 2 links, plus claims and history, the
 Note that 90 also appears in the archive SQL (§4.3); in code it comes from `SOFT_DELETE_DAYS`.
 
 ---
+
+## 7a. Not in the schema yet (candidates and preview, 2026-12-02)
+The Sections 2–4 screens run on browser-only preview data, so nothing below exists in D1 yet. If the TPM accepts each candidate, it gets a migration:
+| Candidate | Likely schema change |
+|---|---|
+| PR-008 off-list gifts | `items.private_for_member_id` (or a separate `offlist_gifts` table), visible only to that member; excluded from fair share and from the owner's views |
+| PR-009 purchase details | On `claims`: `purchase_url`, `purchase_store`, `purchase_order_ref`, `purchase_amount_minor` + `purchase_currency` (G16 rules); sent only to the claimer |
+| PR-010 item photos | `items.photo_key` pointing to an R2 object (AR-10); deleted with the item |
+| G45 fair-share threshold | Settings for minimum items, minimum claims and share (configuration or per group), replacing the use of `fair_share_buffer` |
 
 ## 8. Open points and decisions
 
