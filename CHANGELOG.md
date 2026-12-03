@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **prod-push2 deployed (2026-12-03):** BUG-013 and BUG-014 fixes on prod (version `4066b1c3`), after a prod export; no migrations. REL-03 waived again (PP2-1).
+
 - **Dev test group (TPM, 2026-12-03):** "Test Family (dev)" with three made-up people and 13 sample items, for re-checking BUG-013 and BUG-014; filled by `scripts/seed-dev-test.mjs` (dev only). Real data untouched (G38).
 
 - **BUG-014 fixed on dev (TPM, 2026-12-03):** on Everyone and My claims, a tap anywhere on an item block opens its details (its own links and buttons still do only their job). GR-9 updated; test UI-38. On prod with prod-push2.
