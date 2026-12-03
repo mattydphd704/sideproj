@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **Dev test group (TPM, 2026-12-03):** "Test Family (dev)" with three made-up people and 13 sample items, for re-checking BUG-013 and BUG-014; filled by `scripts/seed-dev-test.mjs` (dev only). Real data untouched (G38).
+
 - **BUG-014 fixed on dev (TPM, 2026-12-03):** on Everyone and My claims, a tap anywhere on an item block opens its details (its own links and buttons still do only their job). GR-9 updated; test UI-38. On prod with prod-push2.
 
 - **BUG-013 fixed on dev (TPM chose "lock + confirm", 2026-12-02):** forms no longer close on a tap outside; closing with something typed asks "Discard what you typed?" (Keep editing / Discard). GR-10 and C-SHEET-02 to 05 added; test UI-37. On prod with prod-push2.

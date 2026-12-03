@@ -171,6 +171,16 @@ Found during this check: a burst of 500s on admin reads (BUG-008). Admin-only er
 | Deployed version `a885713c-3644-4164-acc0-f1f9d188a22e`; `/api/health` ok | ✅ |
 | `npm run verify` PASS on the commit (incl. UI-38) | ✅ |
 
+## Test group on dev (2026-12-03, TPM approved change set dev-20261203-testgroup-1)
+A separate group, **Test Family (dev)**, holds only made-up people and items, so fixes can be checked on dev without touching the TPM's real group (G38). Its code and link are given to the TPM in chat, not written here.
+| | |
+|---|---|
+| People | Alex Test, Jo Test, Sam Test (made up; test PIN `2468`, dev only, G41) |
+| Items | 4–5 each, some with links, some starred, some "something like this"; Sam Test is getting Jo Test's Candle set |
+| How it was filled | `NODE_USE_ENV_PROXY=1 node scripts/seed-dev-test.mjs <code>` (dev host only; joins each person through the normal app and adds the items) |
+| The TPM joins as | a new name of their choice (e.g. "Matt (test)") from the invite link |
+| Removing it later | an approved admin change set (`member.remove` for each, or archive once B-0xx exists); never by clearing tables |
+
 ## Restore procedure (REL-05, tested 2026-12-02)
 A `wrangler d1 export` file can't be replayed as-is into an empty database: it inserts each table's rows right after creating that table, so `groups` rows arrive before `group_requests` exists. Restore in two steps:
 1. Create the target database from our migrations: `npx wrangler d1 migrations apply <DB> [--local|--remote] --config <config>`.
