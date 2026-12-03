@@ -85,7 +85,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 ### 2.4a Known issues on prod
 | Bug | What | Fix planned |
 |---|---|---|
-| BUG-012 | No "Add a photo" on items (photos deferred, G48) | B-019, candidate for prod-push2 |
+| BUG-012 | No "Add a photo" on items (photos deferred, G48) | B-019, candidate for prod-push3 |
 
 ### 2.5 Retro
 - **Went well:** the gate caught every open item before deploy; the deploy guard and REL-12 make a prod deploy impossible without a recorded go-ahead; secrets were never shown or stored.
