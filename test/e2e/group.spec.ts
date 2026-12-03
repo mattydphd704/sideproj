@@ -230,6 +230,13 @@ test("[UI-27] Everyone: hidden items, I'll get this, fair share, someone faster,
   await expect(pop.getByRole("link", { name: "Open link · bikes.example.com" })).toBeVisible();
   await expect(pop.locator("svg.lucide-gift")).toBeVisible();
   await page.keyboard.press("Escape");
+  // BUG-014 (UI-38): a tap on the empty part of a block opens it too; its buttons don't.
+  const hatBlock = samSec.locator("li", { has: page.getByRole("heading", { name: "Hat" }) });
+  const box = (await hatBlock.boundingBox())!;
+  await page.mouse.click(box.x + box.width - 12, box.y + 12);
+  await expect(page.getByRole("dialog", { name: "Hat" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Hat" })).toBeHidden();
 
   // My claims: the one-line reminder (3 of 5).
   await page.getByRole("button", { name: "My claims" }).click();

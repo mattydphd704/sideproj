@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-02 |
+| **Last updated** | 2026-12-03 |
 
 **Severity:** `S1` blocks testing or loses data · `S2` major feature broken · `S3` minor problem or has a workaround · `S4` cosmetic
 
@@ -12,6 +12,7 @@
 
 | ID | Title | Severity | Status | Env | Found | Fixed in | Notes |
 |---|---|---|---|---|---|---|---|
+| BUG-014 | **Prod: on someone else's items (Everyone, My claims), only the item's name opens the details pop-up**; a tap elsewhere on the block does nothing. Expected (TPM): a tap anywhere on the block opens it. | S3 | fixed (dev; on prod with prod-push2) | prod | 2026-12-03, TPM | dev version `a885713c` | The whole block opens the details, except its own links and buttons; the name is still a button for keyboard users. GR-9 updated, test UI-38 (in UI-27). Waiting for the TPM's re-check on dev. |
 | BUG-013 | **Prod: tapping outside the Add item sheet closes it and loses everything typed.** The sheet closes on any tap on the dimmed background (and on Esc) with no warning, so a half-filled item is gone. Same pattern on every form sheet: Edit item, off-list gift, Add people, Set a new PIN (`Sheet` in `src/web/screens/Group.tsx` closes on backdrop click). | S2 | fixed (dev; on prod with prod-push2) | prod | 2026-12-02, TPM | dev version `494e27ef` | **TPM chose "lock + confirm" (2026-12-02):** a form (Add / Edit item, off-list gift, Add people, Set a new PIN) no longer closes on a tap outside; the X or Esc with something typed asks "Discard what you typed?" (Keep editing / Discard); an untouched form closes at once. GR-10, C-SHEET-02 to 05, test UI-37. Waiting for the TPM's re-check on dev. |
 | BUG-012 | **Prod: no way to add a photo to a new item in My list.** Add item has no "Add a photo" option, so items show only the placeholder picture. The dev preview screens had it; the real screens built for prod-push1 left it out because item photos were deferred after v1 (G48, PR-010, backlog B-019) and need file storage (Cloudflare R2, AR-10). The TPM reports it as a bug on prod. | S3 | open (to be resolved) | prod | 2026-12-02, TPM | — | Resolution path: build B-019 (R2 bucket and access request AR-10, an ADR, upload/change/remove on items and off-list gifts, photos follow item visibility, location data stripped), review on dev, then ship in prod-push2. Workaround: none (link and placeholder picture only). |
 | BUG-001 | 6 high-severity npm audit advisories in `@cloudflare/vitest-pool-workers` dependencies | S2 | verified | local | 2026-11-21, engineer | Setup commit | Package removed (ADR-13). `npm audit` reports 0 vulnerabilities. Dev tool only, never shipped. |

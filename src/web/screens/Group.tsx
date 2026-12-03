@@ -289,7 +289,10 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
     </span>
   );
   return (
-    <li className={cn("item-block bg-card rounded-lg border", dim && "opacity-60")} data-motion-id={motionId}>
+    // BUG-014: a tap anywhere on the block opens the details, except on its own links and buttons.
+    // The title stays a real button, so keyboard and screen-reader users open it the same way as before.
+    <li className={cn("item-block bg-card rounded-lg border", dim && "opacity-60", onOpen && "cursor-pointer")} data-motion-id={motionId}
+      onClick={onOpen ? (e) => { if (!(e.target as HTMLElement).closest("a, button, input, label, textarea, select, [role=button]")) onOpen(); } : undefined}>
       <div className="flex items-start gap-3.5 px-4 py-3.5">
         {thumb}
         <div className="flex min-w-0 flex-1 flex-col gap-1">

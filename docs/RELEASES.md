@@ -20,6 +20,7 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | G57 | Brand theme (teal, Fraunces, pill buttons) incl. review rounds P4 | ✅ | ✅ prod-push1 (2026-12-02) |
 | M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | ✅ prod-push1 (2026-12-02) |
 | BUG-013 | Forms don't close on an outside tap; "Discard what you typed?" check | ✅ 2026-12-02 (version `494e27ef`), TPM re-check pending | prod-push2 (candidate) |
+| BUG-014 | Tap anywhere on someone else's item block opens its details | ✅ 2026-12-03 (version `a885713c`), TPM re-check pending | prod-push2 (candidate) |
 | M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | ✅ prod-push1 (2026-12-02) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
 
@@ -86,6 +87,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 |---|---|---|
 | BUG-012 | No "Add a photo" on items (photos deferred, G48) | B-019, candidate for prod-push2 |
 | BUG-013 | Tapping outside Add item (or any form sheet) closes it and loses what was typed | Fixed on dev 2026-12-02 (lock + confirm); ships in prod-push2 |
+| BUG-014 | On others' items only the name opens the details | Fixed on dev 2026-12-03; ships in prod-push2 |
 
 ### 2.5 Retro
 - **Went well:** the gate caught every open item before deploy; the deploy guard and REL-12 make a prod deploy impossible without a recorded go-ahead; secrets were never shown or stored.
