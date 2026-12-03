@@ -19,8 +19,8 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | M14 | Phone-first, accessible layout, light and dark | ✅ | ✅ prod-push1 (2026-12-02) |
 | G57 | Brand theme (teal, Fraunces, pill buttons) incl. review rounds P4 | ✅ | ✅ prod-push1 (2026-12-02) |
 | M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | ✅ prod-push1 (2026-12-02) |
-| BUG-013 | Forms don't close on an outside tap; "Discard what you typed?" check | ✅ 2026-12-02 (version `494e27ef`), TPM re-check pending | prod-push2 (candidate) |
-| BUG-014 | Tap anywhere on someone else's item block opens its details | ✅ 2026-12-03 (version `a885713c`), TPM re-check pending | prod-push2 (candidate) |
+| BUG-013 | Forms don't close on an outside tap; "Discard what you typed?" check | ✅ 2026-12-02 (version `494e27ef`), verified by the TPM 2026-12-03 | prod-push2 |
+| BUG-014 | Tap anywhere on someone else's item block opens its details | ✅ 2026-12-03 (version `a885713c`), verified by the TPM 2026-12-03 | prod-push2 |
 | M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | ✅ prod-push1 (2026-12-02) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
 
@@ -93,3 +93,33 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 - **Went well:** the gate caught every open item before deploy; the deploy guard and REL-12 make a prod deploy impossible without a recorded go-ahead; secrets were never shown or stored.
 - **Watch:** Workers Free limits (PP1-2 waiver) once real use starts; revisit Workers Paid for push2.
 - **Next:** dev keeps moving (B-027 PIN recovery by email/link is top of the backlog). The next prod push starts as `prod-push2` with its own scope and gate.
+
+## 3. prod-push2
+
+**Status:** IN GATE (2026-12-03). The TPM verified BUG-013 and BUG-014 on dev and asked to push the fixes to prod.
+
+### 3.1 Scope
+BUG-013 (forms don't close on an outside tap; "Discard what you typed?") and BUG-014 (tap anywhere on someone else's item opens its details). Screen changes only: **no migrations, no server or API changes, no data changes.** Not in scope: BUG-012 (photos, B-019), the dev test group and `scripts/seed-dev-test.mjs` (dev only).
+
+### 3.2 Gate
+| Gate | State | Needed |
+|---|---|---|
+| REL-01 tests and audit | ⏳ `npm run verify` on the push commit | — |
+| REL-02 UAT sign-off | ✅ TPM verified both fixes on dev (test group), 2026-12-03 | — |
+| REL-03 Workers Paid | ⚠️ **Waived again for push2** by the TPM (PP2-1, 2026-12-03) | Revisit if more groups join |
+| REL-04 prod secrets | ✅ unchanged since push1 | — |
+| REL-05 export before deploy | ⏳ prod now holds real data: export first | — |
+| REL-06 prod go-ahead | ✅ TPM, 2026-12-03: "push fixes to prod" (scope §3.1) | — |
+| REL-07 data checkpoint | ✅ no data or schema change | — |
+| REL-08 no open comments | ✅ 2026-12-03: none open or waiting for re-check on dev | — |
+| REL-09, REL-10 | ✅ server unchanged; re-checked live after deploy | — |
+| REL-11 scope complete | ✅ both bugs built and verified | — |
+| REL-12 prod config safe | ✅ unchanged; test passes | — |
+
+### 3.3 Decisions (PP2-nn)
+| # | Question | Decision |
+|---|---|---|
+| PP2-1 | REL-03: upgrade to Workers Paid for push2? | **TPM, 2026-12-03: stay on Free** (waived again; two screen fixes, no new load). |
+
+### 3.4 Deploy log
+*(filled in on deploy)*
