@@ -21,7 +21,7 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | ✅ prod-push1 (2026-12-02) |
 | BUG-013 | Forms don't close on an outside tap; "Discard what you typed?" check | ✅ 2026-12-02 (version `494e27ef`), verified by the TPM 2026-12-03 | ✅ prod-push2 (2026-12-03) |
 | BUG-014 | Tap anywhere on someone else's item block opens its details | ✅ 2026-12-03 (version `a885713c`), verified by the TPM 2026-12-03 | ✅ prod-push2 (2026-12-03) |
-| Round P5 C1–C4 | Off-list privacy note, edit off-list gifts, small icon in the pop-up, teal item names | ✅ 2026-12-05, TPM re-check pending | next push (candidate) |
+| Round P5 C1–C4 | Secret items (wording, lock note, edit), small icon in the pop-up, teal item names | ✅ 2026-12-05, verified by the TPM 2026-12-05 | prod-push3 |
 | Round P5 C5–C6 | Comment tool: theme switch, right-side panel | ✅ 2026-12-05 | never (dev tool) |
 | M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | ✅ prod-push1 (2026-12-02) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
@@ -87,7 +87,7 @@ Everything marked "prod-push1" in §1, **plus M5–M12 built for real** (UI_INTE
 ### 2.4a Known issues on prod
 | Bug | What | Fix planned |
 |---|---|---|
-| BUG-012 | No "Add a photo" on items (photos deferred, G48) | B-019, candidate for prod-push3 |
+| BUG-012 | No "Add a photo" on items (photos deferred, G48) | B-019, candidate for a later push |
 
 ### 2.5 Retro
 - **Went well:** the gate caught every open item before deploy; the deploy guard and REL-12 make a prod deploy impossible without a recorded go-ahead; secrets were never shown or stored.
@@ -132,3 +132,33 @@ BUG-013 (forms don't close on an outside tap; "Discard what you typed?") and BUG
 ### 3.5 Retro
 - Small, verified-on-dev fixes went out with the full gate in one pass; the dev test group made re-checking possible without touching real data.
 - Next push: BUG-012 photos (B-019, needs R2 and an access request) when the TPM is ready.
+
+## 4. prod-push3
+
+**Status:** IN GATE (2026-12-05). The TPM verified review round P5 C1–C4 on dev and asked to push them to prod.
+
+### 4.1 Scope
+Round P5 (UI_INTERACTION_MAPS §2.0e): **C1** secret-item wording ("Add secret item for {name} (only visible to you)", "Secret item for {name}", tag "Secret item"); **C2** "Only you can see this item" on secret items, and **Edit** for the giver in the pop-up (new endpoint `PATCH /api/offlist/:id`, giver only); **C3** small gift icon in the item pop-up; **C4** teal item names. **No migrations, no data changes.** Not in scope: C5–C6 (dev Comment tool, never on prod), BUG-012.
+
+### 4.2 Gate
+| Gate | State | Needed |
+|---|---|---|
+| REL-01 tests and audit | ⏳ `npm run verify` on the push commit | — |
+| REL-02 UAT sign-off | ✅ TPM confirmed C1–C4 on dev (Review changes), 2026-12-05 | — |
+| REL-03 Workers Paid | ⚠️ Waiver carried from PP2-1 ("revisit if more groups join"): prod still has one group (PP3-1) | Revisit when a second group joins |
+| REL-04 prod secrets | ✅ unchanged | — |
+| REL-05 export before deploy | ⏳ prod holds real data: export first | — |
+| REL-06 prod go-ahead | ✅ TPM, 2026-12-05: "push C1-C4 to prod" (scope §4.1) | — |
+| REL-07 data checkpoint | ✅ no data or schema change | — |
+| REL-08 no open comments | ✅ 2026-12-05: none open or waiting on dev | — |
+| REL-09, REL-10 | ✅ unchanged; re-checked live after deploy | — |
+| REL-11 scope complete | ✅ C1–C4 built and verified; new endpoint covered by OFF-03 (proven by breaking it) | — |
+| REL-12 prod config safe | ✅ unchanged; test passes | — |
+
+### 4.3 Decisions (PP3-nn)
+| # | Question | Decision |
+|---|---|---|
+| PP3-1 | REL-03 for push3 | Carried from PP2-1 (TPM, 2026-12-03: stay on Free, revisit if more groups join). Prod has one group on 2026-12-05, so the condition still holds. |
+
+### 4.4 Deploy log
+*(filled in on deploy)*
