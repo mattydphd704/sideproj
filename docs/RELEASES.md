@@ -21,7 +21,7 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | ✅ prod-push1 (2026-12-02) |
 | BUG-013 | Forms don't close on an outside tap; "Discard what you typed?" check | ✅ 2026-12-02 (version `494e27ef`), verified by the TPM 2026-12-03 | ✅ prod-push2 (2026-12-03) |
 | BUG-014 | Tap anywhere on someone else's item block opens its details | ✅ 2026-12-03 (version `a885713c`), verified by the TPM 2026-12-03 | ✅ prod-push2 (2026-12-03) |
-| Round P5 C1–C4 | Secret items (wording, lock note, edit), small icon in the pop-up, teal item names | ✅ 2026-12-05, verified by the TPM 2026-12-05 | prod-push3 |
+| Round P5 C1–C4 | Secret items (wording, lock note, edit), small icon in the pop-up, teal item names | ✅ 2026-12-05, verified by the TPM 2026-12-05 | ✅ prod-push3 (2026-12-05) |
 | Round P5 C5–C6 | Comment tool: theme switch, right-side panel | ✅ 2026-12-05 | never (dev tool) |
 | M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | ✅ prod-push1 (2026-12-02) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
@@ -135,7 +135,7 @@ BUG-013 (forms don't close on an outside tap; "Discard what you typed?") and BUG
 
 ## 4. prod-push3
 
-**Status:** IN GATE (2026-12-05). The TPM verified review round P5 C1–C4 on dev and asked to push them to prod.
+**Status:** DEPLOYED (2026-12-05, version `e621a3d5`, commit `af8d1a2`). Gate closed: every item ✅ except REL-03 (waiver carried, PP3-1). The TPM verified review round P5 C1–C4 on dev and asked to push them to prod.
 
 ### 4.1 Scope
 Round P5 (UI_INTERACTION_MAPS §2.0e): **C1** secret-item wording ("Add secret item for {name} (only visible to you)", "Secret item for {name}", tag "Secret item"); **C2** "Only you can see this item" on secret items, and **Edit** for the giver in the pop-up (new endpoint `PATCH /api/offlist/:id`, giver only); **C3** small gift icon in the item pop-up; **C4** teal item names. **No migrations, no data changes.** Not in scope: C5–C6 (dev Comment tool, never on prod), BUG-012.
@@ -143,11 +143,11 @@ Round P5 (UI_INTERACTION_MAPS §2.0e): **C1** secret-item wording ("Add secret i
 ### 4.2 Gate
 | Gate | State | Needed |
 |---|---|---|
-| REL-01 tests and audit | ⏳ `npm run verify` on the push commit | — |
+| REL-01 tests and audit | ✅ `npm run verify` PASS on `af8d1a2` (11/11) | — |
 | REL-02 UAT sign-off | ✅ TPM confirmed C1–C4 on dev (Review changes), 2026-12-05 | — |
 | REL-03 Workers Paid | ⚠️ Waiver carried from PP2-1 ("revisit if more groups join"): prod still has one group (PP3-1) | Revisit when a second group joins |
 | REL-04 prod secrets | ✅ unchanged | — |
-| REL-05 export before deploy | ⏳ prod holds real data: export first | — |
+| REL-05 export before deploy | ✅ prod exported 2026-12-05 before deploy (outside the repo, G38); no migrations pending | — |
 | REL-06 prod go-ahead | ✅ TPM, 2026-12-05: "push C1-C4 to prod" (scope §4.1) | — |
 | REL-07 data checkpoint | ✅ no data or schema change | — |
 | REL-08 no open comments | ✅ 2026-12-05: none open or waiting on dev | — |
@@ -161,4 +161,13 @@ Round P5 (UI_INTERACTION_MAPS §2.0e): **C1** secret-item wording ("Add secret i
 | PP3-1 | REL-03 for push3 | Carried from PP2-1 (TPM, 2026-12-03: stay on Free, revisit if more groups join). Prod has one group on 2026-12-05, so the condition still holds. |
 
 ### 4.4 Deploy log
-*(filled in on deploy)*
+| Step (2026-12-05) | Result |
+|---|---|
+| Prod database exported; `migrations list` shows none to apply | ✅ |
+| `PROD_GO_AHEAD=prod-push3 npm run deploy:prod` (guard passed), version `e621a3d5` | ✅ |
+| Live: health 200 env prod; Comment tool 404; `PATCH /api/offlist/:id` without a member answers 404; the served app has the secret-item wording and note | ✅ |
+| Live: the real group is intact (same members, nothing changed); joined/default-PIN plan still refused (REL-10) | ✅ |
+
+### 4.5 Retro
+- Round P5 went from comments to prod in one day: decisions one at a time, a visual comparison for the one design choice (C4), two re-opens fixed and confirmed in place.
+- Next: BUG-012 photos (B-019) when the TPM is ready; revisit Workers Paid when a second group joins.

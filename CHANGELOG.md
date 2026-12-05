@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **prod-push3 deployed (2026-12-05):** round P5 C1–C4 on prod (secret items with edit and "Only you can see this item", small pop-up icon, teal item names), version `e621a3d5`, after a prod export; no migrations.
+
 - **Round P5 re-checks (TPM, 2026-12-05):** C3–C6 confirmed. C1 re-opened: off-list gifts are now **secret items** everywhere ("Add secret item for {name} (only visible to you)", "Secret item for {name}", tag "Secret item"). C2 re-opened: secret items show a lock and "Only you can see this item" on Everyone and My claims.
 
 - **Review round P5 (dev comments, 2026-12-05):** C1 "Only you will see it" under Add something not on X's list; C2 Edit for off-list gifts (`PATCH /api/offlist/:id`, giver only); C3 small gift icon in the item pop-up; C4 teal item names; C5 tester theme switch and C6 right-side Comment panel (dev tool only). Tests OFF-03, UI-39 to 41, REV-12, REV-13.
