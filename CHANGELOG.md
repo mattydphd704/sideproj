@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+- **Review round P5 (dev comments, 2026-12-05):** C1 "Only you will see it" under Add something not on X's list; C2 Edit for off-list gifts (`PATCH /api/offlist/:id`, giver only); C3 small gift icon in the item pop-up; C4 teal item names; C5 tester theme switch and C6 right-side Comment panel (dev tool only). Tests OFF-03, UI-39 to 41, REV-12, REV-13.
+
 - **prod-push2 deployed (2026-12-03):** BUG-013 and BUG-014 fixes on prod (version `4066b1c3`), after a prod export; no migrations. REL-03 waived again (PP2-1).
 
 - **Dev test group (TPM, 2026-12-03):** "Test Family (dev)" with three made-up people and 13 sample items, for re-checking BUG-013 and BUG-014; filled by `scripts/seed-dev-test.mjs` (dev only). Real data untouched (G38).

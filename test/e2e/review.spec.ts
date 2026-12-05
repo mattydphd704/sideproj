@@ -110,3 +110,42 @@ test("[REV-11] Review changes: goes to each resolved comment, points at it, and 
   await expect.poll(() => actions).toContain("/api/review/comments/r2/reopen Still reads oddly");
   await expect(page.getByRole("dialog", { name: "Review changes" })).toContainText("All reviewed");
 });
+
+test("[REV-12] C5: the tester theme switch cycles Device → Light → Dark and is remembered; C6: on a wide screen the panel sits down the right edge, beside the app", async ({ page }) => {
+  await enableTool(page);
+  await page.setViewportSize({ width: 1398, height: 749 });
+  await page.goto("/");
+  const sw = page.getByRole("button", { name: /^Theme: Device/ });
+  await expect(sw).toBeVisible();
+  await sw.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: /^Theme: Light/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(14, 23, 25)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: /^Theme: Dark/ }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
+  // The switch doesn't sit on top of the Comment button.
+  const a = (await page.getByRole("button", { name: /^Theme:/ }).boundingBox())!;
+  const b = (await page.getByRole("button", { name: "Comments" }).boundingBox())!;
+  expect(a.x + a.width).toBeLessThan(b.x);
+  // C6: panel on the right, not over the app's card.
+  await page.getByRole("button", { name: "Comments" }).click();
+  const panel = (await page.getByRole("dialog", { name: "Review comments" }).boundingBox())!;
+  const card = (await page.locator("main").first().boundingBox())!;
+  expect(panel.x + panel.width).toBeGreaterThanOrEqual(1397);
+  expect(panel.height).toBeGreaterThan(700);
+  expect(panel.x).toBeGreaterThanOrEqual(card.x + card.width - 1);
+});
+
+test("[REV-13] C6: on a phone the panel stays a bottom sheet", async ({ page }) => {
+  await enableTool(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Comments" }).click();
+  const panel = (await page.getByRole("dialog", { name: "Review comments" }).boundingBox())!;
+  expect(panel.y + panel.height).toBeGreaterThanOrEqual(843);
+  expect(panel.y).toBeGreaterThan(100);
+  await expectNoSideScroll(page);
+});

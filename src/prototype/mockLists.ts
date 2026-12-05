@@ -216,6 +216,17 @@ export function handleLists(c: Ctx, method: string, path: string, body: Record<s
     return { status: 201, body: { item: { id: it.id } } };
   }
 
+  // Dev comment C2: the giver edits an off-list gift (same rules as PATCH /api/offlist/:id).
+  if (method === "PATCH" && (m = path.match(/^\/api\/offlist\/([^/]+)$/))) {
+    const it = s.items.find((x) => x.id === decodeURIComponent(m![1]!));
+    if (!it || !it.privateFor || it.status !== "active" || meIn(it.groupId).id !== it.privateFor) throw notFound();
+    const t = title(body.title); const l = links(typeof body.link === "string" && body.link.trim() ? [body.link] : [], "exact"); const n = notes(body.notes);
+    const now = tick(s);
+    Object.assign(it, { title: t, links: l, notes: n, updatedAt: now });
+    for (const cl of s.claims) if (cl.itemId === it.id && cl.claimerId === it.privateFor) cl.seenAt = now;
+    return { status: 200, body: { item: { id: it.id } } };
+  }
+
   if (method === "DELETE" && (m = path.match(/^\/api\/tombstones\/([^/]+)$/))) {
     const n = s.notes.find((x) => x.id === decodeURIComponent(m![1]!) && !x.dismissed);
     if (!n || meIn(n.groupId).id !== n.claimerId) throw notFound();

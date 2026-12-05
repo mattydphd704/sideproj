@@ -229,10 +229,13 @@ export const COPY = {
   "C-CLM-27": "No, keep as claimed for {name}",
   "C-CLM-28": "Bought ({n})",
   "C-CLM-29": "Still to buy",
+  "C-CLM-30": "Only you will see it",
   // Off-list gifts (PR-008, TPM comment)
   "C-OFF-01": "Something not on {whose} list",
   "C-OFF-02": "{name} will not see this item on their list. Only you can see it.",
   "C-OFF-03": "Added. Only you can see it.",
+  "C-OFF-04": "Edit: not on {whose} list",
+  "C-OFF-05": "Saved. Only you can see it.",
   // Purchase details (PR-009, TPM comment)
   "C-BUY-01": "Add details",
   "C-BUY-02": "Edit details",

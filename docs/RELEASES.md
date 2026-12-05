@@ -21,6 +21,8 @@ One row per feature or change. **On dev** = built and deployed to dev. **On prod
 | M5–M12 | My list, remove/restore, Everyone, My claims, fair share, off-list gifts, freshness, server-enforced privacy | ✅ Built 2026-12-02 (migration 0006); the preview screens are gone | ✅ prod-push1 (2026-12-02) |
 | BUG-013 | Forms don't close on an outside tap; "Discard what you typed?" check | ✅ 2026-12-02 (version `494e27ef`), verified by the TPM 2026-12-03 | ✅ prod-push2 (2026-12-03) |
 | BUG-014 | Tap anywhere on someone else's item block opens its details | ✅ 2026-12-03 (version `a885713c`), verified by the TPM 2026-12-03 | ✅ prod-push2 (2026-12-03) |
+| Round P5 C1–C4 | Off-list privacy note, edit off-list gifts, small icon in the pop-up, teal item names | ✅ 2026-12-05, TPM re-check pending | next push (candidate) |
+| Round P5 C5–C6 | Comment tool: theme switch, right-side panel | ✅ 2026-12-05 | never (dev tool) |
 | M15, M16 | Set-up by the creator (code at request time, add names, share); sign out; forgotten PIN (A + B) — §7 | ✅ Built 2026-12-02 (migrations 0007, 0008) | ✅ prod-push1 (2026-12-02) |
 | Dev-only | Comment tool, preview screens and samples, joined-bypass and default PIN, admin error details | ✅ | **Never** |
 

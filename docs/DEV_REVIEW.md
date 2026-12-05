@@ -95,6 +95,8 @@ A small review tool, **only on dev**, that works the same way as the prototype's
   - **Your comment** (up to 1,000 characters);
   - **Send**.
 - Or **Comment on the whole screen** for layout and flow feedback.
+- **Theme switch (round P5, C5):** a round button just left of **Comment** cycles Device → Light → Dark for testing both modes; the choice is remembered in this browser. Dev only, like the rest of the tool.
+- **Where the panel sits (round P5, C6):** on screens 1200 px and wider, the comment panel and Review changes sit down the right edge beside the app, so the screen stays visible; on phones they're a bottom sheet.
 - **My comments:** a list of what you've sent, each with its status (*Open*, *Done: what changed*, *Won't fix: why*, *Re-check*) and a **Confirmed** button for re-checks.
 
 **What's recorded:** screen and address (with any group code replaced by `<code>`), element text, C- ID, type, scope, comment, screen size, app version, time, and who sent it (their display name in that group, if signed in). Nothing else.

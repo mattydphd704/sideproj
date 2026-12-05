@@ -270,6 +270,8 @@ One test for each cell of glossary Part D, for each viewer role.
 | REV-09 | Whole-screen comments; the re-check count and Confirmed; no sideways scroll with the panel open | G40, NFR-1 | ✅ |
 | REV-10 | No Comment button where the tool is off | G40 | ✅ |
 | REV-11 | **Review changes** walkthrough: goes to each resolved comment's screen, points at the element, shows comment and resolution; Confirmed and Still not right (re-open with a reason); says when the text is no longer on screen; "All reviewed" at the end | DR-3 | ✅ |
+| REV-12 | Round P5 C5/C6: the tester theme switch cycles Device → Light → Dark, is remembered after reload and doesn't overlap Comment; on a 1398 px screen the panel sits down the right edge beside the app | DEV_REVIEW §3 | ✅ |
+| REV-13 | Round P5 C6: on a phone the panel stays a bottom sheet, no sideways scroll | DEV_REVIEW §3 | ✅ |
 
 ### 2.10b Sections 2–4 preview screens (GRP): retired 2026-12-02 with the preview (G49). Replaced by the real tests: `test/api/lists.test.ts` and UI-25 to UI-28 below
 Placeholder screens with browser-only preview data, for TPM comments. They don't replace the planned ITM, VIS, CLM, FS, LIF and DSH tests, which come with the real build.
@@ -289,6 +291,7 @@ OFF tests are **v1** (FR-5.9, built with Section 3). BUY and PHO are **after v1*
 |---|---|---|---|
 | OFF-01 | An off-list gift is returned only to its creator: never to the person it's for, never to other members (API) | PR-008, NFR-5 | ✅ |
 | OFF-02 | Off-list gifts don't count for fair share; stopping one deletes it | PR-008, G45 | ✅ |
+| OFF-03 | Round P5 C2: only the giver edits an off-list gift's name, link and notes (`PATCH /api/offlist/:id`); the person it's for and others get 404 and never see it; same checks as adding; no group refresh; normal items can't be edited through it. Proven by breaking the giver check (test fails) | PR-008, C2 | ✅ |
 | BUY-01 *(after v1)* | Purchase details are returned only to the claimer; amount stored as smallest unit + currency (G16) | PR-009, FR-5.5 | 🟡 |
 | BUY-02 *(after v1)* | Releasing a claim removes its details, after the confirmation | PR-009, FR-5.4 | 🟡 |
 | PHO-01 *(after v1)* | A photo follows its item's visibility; location data removed; deleted with the item | PR-010, NFR-5, FR-7.2 | 🟡 |
@@ -361,6 +364,9 @@ Runs on a phone (Pixel 7) and, for tests tagged `@desktop`, also desktop Chrome,
 | UI-36 | Ask for a PIN reset from a new device; a stranger can't use the reset; the asking device creates the new PIN (§7.4 B) | §7.4, S-2 | ✅ |
 | UI-37 | BUG-013: a tap outside Add item keeps it open with everything typed; Escape or the X with something typed asks "Discard what you typed?" (Keep editing focused; Escape keeps editing); an untouched form closes without asking; Discard discards | GR-10, BUG-013 | ✅ |
 | UI-38 | BUG-014: on Everyone and My claims a tap anywhere on someone else's item block opens its details (part of UI-27); the block's own links and buttons (I'll get this, Bought, links) do only their own job; the title is still a button for keyboard users | GR-9, FR-4.4, BUG-014 | ✅ |
+| UI-39 | Round P5 C1: "Add something not on X's list" carries "Only you will see it" (in UI-28) | C1 | ✅ |
+| UI-40 | Round P5 C2/C3: the giver edits an off-list gift from its pop-up; others never see it; the pop-up's gift icon is small (≤ 48 px) (in UI-28) | C2, C3 | ✅ |
+| UI-41 | Round P5 C4: item names use the app's teal (in UI-27) | GR-9, C4 | ✅ |
 | UI-31 | Brand theme (G57) in light and dark: teal wordmark in the Fraunces font served by the app (AR-11), teal pill buttons at least 48 px tall on Home | G57, NFR-1 | ✅ |
 | UI-21 | Every dropdown uses the phone's own picker; the old sign-in address opens the same Join screen | GR-4 | ✅ |
 

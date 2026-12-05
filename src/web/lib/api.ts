@@ -82,6 +82,7 @@ export const listsApi = {
   release: (id: string) => request<{ ok: true }>("DELETE", `${i(id)}/claim`),
   setClaim: (claimId: string, b: { bought?: boolean; seenUpdate?: boolean }) => request<{ ok: true }>("PATCH", `/api/claims/${encodeURIComponent(claimId)}`, b),
   offList: (gid: string, b: { recipientId: string; title: string; link?: string; notes?: string }) => request<{ item: { id: string } }>("POST", `${g(gid)}/offlist`, b),
+  editOffList: (id: string, b: { title: string; link?: string; notes?: string }) => request<{ item: { id: string } }>("PATCH", `/api/offlist/${id}`, b),
   dismissNote: (id: string) => request<{ ok: true }>("DELETE", `/api/tombstones/${encodeURIComponent(id)}`),
 };
 export type Members = {

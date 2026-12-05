@@ -440,6 +440,29 @@ lists.post("/api/groups/:gid/offlist", async (c) => {
   return c.json({ item: { id } }, 201);
 });
 
+/**
+ * Edit an off-list gift (dev comment C2, TPM 2026-12-05): name, link and notes. Only the giver who added it
+ * (private_for_member_id) can; to anyone else, the person it's for included, it doesn't exist (404).
+ */
+lists.patch("/api/offlist/:id", async (c) => {
+  const { it, me } = await itemAndMe(c, c.req.param("id"));
+  if (!it.private_for_member_id || it.private_for_member_id !== me.memberId || it.status !== "active") throw notFound();
+  const db = c.env.DB;
+  const b = await v.jsonBody(c.req.raw);
+  const t = title(b.title);
+  const l = links(typeof b.link === "string" && b.link.trim() ? [b.link] : [], "exact");
+  const n = notes(b.notes);
+  const now = Date.now();
+  await db.batch([
+    db.prepare("UPDATE items SET title = ?, notes = ?, content_updated_at = ? WHERE id = ?").bind(t, n, now, it.id),
+    db.prepare("DELETE FROM product_links WHERE item_id = ?").bind(it.id),
+    ...l.map((u, i) => db.prepare("INSERT INTO product_links (id, item_id, position, url, created_at) VALUES (?, ?, ?, ?, ?)").bind(newId(), it.id, i + 1, u, now)),
+    // The giver is also the only claimer: keep their "Updated" badge off for their own edit.
+    db.prepare("UPDATE claims SET last_seen_item_version_at = ? WHERE item_id = ? AND claimer_member_id = ?").bind(now, it.id, me.memberId),
+  ]); // only the giver sees it: no group version bump needed
+  return c.json({ item: { id: it.id } });
+});
+
 /** Dismiss a "No longer on [Name's] list" note. */
 lists.delete("/api/tombstones/:id", async (c) => {
   const db = c.env.DB;

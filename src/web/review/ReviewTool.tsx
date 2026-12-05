@@ -3,7 +3,7 @@
 // not the product's, so it isn't in copy.ts.
 import * as React from "react";
 import { toast } from "sonner";
-import { Check, Eye, Globe, MessageSquarePlus, MousePointerClick, RotateCcw, Trash2, X } from "lucide-react";
+import { Check, Eye, Globe, MessageSquarePlus, Monitor, Moon, MousePointerClick, RotateCcw, Sun, Trash2, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
 import { reviewApi, type ReviewComment, type ReviewKind, type ReviewScope } from "../lib/api";
@@ -39,6 +39,30 @@ export function ReviewTool() {
     return () => document.body.classList.remove("review-on");
   }, [enabled]);
   return enabled ? <ReviewPanel /> : null;
+}
+
+// Dev comment C5 (TPM, 2026-12-05): testers switch light/dark here. Dev only: it lives in the review tool,
+// which never runs on prod. "Device" follows the phone or computer setting (the app's normal behaviour).
+type Theme = "device" | "light" | "dark";
+const THEME_KEY = "gl-review-theme";
+const NEXT: Record<Theme, Theme> = { device: "light", light: "dark", dark: "device" };
+function applyTheme(th: Theme) {
+  if (th === "device") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
+}
+function ThemeSwitch() {
+  const [theme, setTheme] = React.useState<Theme>(() => {
+    try { const v = localStorage.getItem(THEME_KEY); return v === "light" || v === "dark" ? v : "device"; } catch { return "device"; }
+  });
+  React.useEffect(() => { applyTheme(theme); try { localStorage.setItem(THEME_KEY, theme); } catch {} }, [theme]);
+  React.useEffect(() => () => applyTheme("device"), []);
+  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  const label = { device: "Device", light: "Light", dark: "Dark" };
+  return (
+    <Button variant="outline" className="review-theme fixed bottom-3 z-[60] size-12 rounded-full p-0 shadow-lg"
+      onClick={() => setTheme(NEXT[theme])} aria-label={`Theme: ${label[theme]}. Switch to ${label[NEXT[theme]]}`} title={`Theme: ${label[theme]}`}>
+      <Icon />
+    </Button>
+  );
 }
 
 function ReviewPanel() {
@@ -118,6 +142,7 @@ function ReviewPanel() {
         </div>
       )}
 
+      {mode === "closed" && <ThemeSwitch />}
       {mode === "closed" && (
         <Button className="review-fab fixed right-3 bottom-3 z-[60] h-12 rounded-full px-4 shadow-lg" onClick={() => { setMode("menu"); void refresh(); }}
           aria-label={recheck ? `Comments, ${recheck} to re-check` : "Comments"}>
@@ -128,7 +153,7 @@ function ReviewPanel() {
 
       {(mode === "menu" || mode === "form") && (
         <section role="dialog" aria-label="Review comments"
-          className="bg-card text-card-foreground fixed inset-x-0 bottom-0 z-[60] mx-auto flex max-h-[80vh] max-w-[440px] flex-col gap-3 overflow-y-auto rounded-t-xl border p-4 shadow-2xl">
+          className="review-panel bg-card text-card-foreground fixed inset-x-0 bottom-0 z-[60] mx-auto flex max-h-[80vh] max-w-[440px] flex-col gap-3 overflow-y-auto rounded-t-xl border p-4 shadow-2xl">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">{mode === "form" ? "New comment" : "Review comments"}</h2>
             <Button size="icon" variant="ghost" onClick={close} aria-label="Close"><X /></Button>

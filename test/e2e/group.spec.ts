@@ -230,6 +230,10 @@ test("[UI-27] Everyone: hidden items, I'll get this, fair share, someone faster,
   await expect(pop.getByRole("link", { name: "Open link · bikes.example.com" })).toBeVisible();
   await expect(pop.locator("svg.lucide-gift")).toBeVisible();
   await page.keyboard.press("Escape");
+  // C4 (UI-41): item names in the app's teal (the --primary colour), in Everyone.
+  const nameColor = await samSec.locator("li h3 span").first().evaluate((el) => getComputedStyle(el).color);
+  const primary = await page.evaluate(() => { const d = document.createElement("span"); d.style.color = "var(--primary)"; document.body.appendChild(d); const c = getComputedStyle(d).color; d.parentNode?.removeChild(d); return c; });
+  expect(nameColor).toBe(primary);
   // BUG-014 (UI-38): a tap on the empty part of a block opens it too; its buttons don't.
   const hatBlock = samSec.locator("li", { has: page.getByRole("heading", { name: "Hat" }) });
   const box = (await hatBlock.boundingBox())!;
@@ -283,6 +287,8 @@ test("[UI-28] My claims: bought grouping, Are you sure, Updated, off-list gift o
 
   // SC-36: something not on Jo's list: only Alex sees it.
   const forJo = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Jo" }) });
+  // C1 (UI-39): it says it's private before it's tapped.
+  await expect(forJo.getByRole("button", { name: "Add something not on Jo's list" })).toHaveAccessibleDescription("Only you will see it");
   await forJo.getByRole("button", { name: "Add something not on Jo's list" }).click();
   const off = page.getByRole("dialog", { name: "Something not on Jo's list" });
   await expect(off.getByText("Jo will not see this item on their list. Only you can see it.")).toBeVisible();
@@ -294,11 +300,30 @@ test("[UI-28] My claims: bought grouping, Are you sure, Updated, off-list gift o
     const all = JSON.stringify([await (await o.req.get(`/api/groups/${gid}/my-items`)).json(), await (await o.req.get(`/api/groups/${gid}/everyone`)).json(), await (await o.req.get(`/api/groups/${gid}/my-claims`)).json()]);
     expect(all, o.name).not.toContain("Concert tickets");
   }
+  // C2 (UI-40): the giver edits it from its details pop-up; C3: a small icon, no big picture box.
+  await forJo.getByRole("button", { name: "Concert tickets" }).click();
+  const det = page.getByRole("dialog", { name: "Concert tickets" });
+  await expect(det.locator("svg.lucide-gift")).toBeVisible();
+  expect((await det.locator("svg.lucide-gift").locator("..").boundingBox())!.height).toBeLessThanOrEqual(48);
+  await det.getByRole("button", { name: "Edit" }).click();
+  const ed = page.getByRole("dialog", { name: "Edit: not on Jo's list" });
+  await expect(ed.getByLabel("What is it?")).toHaveValue("Concert tickets");
+  await ed.getByLabel("What is it?").fill("Concert tickets (2)");
+  await ed.locator("#off-link").fill("https://tickets.example.com/show");
+  await ed.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved. Only you can see it.")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Concert tickets (2)" }).getByRole("link", { name: /tickets\.example\.com/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  for (const o of [jo, sam]) {
+    const all = JSON.stringify([await (await o.req.get(`/api/groups/${gid}/everyone`)).json(), await (await o.req.get(`/api/groups/${gid}/my-claims`)).json()]);
+    expect(all, o.name).not.toContain("Concert tickets");
+  }
+  // Items on someone's real list have no Edit in their pop-up.
   // Stopping an off-list gift deletes it, after "Are you sure?".
   await forJo.getByRole("button", { name: "I'm not getting this" }).click();
   await expect(page.getByText("This isn't on Jo's list, so it will be deleted.")).toBeVisible();
   await page.getByRole("alertdialog").getByRole("button", { name: "Yes, remove from my claimed list for Jo" }).click();
-  await expect(page.getByText("Concert tickets")).toHaveCount(0);
+  await expect(page.getByText(/Concert tickets/)).toHaveCount(0);
 });
 
 test("[ITM-14] Freshness: another member's change shows within 5 seconds, and at once on a tab switch (SC-37)", async ({ page, playwright }) => {

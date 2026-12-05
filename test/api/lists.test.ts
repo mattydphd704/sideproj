@@ -410,6 +410,34 @@ describe("Off-list gifts (FR-5.9)", () => {
   });
 });
 
+describe("Editing an off-list gift (dev comment C2)", () => {
+  test("[OFF-03] only the giver edits name, link and notes; the person it's for and others get 404 and never see it", async () => {
+    const f = await family("Sam", "Alex", "Jo");
+    const r = await f.Alex.c.post(`/api/groups/${f.g.id}/offlist`, { recipientId: f.Sam.id, title: "Scarf", link: "https://a.example.com/s", notes: "red" });
+    const id = r.json.item.id;
+    const versionBefore = (await db.prepare("SELECT version FROM groups WHERE id = ?").bind(f.g.id).first<{ version: number }>())!.version;
+    const e = await f.Alex.c.patch(`/api/offlist/${id}`, { title: "Wool scarf", link: "https://b.example.com/w", notes: "blue" });
+    expect(e.status, JSON.stringify(e.json)).toBe(200);
+    const alexSam = (await claims(f.Alex, f.g.id)).people.find((p: any) => p.displayName === "Sam");
+    expect(alexSam.items[0]).toMatchObject({ title: "Wool scarf", links: ["https://b.example.com/w"], notes: "blue", offList: true, updated: false });
+    // Link removed by sending none.
+    await f.Alex.c.patch(`/api/offlist/${id}`, { title: "Wool scarf", notes: "" });
+    expect((await claims(f.Alex, f.g.id)).people.find((p: any) => p.displayName === "Sam").items[0].links).toEqual([]);
+    for (const p of [f.Sam, f.Jo]) {
+      expect((await p.c.patch(`/api/offlist/${id}`, { title: "Hacked" })).status, p.name).toBe(404);
+      expect(JSON.stringify([await mine(p, f.g.id), await everyone(p, f.g.id), await claims(p, f.g.id)])).not.toContain("scarf");
+    }
+    // Nothing for the rest of the group to refresh: the group version doesn't move.
+    expect((await db.prepare("SELECT version FROM groups WHERE id = ?").bind(f.g.id).first<{ version: number }>())!.version).toBe(versionBefore);
+    // Same checks as adding.
+    const bad = await f.Alex.c.patch(`/api/offlist/${id}`, { title: "" });
+    expect(bad.status).toBe(400);
+    // A normal item can't be edited through this path, even by its owner.
+    const own = await f.Sam.c.post(`/api/groups/${f.g.id}/items`, { title: "Kettle" });
+    expect((await f.Sam.c.patch(`/api/offlist/${own.json.item.id}`, { title: "x" })).status).toBe(404);
+  });
+});
+
 describe("Access", () => {
   test("lists need the group's own cookie: other groups and strangers get 404", async () => {
     const f = await family("Sam");

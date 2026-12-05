@@ -4,7 +4,7 @@
 // appear within 5 seconds while the screen is open (a one-row "anything changed?" check, ADR-07).
 import * as React from "react";
 import { toast } from "sonner";
-import { ChevronDown, ExternalLink, Gift, ImageIcon, KeyRound, Link2, LogOut, Plus, Share2, Star, Trash2, UserPlus, Users, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Gift, ImageIcon, KeyRound, Link2, Lock, LogOut, Pencil, Plus, Share2, Star, Trash2, UserPlus, Users, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent } from "../components/ui/card";
@@ -284,7 +284,7 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
   actions?: React.ReactNode; dim?: boolean; thumb?: React.ReactNode; motionId?: string;
 }) {
   const name = (
-    <span className="text-base font-bold leading-snug break-words">
+    <span className="text-primary text-base font-bold leading-snug break-words">
       {starred && <Star className="mr-1 inline size-4 fill-[var(--brand)] align-[-2px] text-[var(--brand)]" aria-label={t("C-LIST-05")} />}{title}
     </span>
   );
@@ -731,15 +731,23 @@ function ItemDetails({ itemId }: { itemId: string }) {
   const found = ctx.tab === "claims" ? fromClaims ?? fromEveryone : fromEveryone ?? fromClaims;
   const loaded = ctx.tab === "claims" ? !!ctx.data.claims : ctx.tab === "everyone" ? !!ctx.data.everyone : true;
   const { close } = ctx;
+  const [editing, setEditing] = React.useState(false);
   React.useEffect(() => { if (loaded && !found) close(); }, [loaded, found, close]);
   if (!found) return null;
   const { it, owner } = found;
+  // Dev comment C2: the giver can change an off-list gift's name, link and notes from here.
+  if (editing && it.offList) {
+    return <OffListForm whose={owner} edit={{ id: it.id, title: it.title, link: it.links[0] ?? "", notes: it.notes ?? "" }} onClose={() => setEditing(false)} />;
+  }
   return (
     <Sheet centered title={it.title} onClose={ctx.close}>
-      <div aria-hidden="true" className="bg-surface text-primary flex h-40 w-full shrink-0 items-center justify-center rounded-md">
-        <Gift className="size-14" strokeWidth={1.5} />
+      {/* Dev comment C3: no big empty picture box; a small icon by the "whose list" line. A real picture (B-019, PR-002) gets the full-width spot. */}
+      <div className="flex items-center gap-3">
+        <div aria-hidden="true" className="bg-surface text-primary flex size-10 shrink-0 items-center justify-center rounded-md">
+          <Gift className="size-5" strokeWidth={1.75} />
+        </div>
+        <p className="text-muted-foreground text-sm">{t("C-ALL-14", { whose: possessive(owner) })}{it.starred ? ` · ★ ${t("C-LIST-05")}` : ""}</p>
       </div>
-      <p className="text-muted-foreground text-sm">{t("C-ALL-14", { whose: possessive(owner) })}{it.starred ? ` · ★ ${t("C-LIST-05")}` : ""}</p>
       {it.offList
         ? <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name: owner })}</p>
         : <p className="text-sm"><span className="font-medium">{t(it.mode === "exact" ? "C-ITEM-05" : "C-ITEM-06")}</span> · {t(it.mode === "exact" ? "C-ITEM-07" : "C-ITEM-08")}</p>}
@@ -749,6 +757,7 @@ function ItemDetails({ itemId }: { itemId: string }) {
       </div>
       <p className="text-muted-foreground text-xs">{t("C-ALL-17")}</p>
       {"state" in it && <div className="flex items-center gap-2"><ClaimLine it={it} ownerName={owner} /></div>}
+      {it.offList && <Button variant="outline" onClick={() => setEditing(true)}><Pencil />{t("C-LIST-08")}</Button>}
     </Sheet>
   );
 }
@@ -756,20 +765,24 @@ function ItemDetails({ itemId }: { itemId: string }) {
 // ---------- My claims (T-35 to T-41) ----------
 
 /** "Add something not on [Name's] list" (FR-5.9): only the giver ever sees it. */
-function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: () => void }) {
+function OffListForm({ recipientId, whose, edit, onClose }: {
+  recipientId?: string; whose?: string; edit?: { id: string; title: string; link: string; notes: string }; onClose: () => void;
+}) {
   const ctx = useG();
-  const name = nameOf(ctx, recipientId);
-  const [title, setTitle] = React.useState("");
-  const [link, setLink] = React.useState("");
-  const [notes, setNotes] = React.useState("");
+  const name = whose ?? nameOf(ctx, recipientId ?? "");
+  const [title, setTitle] = React.useState(edit?.title ?? "");
+  const [link, setLink] = React.useState(edit?.link ?? "");
+  const [notes, setNotes] = React.useState(edit?.notes ?? "");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const save = async () => {
     if (!title.trim()) { setErrors({ title: t("C-ITEM-23") }); document.getElementById("off-title")?.focus(); return; }
     setBusy(true);
     try {
-      await listsApi.offList(ctx.groupId, { recipientId, title: title.trim(), link: link.trim() || undefined, notes: notes.trim() || undefined });
-      toast(t("C-OFF-03")); onClose(); await ctx.reload();
+      const body = { title: title.trim(), link: link.trim() || undefined, notes: notes.trim() || undefined };
+      if (edit) await listsApi.editOffList(edit.id, { ...body, notes: notes.trim() });
+      else await listsApi.offList(ctx.groupId, { recipientId: recipientId ?? "", ...body });
+      toast(t(edit ? "C-OFF-05" : "C-OFF-03")); onClose(); await ctx.reload();
     } catch (e) {
       if (e instanceof ApiError && e.code === "validation" && typeof e.data.field === "string") {
         const k = e.data.field === "links" ? "link" : e.data.field === "notes" ? "notes" : "title";
@@ -778,7 +791,8 @@ function OffListForm({ recipientId, onClose }: { recipientId: string; onClose: (
     } finally { setBusy(false); }
   };
   return (
-    <Sheet centered form dirty={!!(title.trim() || link.trim() || notes.trim())} title={t("C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
+    <Sheet centered form dirty={edit ? (title !== edit.title || link !== edit.link || notes !== edit.notes) : !!(title.trim() || link.trim() || notes.trim())}
+      title={t(edit ? "C-OFF-04" : "C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
       <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name })}</p>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-title">{t("C-ITEM-03")}</Label>
@@ -883,7 +897,11 @@ function ClaimsTab() {
           <PersonSection key={person.id} id={`claims-${person.id}`} name={t("C-CLM-03", { name })}
             meta={`${t(person.items.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: person.items.length })} · ${t("C-CLM-18", { n: done.length })}`}
             footer={<>
-              <Button size="sm" variant="ghost" className="self-start" onClick={() => setOffFor(person.id)}><Plus />{t("C-CLM-22", { whose: possessive(name) })}</Button>
+              <div className="flex flex-col items-start">
+                <Button size="sm" variant="ghost" onClick={() => setOffFor(person.id)} aria-describedby={`off-hint-${person.id}`}><Plus />{t("C-CLM-22", { whose: possessive(name) })}</Button>
+                {/* Dev comment C1: say it's private before it's tapped. */}
+                <p id={`off-hint-${person.id}`} className="text-muted-foreground flex items-center gap-1 px-3 text-xs"><Lock className="size-3.5" aria-hidden />{t("C-CLM-30")}</p>
+              </div>
               {person.reminder && (
                 <p role="status" className="preview-nudge rounded-md px-3 py-1.5 text-xs">
                   <span className="font-semibold">{t("C-CLM-13")}</span> · {t("C-CLM-14", { mine: person.reminder.mine, total: person.reminder.total })}

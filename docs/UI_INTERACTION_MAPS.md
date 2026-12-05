@@ -577,7 +577,7 @@ These are added to TEST_PLAN.md when the section is approved.
 Carried over from the reviewed preview so all later sections look and behave the same.
 | Rule | What it means |
 |---|---|
-| **GR-9 Items are blocks** | Each item is its own bordered block: picture spot, **bold name** (a heading), details, then its actions in a separate strip below (P2-5). **On Everyone and My claims, a tap anywhere on the block opens the item details** (BUG-014, TPM 2026-12-03), except on the block's own links and buttons, which do only their own job. The name stays a button for keyboard and screen-reader users. My list is unchanged (its blocks have Edit). |
+| **GR-9 Items are blocks** | Each item is its own bordered block: picture spot, **bold name in teal** (a heading; teal since round P5, C4), details, then its actions in a separate strip below (P2-5). **On Everyone and My claims, a tap anywhere on the block opens the item details** (BUG-014, TPM 2026-12-03), except on the block's own links and buttons, which do only their own job. The name stays a button for keyboard and screen-reader users. My list is unchanged (its blocks have Edit). |
 | **GR-10 Pop-ups** | Forms (Add / Edit) slide up from the bottom; item details and confirmations sit in the middle (P1-2). Each has a title, Close, and Escape closes it. **Forms don't close on a tap outside them (BUG-013, TPM 2026-12-02, "lock + confirm"):** only Save, the X or Escape closes a form (Add / Edit item, off-list gift, Add people, Set a new PIN), and if anything was typed it first asks **Discard what you typed?** with **Keep editing** (focused) / **Discard** (C-SHEET-02 to 05). Read-only pop-ups (Invite, People, item details) still close on an outside tap. |
 | **GR-11 Confirm what can't be undone, or what loses something** | Remove, Delete forever, and (later) stopping a bought claim ask first, with buttons that say exactly what happens (P2-4). |
 | **GR-12 Problems** | As GR-3: field problems in red under the field when you leave it or press Save; nothing is sent until they're fixed; server problems shown under the field they're about; anything unexpected as a toast (C-ERR-SERVER). |
@@ -755,7 +755,7 @@ The item's picture, or a present-with-bow icon when there is none (P4-2); **whos
 | **Item block** | Bold name (opens the item pop-up, P2-1; no picture in the list, P4-2), link, "Describe it"; badges **Updated** (with "Got it"), **Removed by [Name]** (with its note), **Not on their list** | C-CLM-06 to 10, C-ALL-16 |
 | **Bought** | Switch; only you ever see it (FR-5.5); the item glides to/from the Bought group (reduced motion: instant) | C-CLM-04 |
 | **I'm not getting this** | Releases it. If it's **bought** or an **off-list gift**: "Are you sure?" with **Yes, remove from my claimed list for [Name]** / **No, keep as claimed for [Name]** (P2-4); off-list gifts are deleted (C-CLM-21) | C-CLM-05, 15, 19 to 21, 26, 27 |
-| **Add something not on [Name's] list** | Form: **What is it?**, **Link** (optional), **Describe it** (optional) — the same fields as items (G51); C-OFF-02 note; saved straight into your claims; only you ever see it; never counts for fair share (FR-5.9) | C-CLM-22, C-OFF-01 to 03, C-ITEM-03/04/09/13 |
+| **Add something not on [Name's] list** | Form: **What is it?**, **Link** (optional), **Describe it** (optional) — the same fields as items (G51); C-OFF-02 note; saved straight into your claims; only you ever see it; never counts for fair share (FR-5.9). **A lock and "Only you will see it" under the link say so before it's tapped (C1). Its details pop-up has Edit for the giver: name, link and notes (C2, `PATCH /api/offlist/:id`, giver only).** | C-CLM-22, C-CLM-30, C-OFF-01 to 05, C-ITEM-03/04/09/13 |
 | **Reminder** | One line at the end of the section while your claims meet G45 | C-CLM-13, 14 |
 | **Notes for deleted items** | "No longer on [Name's] list" with Dismiss (FR-7.2) | C-CLM-11, 12 |
 | **Not in the MVP** | Purchase details (B-018), photos (B-019), typing a price (B-020) | — |
@@ -985,6 +985,18 @@ Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Dec
 | P2-8 | Add item: "add a photo" from the camera roll or computer | **New candidate feature PR-010:** "Add a photo" in the add/edit form (phones offer camera or photo library; computers a file picker), with Change photo and Remove photo. The photo replaces the link picture on the item and in its pop-up. Preview: shrunk to a small JPEG and kept in the browser only. |
 | P2-9 | Purchase details: example text, not real text to delete | The link box no longer starts filled with the item's link; all boxes start empty with example text as placeholders (C-BUY-14 to 16). |
 
+## 2.0e TPM review round P5 (comments on dev, 2026-12-05): changes made
+Decisions taken one by one with the TPM on 2026-12-05. C1–C4 change the app (next prod push); C5–C6 change only the dev Comment tool (never on prod).
+| # | Comment | Change |
+|---|---|---|
+| C1 | My claims: show that "Add something not on X's list" is private before it's tapped | A lock and **"Only you will see it"** (C-CLM-30) under the link, also read out with it. |
+| C2 | Item pop-up: an off-list gift you added should be editable | The pop-up has **Edit** (C-LIST-08) for the giver: name, link and notes in the same form (title C-OFF-04, toast C-OFF-05). Server: `PATCH /api/offlist/:id`, giver only (404 for everyone else), no group refresh. Removing stays on My claims. |
+| C3 | Item pop-up: the empty picture spot takes too much room | No big box: a **40 px gift icon** beside "On X's list". A real picture (photos B-019, link pictures PR-002) gets the full-width spot. |
+| C4 | Item names should stand out more, light and dark | TPM chose **A: item names in the app's teal** (`--primary`) on My list, Everyone and My claims, same font and size (options A/B/C compared on the real screen). GR-9. |
+| C5 | Tester light/dark switch | A round switch **left of the Comment button** (dev only): Device → Light → Dark, remembered in this browser. DEV_REVIEW.md. |
+| C6 | The Comment panel covers the middle of the site | On screens 1200 px and wider, the comment panel and Review changes sit **down the right edge**, beside the app; phones keep the bottom sheet. DEV_REVIEW.md. |
+Tests: OFF-03 (server, proven by breaking the giver check), UI-39 to UI-41 (in UI-27/UI-28), REV-12, REV-13.
+
 ## 2.0d TPM review round P4 (comments on dev after the brand theme G57, 2026-12-02): changes made
 | # | Comment / request | Change |
 |---|---|---|
@@ -1150,6 +1162,7 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-CLM-20 | Confirm body (on their list) | You've marked this as bought. If you stop getting it, it goes back on {whose} list for someone else to pick. |
 | C-CLM-21 | Confirm body (off-list gift) | This isn't on {whose} list, so it will be deleted. |
 | C-CLM-22 | Last thing in each person's section (PR-008) | Add something not on {whose} list |
+| C-CLM-30 | Under C-CLM-22, with a lock icon: it's private before you tap (dev comment C1, 2026-12-05) | Only you will see it |
 | C-CLM-23 | A person you're not getting anything for yet | Nothing yet. |
 | C-CLM-26 | Confirm: yes | Yes, remove from my claimed list for {name} |
 | C-CLM-27 | Confirm: no | No, keep as claimed for {name} |
@@ -1162,6 +1175,8 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-OFF-01 | Dialog title | Something not on {whose} list |
 | C-OFF-02 | Note (TPM wording) | {name} will not see this item on their list. Only you can see it. |
 | C-OFF-03 | Toast | Added. Only you can see it. |
+| C-OFF-04 | Title of the form when the giver edits an off-list gift from its details pop-up (Edit, C-LIST-08; dev comment C2) | Edit: not on {whose} list |
+| C-OFF-05 | Toast after saving an edit | Saved. Only you can see it. |
 
 ### Purchase details (PR-009, TPM comment)
 | ID | Element | Text |
