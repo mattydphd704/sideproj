@@ -287,15 +287,18 @@ test("[UI-28] My claims: bought grouping, Are you sure, Updated, off-list gift o
 
   // SC-36: something not on Jo's list: only Alex sees it.
   const forJo = page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Jo" }) });
-  // C1 (UI-39): it says it's private before it's tapped.
-  await expect(forJo.getByRole("button", { name: "Add something not on Jo's list" })).toHaveAccessibleDescription("Only you will see it");
-  await forJo.getByRole("button", { name: "Add something not on Jo's list" }).click();
-  const off = page.getByRole("dialog", { name: "Something not on Jo's list" });
+  // C1 (UI-39): the link says it's secret before it's tapped.
+  await forJo.getByRole("button", { name: "Add secret item for Jo (only visible to you)" }).click();
+  const off = page.getByRole("dialog", { name: "Secret item for Jo" });
   await expect(off.getByText("Jo will not see this item on their list. Only you can see it.")).toBeVisible();
   await off.getByLabel("What is it?").fill("Concert tickets");
   await off.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Added. Only you can see it.")).toBeVisible();
-  await expect(forJo.getByText("Not on their list")).toBeVisible();
+  await expect(forJo.getByText("Secret item", { exact: true })).toBeVisible();
+  await expect(forJo.getByText("Only you can see this item")).toBeVisible(); // C2 re-opened (UI-40)
+  await page.getByRole("button", { name: "Everyone" }).click();
+  await expect(page.locator("[data-slot=card]", { has: page.getByRole("heading", { name: "Jo" }) }).getByText("Only you can see this item")).toBeVisible();
+  await page.getByRole("button", { name: "My claims" }).click();
   for (const o of [jo, sam]) {
     const all = JSON.stringify([await (await o.req.get(`/api/groups/${gid}/my-items`)).json(), await (await o.req.get(`/api/groups/${gid}/everyone`)).json(), await (await o.req.get(`/api/groups/${gid}/my-claims`)).json()]);
     expect(all, o.name).not.toContain("Concert tickets");
@@ -306,7 +309,7 @@ test("[UI-28] My claims: bought grouping, Are you sure, Updated, off-list gift o
   await expect(det.locator("svg.lucide-gift")).toBeVisible();
   expect((await det.locator("svg.lucide-gift").locator("..").boundingBox())!.height).toBeLessThanOrEqual(48);
   await det.getByRole("button", { name: "Edit" }).click();
-  const ed = page.getByRole("dialog", { name: "Edit: not on Jo's list" });
+  const ed = page.getByRole("dialog", { name: "Edit secret item for Jo" });
   await expect(ed.getByLabel("What is it?")).toHaveValue("Concert tickets");
   await ed.getByLabel("What is it?").fill("Concert tickets (2)");
   await ed.locator("#off-link").fill("https://tickets.example.com/show");

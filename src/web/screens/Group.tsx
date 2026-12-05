@@ -306,6 +306,11 @@ function ItemBlock({ title, onOpen, starred, badges, meta, actions, dim, thumb, 
   );
 }
 
+/** Dev comment C2 (round P5, re-opened): a secret item says so on the item itself. */
+function SecretNote() {
+  return <p className="text-muted-foreground flex items-center gap-1 text-xs"><Lock className="size-3.5" aria-hidden />{t("C-ALL-18")}</p>;
+}
+
 function Loading() {
   return <ul aria-busy="true" className="flex flex-col gap-2">{[0, 1].map((i) => <li key={i} className="bg-muted h-24 animate-pulse rounded-lg" />)}</ul>;
 }
@@ -712,7 +717,7 @@ function EveryoneTab() {
               {p.items.map((it) => (
                 <ItemBlock key={it.id} title={it.title} starred={it.starred} dim={it.state === "taken" || it.state === "removed"} onOpen={() => ctx.open("item", it.id)}
                   badges={it.offList ? <Badge variant="outline">{t("C-ALL-16")}</Badge> : undefined}
-                  meta={<>{it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}<Links links={it.links} /></>}
+                  meta={<>{it.offList && <SecretNote />}{it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}<Links links={it.links} /></>}
                   actions={<ClaimLine it={it} ownerName={p.displayName} />} />
               ))}
             </ul>
@@ -792,7 +797,7 @@ function OffListForm({ recipientId, whose, edit, onClose }: {
   };
   return (
     <Sheet centered form dirty={edit ? (title !== edit.title || link !== edit.link || notes !== edit.notes) : !!(title.trim() || link.trim() || notes.trim())}
-      title={t(edit ? "C-OFF-04" : "C-OFF-01", { whose: possessive(name) })} onClose={onClose}>
+      title={t(edit ? "C-OFF-04" : "C-OFF-01", { name })} onClose={onClose}>
       <p className="preview-nudge rounded-md p-3 text-sm">{t("C-OFF-02", { name })}</p>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="off-title">{t("C-ITEM-03")}</Label>
@@ -881,6 +886,7 @@ function ClaimsTab() {
               {it.removed && <Badge variant="outline">{t("C-CLM-09", { name })}</Badge>}
             </> : undefined}
             meta={<>
+              {it.offList && <SecretNote />}
               {it.updated && <p className="text-sm">{t("C-CLM-07", { name })} <Button size="sm" variant="ghost" onClick={() => void gotIt(it)}>{t("C-CLM-08")}</Button></p>}
               {it.removed && <p className="text-muted-foreground text-sm">{t("C-CLM-10", { name })}</p>}
               {it.notes && <p className="text-sm whitespace-pre-wrap">{it.notes}</p>}
@@ -897,11 +903,8 @@ function ClaimsTab() {
           <PersonSection key={person.id} id={`claims-${person.id}`} name={t("C-CLM-03", { name })}
             meta={`${t(person.items.length === 1 ? "C-CLM-16" : "C-CLM-17", { n: person.items.length })} · ${t("C-CLM-18", { n: done.length })}`}
             footer={<>
-              <div className="flex flex-col items-start">
-                <Button size="sm" variant="ghost" onClick={() => setOffFor(person.id)} aria-describedby={`off-hint-${person.id}`}><Plus />{t("C-CLM-22", { whose: possessive(name) })}</Button>
-                {/* Dev comment C1: say it's private before it's tapped. */}
-                <p id={`off-hint-${person.id}`} className="text-muted-foreground flex items-center gap-1 px-3 text-xs"><Lock className="size-3.5" aria-hidden />{t("C-CLM-30")}</p>
-              </div>
+              {/* Dev comment C1 (round P5, re-opened): the link itself says it's secret before it's tapped. */}
+              <Button size="sm" variant="ghost" className="h-auto min-h-9 self-start text-left whitespace-normal" onClick={() => setOffFor(person.id)}><Plus />{t("C-CLM-22", { name })}</Button>
               {person.reminder && (
                 <p role="status" className="preview-nudge rounded-md px-3 py-1.5 text-xs">
                   <span className="font-semibold">{t("C-CLM-13")}</span> · {t("C-CLM-14", { mine: person.reminder.mine, total: person.reminder.total })}

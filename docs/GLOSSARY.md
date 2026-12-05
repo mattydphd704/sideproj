@@ -425,7 +425,7 @@ The server builds each response from this table. Nothing outside a viewer's colu
 **Candidate items and claim data (in the preview; must hold in the real build):**
 | Data | Its creator sees | The person it's for | Other members |
 |---|---|---|---|
-| Off-list gift *(v1, FR-5.9)* | In that person's section of My claims and on Everyone, marked "Not on their list", with Bought and details | **Nothing**, ever | **Nothing** |
+| Off-list gift *(v1, FR-5.9)* | In that person's section of My claims and on Everyone, marked "Secret item" ("Only you can see this item"), with Bought and details | **Nothing**, ever | **Nothing** |
 | Purchase details *(after v1)* | Under the item in My claims | **Nothing** (like Purchased, FR-5.5) | **Nothing** |
 | Fair-share warning and reminder *(G45)* | The claimer only | **Nothing** (FR-6.6) | **Nothing** |
 

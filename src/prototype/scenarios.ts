@@ -498,11 +498,11 @@ export const SCENARIOS: Scenario[] = [
     setup: () => { samsList(); as("Alex").claim(idOf("Candle set")); signedInAs("Alex"); },
   },
   {
-    id: "SC-36", workflow: "Giving", title: "Something not on Jo's list", tasks: ["T-41"],
+    id: "SC-36", workflow: "Giving", title: "Secret item for Jo", tasks: ["T-41"],
     screens: ["group"], who: "Alex", arrives: "Opens My claims", browser: "Signed in as Alex", start: `/g/${GROUP_ID}/claims`,
     testData: [["What is it?", "Concert tickets"]],
-    steps: ["Under For Jo, tap \"Add something not on Jo's list\".", "Type the name and tap Save."],
-    outcome: "\"Added. Only you can see it.\" It's under For Jo marked \"Not on their list\". Jo and Sam never see it, and it doesn't count for fair share.",
+    steps: ["Under For Jo, tap \"Add secret item for Jo (only visible to you)\".", "Type the name and tap Save."],
+    outcome: "\"Added. Only you can see it.\" It's under For Jo marked \"Secret item\" with \"Only you can see this item\". Jo and Sam never see it, and it doesn't count for fair share.",
     setup: () => { samsList(); signedInAs("Alex"); },
   },
   {

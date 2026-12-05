@@ -298,13 +298,13 @@ test("[PROTO-35] SC-35 Sam removes, then deletes, an item Alex is getting", asyn
   await ph().getByRole("button", { name: "Dismiss" }).click();
   await expect(ph().getByText("No longer on Sam's list")).toHaveCount(0);
 });
-test("[PROTO-36] SC-36 Something not on Jo's list", async () => {
+test("[PROTO-36] SC-36 Secret item for Jo", async () => {
   await open("SC-36");
   const jo = ph().locator("[data-slot=card]", { has: page.getByRole("heading", { name: "For Jo" }) });
-  await jo.getByRole("button", { name: "Add something not on Jo's list" }).click();
-  await sheet("Something not on Jo's list").getByLabel("What is it?").fill("Concert tickets");
-  await sheet("Something not on Jo's list").getByRole("button", { name: "Save" }).click();
-  await see("Added. Only you can see it."); await expect(jo.getByText("Not on their list")).toBeVisible();
+  await jo.getByRole("button", { name: "Add secret item for Jo (only visible to you)" }).click();
+  await sheet("Secret item for Jo").getByLabel("What is it?").fill("Concert tickets");
+  await sheet("Secret item for Jo").getByRole("button", { name: "Save" }).click();
+  await see("Added. Only you can see it."); await expect(jo.getByText("Only you can see this item")).toBeVisible();
 });
 test("[PROTO-37] SC-37 Another member's change appears by itself", async () => {
   await open("SC-37");

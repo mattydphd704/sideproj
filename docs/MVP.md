@@ -23,7 +23,7 @@
 | M7 | **Everyone:** every person's visible items, item pop-up with clickable links, **I'll get this**, someone-was-faster | FR-4, FR-5.1, FR-5.2, NFR-2; UI_INTERACTION_MAPS §4 | ✅ Built 2026-12-02 (on dev) |
 | M8 | **My claims:** a section for every person with counts, collapse, still-to-buy then Bought (gliding move), "Are you sure?" with Yes/No, Updated / Got it, notes for deleted items | FR-5.3 to FR-5.8; UI_INTERACTION_MAPS §5 | ✅ Built 2026-12-02 (on dev) |
 | M9 | **Fair share:** warning and one-line reminder at 5+ items and 3+ / 60%+ yours | FR-6; G45 | ✅ Built 2026-12-02 (on dev) |
-| M10 | **Off-list gifts:** "Add something not on [Name's] list", only the giver sees it | FR-5.9; G48 | ✅ Built 2026-12-02 (on dev) |
+| M10 | **Off-list gifts:** "Add secret item for [Name] (only visible to you)" (was "Add something not on [Name's] list" until round P5), only the giver sees it | FR-5.9; G48 | ✅ Built 2026-12-02 (on dev) |
 | M11 | **Freshness:** own changes instant, latest on tab switch, others' changes within 5 seconds | FR-4.3; G50 | ✅ Built 2026-12-02 (on dev) |
 | M12 | **Privacy rules enforced by the server:** owners never see claims on their items; hidden items never sent; Bought and off-list gifts only to their giver | FR-3.4, FR-3.2, NFR-5; glossary Part D; success criteria 5–6 | ✅ Tested (VIS-01 to VIS-10, VIS-08 with archive) |
 | M13 | **Security and safety:** 4-digit PINs hashed with a secret key, lockout, rate limits, CSRF protection, fail-closed secrets, no personal data beyond names and items | NFR-3, NFR-4, NFR-6, NFR-7; ADR-05, ADR-17 | ✅ Built (and extended with each feature) |

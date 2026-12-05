@@ -133,7 +133,7 @@ Someone with only the group code can ask, but can't reset: the admin decides, an
 | T-38 | See that an item I claimed was changed | FR-5.7 | Occasional | "Updated" badge in "My claims" | Change reviewed; badge cleared |
 | T-39 | Deal with an item the owner deleted | FR-7.1, FR-7.2 | Rare | "Deleted by owner" or "No longer on the list" | Kept, released, or dismissed |
 | T-40 | Act on a fair-share nudge | FR-6.5 | Rare | One line at the end of a person's section in "My claims" (G45) | Some claims released |
-| T-41 | Track something not on someone's list *(v1, PR-008)* | FR-5.9 | Occasional | "My claims" → that person's section → "Add something not on [Name's] list" | Shown only to me, marked "Not on their list" |
+| T-41 | Track something not on someone's list *(v1, PR-008)* | FR-5.9 | Occasional | "My claims" → that person's section → "Add secret item for [Name] (only visible to you)" (was "Add something not on [Name's] list" until round P5) | Shown only to me, marked "Secret item" ("Only you can see this item") |
 | T-42 | Record purchase details *(after v1, B-018)* | §4a | Occasional | "My claims" → Bought → "Add details" | Link, store, order number, amount saved (only I see them) |
 | T-43 | Add a photo to my item *(after v1, B-019)* | §4a | Occasional | Add or edit item → "Add a photo" | Photo shown on the item instead of the link picture |
 

@@ -711,7 +711,7 @@ Existing planned tests ITM-01 to ITM-08 and VIS-01, VIS-02, VIS-09 (TEST_PLAN §
 | **Which items** | Only items you're allowed to see (FR-3.2): "only these people" items are invisible to everyone else, with no hint they exist (VIS-02). Current and removed items; not archived ones (Section 4) | — |
 | **Item block** | Bold name, ★, link with site name (clickable), "Describe it" text (G51); **no picture in the list** (P4-2): the picture, or a gift icon, shows in the item pop-up | C-LIST-05 |
 | **State line** | Available: **I'll get this**. Yours: **You're getting this**. Someone else's: **[Name] is getting this**, greyed. Removed by the owner: **Removed by [Name]**, greyed, can't be picked (FR-7.1) | C-ALL-03 to 06 |
-| **Your off-list gifts** | Gifts you added for this person (FR-5.9) appear in their section **for you only**, marked "Not on their list" | C-ALL-16 |
+| **Your off-list gifts** | Gifts you added for this person (FR-5.9) appear in their section **for you only**, marked **Secret item** with a lock and "Only you can see this item" | C-ALL-16, C-ALL-18 |
 | **Freshness** | Your own action shows instantly; others' within 5 s; latest on every tab switch (G50) | — |
 | **Didn't load** | C-GRP-08 with Try again | C-GRP-08, C-LIST-26 |
 
@@ -989,8 +989,8 @@ Of round P1, the TPM confirmed 4 and re-opened 4; 3 new comments were added. Dec
 Decisions taken one by one with the TPM on 2026-12-05. C1–C4 change the app (next prod push); C5–C6 change only the dev Comment tool (never on prod).
 | # | Comment | Change |
 |---|---|---|
-| C1 | My claims: show that "Add something not on X's list" is private before it's tapped | A lock and **"Only you will see it"** (C-CLM-30) under the link, also read out with it. |
-| C2 | Item pop-up: an off-list gift you added should be editable | The pop-up has **Edit** (C-LIST-08) for the giver: name, link and notes in the same form (title C-OFF-04, toast C-OFF-05). Server: `PATCH /api/offlist/:id`, giver only (404 for everyone else), no group refresh. Removing stays on My claims. |
+| C1 | My claims: show that "Add something not on X's list" is private before it's tapped | First a lock line under the link; **re-opened by the TPM:** the link now reads **"Add secret item for {name} (only visible to you)"** and the lock line is gone. The TPM chose to name the feature "secret item" everywhere: form "Secret item for {name}", edit "Edit secret item for {name}", tag "Secret item". |
+| C2 | Item pop-up: an off-list gift you added should be editable | **Re-opened ("correct; also add 'only you can see this item'"):** a lock and **"Only you can see this item"** (C-ALL-18) on the secret item's block in Everyone and My claims (TPM's choice). The pop-up has **Edit** (C-LIST-08) for the giver: name, link and notes in the same form (title C-OFF-04, toast C-OFF-05). Server: `PATCH /api/offlist/:id`, giver only (404 for everyone else), no group refresh. Removing stays on My claims. |
 | C3 | Item pop-up: the empty picture spot takes too much room | No big box: a **40 px gift icon** beside "On X's list". A real picture (photos B-019, link pictures PR-002) gets the full-width spot. |
 | C4 | Item names should stand out more, light and dark | TPM chose **A: item names in the app's teal** (`--primary`) on My list, Everyone and My claims, same font and size (options A/B/C compared on the real screen). GR-9. |
 | C5 | Tester light/dark switch | A round switch **left of the Comment button** (dev only): Device → Light → Dark, remembered in this browser. DEV_REVIEW.md. |
@@ -1134,7 +1134,8 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-ALL-12 | Someone was faster (T-34) | Someone just said they'll get this. The list has been updated. |
 | C-ALL-13 | Toast | Added to My claims |
 | C-ALL-14 | Details: whose list | On {whose} list |
-| C-ALL-16 | Badge on an off-list gift | Not on their list |
+| C-ALL-16 | Badge on an off-list gift ("secret item" since round P5) | Secret item |
+| C-ALL-18 | On a secret item's block in Everyone and My claims, with a lock (round P5, C2) | Only you can see this item |
 | C-ALL-17 | Item details: picture placeholder caption (PR-002) | Price, picture and details will come from the link once auto-fill is built. |
 
 ### My claims (T-35 to T-40)
@@ -1161,8 +1162,7 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 | C-CLM-19 | Confirm title (bought, or an off-list gift) | Are you sure? |
 | C-CLM-20 | Confirm body (on their list) | You've marked this as bought. If you stop getting it, it goes back on {whose} list for someone else to pick. |
 | C-CLM-21 | Confirm body (off-list gift) | This isn't on {whose} list, so it will be deleted. |
-| C-CLM-22 | Last thing in each person's section (PR-008) | Add something not on {whose} list |
-| C-CLM-30 | Under C-CLM-22, with a lock icon: it's private before you tap (dev comment C1, 2026-12-05) | Only you will see it |
+| C-CLM-22 | Last thing in each person's section (PR-008; reworded by the TPM in round P5, C1) | Add secret item for {name} (only visible to you) |
 | C-CLM-23 | A person you're not getting anything for yet | Nothing yet. |
 | C-CLM-26 | Confirm: yes | Yes, remove from my claimed list for {name} |
 | C-CLM-27 | Confirm: no | No, keep as claimed for {name} |
@@ -1172,10 +1172,10 @@ Uses the recommended L-labels (UI_TASK_MAP §6). Every text has a C- ID, as in S
 ### Off-list gifts (PR-008, TPM comment)
 | ID | Element | Text |
 |---|---|---|
-| C-OFF-01 | Dialog title | Something not on {whose} list |
+| C-OFF-01 | Dialog title | Secret item for {name} |
 | C-OFF-02 | Note (TPM wording) | {name} will not see this item on their list. Only you can see it. |
 | C-OFF-03 | Toast | Added. Only you can see it. |
-| C-OFF-04 | Title of the form when the giver edits an off-list gift from its details pop-up (Edit, C-LIST-08; dev comment C2) | Edit: not on {whose} list |
+| C-OFF-04 | Title of the form when the giver edits a secret item from its details pop-up (Edit, C-LIST-08; dev comment C2) | Edit secret item for {name} |
 | C-OFF-05 | Toast after saving an edit | Saved. Only you can see it. |
 
 ### Purchase details (PR-009, TPM comment)
