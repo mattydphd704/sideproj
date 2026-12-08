@@ -48,7 +48,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | ↳ Back-burner | Fine, maybe with changes; resurfaces if others make and like it. | Back-burner | `back_burner` | Agreed | R1 |
 | ↳ 86 it | Retired. | 86 it | `eighty_sixed` | Agreed | R1 |
 | **Head-to-head** | A two-recipe comparison used to place a recipe in your list. | — | `Comparison` | Agreed | R2 |
-| **Comparison question** | The question asked in a head-to-head. _Open: which one._ | e.g. "Which would you rather make tonight?" | `comparisonPrompt` | Open | R2 |
+| **Comparison question** | The question asked in a head-to-head. _Open: to be decided by testing 2–3 candidate wordings with beta users._ | e.g. "Which would you rather make tonight?" | `comparisonPrompt` | Open (beta test) | R2 |
 | **Too close to call** | Answer that records a tie. | Too close to call | `outcome: tie` | Proposed | R2, R3 |
 | **Can't compare** | Answer that skips an unfair pair and offers a more similar recipe. | Can't compare | `outcome: skipped` | Proposed | R2 |
 | **Like with like** | Head-to-heads only pair recipes in the same **category**. | — | — | Agreed | R2 |
@@ -71,7 +71,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Change** | One modification made during a Cook. | — | `Change` | Agreed | X4 |
 | **Change type** | What kind of change it was. | Swap · Skip · More · Less · Add · Method · Time/temp | `ChangeType`: `swap`, `skip`, `more`, `less`, `add`, `method`, `time_temp` | Proposed | X4 |
 | **Variation** | A Cook with small changes; still the same recipe. | — | — | Proposed | X1 |
-| **Remix** | A version whose changes are big enough to be its own named recipe. _Open: the threshold (proposal: a different main protein, a different method, or 4+ ingredient changes)._ | Remix | `RecipeVersion` where `kind: remix` | Open | X1 |
+| **Remix** | A version whose changes are big enough to be its own named recipe. _Open: the threshold will be set from real usage data. For the beta, every Cook with changes is logged as a variation and no threshold is enforced._ | Remix | `RecipeVersion` where `kind: remix` | Open (data-driven) | X1 |
 | **Goal-based change** | A swap made for health or diet reasons (lighter, vegan, low-sugar). _Open: whether it's tagged separately._ | — | `Change.goal` | Open | X1 |
 | **Top version** | The version promoted by the most popular, best-performing changes. | Top | `RecipeVersion` where `kind: top` | Agreed | X2 |
 | **Default version** | A user's saved preferred version of a recipe. | Mine / "My default version" | `defaultVersionId` (per user + recipe) | Agreed | X6 |
@@ -143,13 +143,13 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 
 ## Open items
 
-Terms that block the data model until they're decided:
+Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAUDE.md): an "unclear" answer gets examples and scenarios, not just a re-ask.
 
 - [x] **Friend model:** one-way follows, like Beli (decided 2026-12-08)
 - [ ] **Category list** for like-with-like comparisons and taste match
-- [ ] **Comparison question** wording
+- [ ] **Comparison question** wording: test candidates with beta users
 - [ ] **Middle bucket** label ("Remix it" is a placeholder)
-- [ ] **Remix threshold:** when a variation becomes a remix
+- [ ] **Remix threshold:** when a variation becomes a remix; set later from beta data, none enforced in the beta
 - [ ] **Goal-based changes:** tag separately or not
 - [ ] **Does a user's ranking attach to the recipe or to their default version?** (planning notes say the recipe)
 
@@ -159,3 +159,4 @@ Terms that block the data model until they're decided:
 | --- | --- |
 | 2026-12-08 | First draft from the feature-planning doc and review notes. |
 | 2026-12-08 | Friend model decided: one-way follows (Beli model). Added `Follow`, private accounts; visibility value `friends` → `followers` (Proposed). |
+| 2026-12-08 | Comparison question: test in beta. Remix threshold: set from data, none enforced in the beta. |
