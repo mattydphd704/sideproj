@@ -54,7 +54,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Too close to call** | Answer that records a tie. | Too close to call | `outcome: tie` | Proposed | R2, R3 |
 | **Can't compare** | Answer that skips an unfair pair and offers a more similar recipe. | Can't compare | `outcome: skipped` | Proposed | R2 |
 | **Like with like** | Head-to-heads only pair recipes in the same **category**. | — | — | Agreed | R2 |
-| **Category** | The grouping used for fair comparisons and per-category taste match. _Open: the list (meal type? cuisine?)._ | e.g. Weeknight dinner, Dessert | `category` | Open | R2, S4 |
+| **Category** | The grouping used for fair comparisons and per-category taste match. Beta: **meal type** only. Meal type + effort is backlogged. | Breakfast · Main · Side · Soup & salad · Dessert · Baking · Snack · Drink | `category`: `breakfast`, `main`, `side`, `soup_salad`, `dessert`, `baking`, `snack`, `drink` | Agreed (values Proposed) | R2, S4 |
 | **Placement** | Finding a recipe's spot in your list; at most 2–3 head-to-heads, then estimated. | — | — | Proposed | R3 |
 | **Rank later** | Skipping placement; the Cook waits in a queue. | Rank later | `placementStatus: pending` | Proposed | R3 |
 | **Rank** | A recipe's position in your list. | "#3" | `rank` | Agreed | R5 |
@@ -155,7 +155,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAUDE.md): an "unclear" answer gets examples and scenarios, not just a re-ask.
 
 - [x] **Friend model:** one-way follows, like Beli (decided 2026-12-08)
-- [ ] **Category list** for like-with-like comparisons and taste match
+- [x] **Category list:** meal type for the beta
 - [ ] **Comparison question** wording: test candidates with beta users
 - [x] **Middle bucket** label: "Try again (with tweaks)" for now; final name from beta suggestions
 - [ ] **Remix threshold:** when a variation becomes a remix; set later from beta data, none enforced in the beta
@@ -171,3 +171,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-08 | Comparison question: test in beta. Remix threshold: set from data, none enforced in the beta. |
 | 2026-12-08 | Middle bucket → `try_again` ("Try again (with tweaks)"). Added Chef's kiss and Try again lists. |
 | 2026-12-08 | Remake flow locked: Better/Same/Worse, version head-to-head, Keep/Drop, brand, reason chips. Rotation status moved to list management. Rankings attach to the recipe. |
+| 2026-12-08 | Category = meal type for the beta; meal type + effort backlogged. |

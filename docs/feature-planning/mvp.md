@@ -331,7 +331,7 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [ ] Terms marked **Open** in the [glossary](../glossary.md#open-items) (friend model, category list, comparison question, middle bucket label, remix threshold, goal-based changes, where rankings attach).
 - [x] Middle bucket: **Try again (with tweaks)** for now (R1). Final name to come from beta tester suggestions.
 - [ ] Main comparison question (R2)
-- [ ] Category list for like-with-like comparisons (R2, S4)
+- [x] Category list (R2, S4): meal type for the beta (see glossary)
 - [ ] Remix vs. variation threshold (X1): set from beta data
 - [x] Goal-based swaps: reason chips (X4)
 - [ ] The five My default version questions (X6)

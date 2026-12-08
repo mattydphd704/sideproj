@@ -63,6 +63,7 @@ _Last updated: 2026-12-08. Ideas from the feature-planning doc that are **not** 
 
 | ID | Idea | Notes |
 | --- | --- | --- |
+| R2c | **Category by meal type + effort** ("Weeknight main" vs. "Weekend project") for fairer head-to-heads | Backlog. Fixes the tacos-vs-short-ribs mood problem. Needs crowd-sourced effort data (D7), so new recipes start with none. |
 | T1 | **Templates** built from slots (grain bowl, tacos, stir-fry, pasta, sheet-pan, frittata, salad, soup, smoothie) | Backlog. Open: own object or remixable recipe? Generic or adaptive steps? Starter set or user-built? Could be detected from Cooks ("you've made 6 grain bowls"). |
 | T2 | Template options filtered by diet, allergies, dislikes, goals, pantry, household | Backlog. Diet and allergy inputs may be collected at onboarding anyway. |
 | T3 | Combo tracking and ranking ("9 of 40 combos made") | Backlog |
