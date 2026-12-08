@@ -1,6 +1,6 @@
 # Other Ideas — Future Consideration
 
-_Last updated: 2026-12-08. Ideas from the feature-planning doc that are **not** in the MVP ([`mvp.md`](./mvp.md)). IDs match the planning doc. Your notes and decisions so far are kept with each item._
+_Last updated: 2026-12-08. Ideas from the feature-planning doc that are **not** in the MVP ([`mvp.md`](./mvp.md)). IDs match the planning doc. Your notes and decisions so far are kept with each item. Terms are defined in the [glossary](../glossary.md)._
 
 ## V2 candidates
 

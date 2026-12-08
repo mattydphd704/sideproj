@@ -1,6 +1,8 @@
 # MVP Feature Plan — Social Recipe App
 
-_Last updated: 2026-12-08. Source: the "Social Recipe App — Feature Planning" doc and the notes left in it. Feature IDs (R1, X2, …) match that doc. Everything not in the MVP is in [`otherideas.md`](./otherideas.md)._
+_Last updated: 2026-12-08. Source: the "Social Recipe App — Feature Planning" doc and the notes left in it. Feature IDs (R1, X2, …) match that doc. Everything not in the MVP is in [`otherideas.md`](./otherideas.md). Terms, UI labels and code names are defined in the [glossary](../glossary.md)._
+
+**Platform (decided):** React Native + Expo, mobile first. The first build ships as **mobile web** (the Expo app in a phone browser) for a beta with invited users; iOS and Android app-store builds come after the beta.
 
 ## What the MVP has to prove
 
@@ -287,7 +289,8 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 ## Open questions blocking specs
 
 - [ ] App name
-- [ ] Stack: mobile-ready from day one (React Native + Expo, or an installable web app), or web first?
+- [x] Stack: **decided**: React Native + Expo, mobile first, mobile web beta before the app stores (see [glossary §8](../glossary.md#8-platform-and-release)).
+- [ ] Terms marked **Open** in the [glossary](../glossary.md#open-items) (friend model, category list, comparison question, middle bucket label, remix threshold, goal-based changes, where rankings attach).
 - [ ] Name of the middle bucket ([Remix it]) (R1)
 - [ ] Main comparison question (R2)
 - [ ] Category list for like-with-like comparisons (R2, S4)

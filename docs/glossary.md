@@ -1,0 +1,158 @@
+# Glossary
+
+_Last updated: 2026-12-08. The single source of truth for what we call things: in conversation, in the UI, and in code. Feature IDs (C2, R1, X6, …) point to [`feature-planning/mvp.md`](./feature-planning/mvp.md) and [`feature-planning/otherideas.md`](./feature-planning/otherideas.md)._
+
+## How to use this file
+
+- **Term** is what we say in planning. **UI label** is what users see. **Code name** is what the code uses.
+- **Status**: **Agreed** = decided · **Proposed** = a draft for us to confirm or change · **Open** = needs a decision.
+- When a term changes, update it here first, then the docs and code that reference it.
+- Every new feature doc should use these terms and link here instead of redefining them.
+
+### Naming conventions (Proposed)
+
+| Thing | Convention | Example |
+| --- | --- | --- |
+| Entities (types / models) | PascalCase, singular | `Cook`, `RecipeVersion` |
+| Fields | camelCase | `makeCount`, `cookedAt` |
+| Enum values | snake_case strings | `chefs_kiss`, `back_burner` |
+| Database tables | snake_case, plural | `cooks`, `recipe_versions` |
+| IDs | `id` field, string UUID; foreign keys as `<entity>Id` | `recipeId`, `userId` |
+| Timestamps | `<verb>At`, ISO 8601 in UTC | `createdAt`, `cookedAt` |
+
+---
+
+## 1. Core concepts
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **Recipe** | A dish with ingredients and steps. It is the unit that gets ranked; its versions and Cooks roll up into it. | Recipe | `Recipe` | Agreed | X1, X2 |
+| **Cook** | One time a user made a recipe. The unit of activity: it holds the bucket, photo, changes and notes. | Cook / "I made this" | `Cook` | Agreed | C2 |
+| **Make count** | Number of Cooks a user has logged for a recipe (all versions). | "Made 12×" | `makeCount` | Agreed | R4 |
+| **Core loop** | Cook → log → rank → share → friends react or save → a friend cooks it. | — | — | Agreed | C1 |
+| **Creator** | The user (or source) a recipe originally came from. Always credited. | "Based on …" | `creatorId`, `source` | Proposed | X2, S12 |
+| **Friend** | A user you're connected to. _Open:_ mutual friends, or one-way follows? | Friends | `Friendship` / `Follow` | Open | S1 |
+
+## 2. Rating and ranking
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **Bucket** | The one-tap verdict after a first Cook. | — | `Bucket` (enum) | Agreed | R1 |
+| ↳ Chef's kiss | Loved it. | Chef's kiss | `chefs_kiss` | Agreed | R1 |
+| ↳ Remix it | Good, but I'd change something; leads into logging changes. _Label not final._ | Remix it _(TBD)_ | `remix_it` | Open | R1 |
+| ↳ One-and-done | Didn't like it; won't make it again. | One-and-done | `one_and_done` | Agreed | R1 |
+| **Rotation status** | The prompt on a repeat Cook, replacing the bucket question. | — | `RotationStatus` (enum) | Agreed | R1 |
+| ↳ Keep in rotation | Still a regular. | Keep in rotation | `in_rotation` | Agreed | R1 |
+| ↳ Back-burner | Fine, maybe with changes; resurfaces if others make and like it. | Back-burner | `back_burner` | Agreed | R1 |
+| ↳ 86 it | Retired. | 86 it | `eighty_sixed` | Agreed | R1 |
+| **Head-to-head** | A two-recipe comparison used to place a recipe in your list. | — | `Comparison` | Agreed | R2 |
+| **Comparison question** | The question asked in a head-to-head. _Open: which one._ | e.g. "Which would you rather make tonight?" | `comparisonPrompt` | Open | R2 |
+| **Too close to call** | Answer that records a tie. | Too close to call | `outcome: tie` | Proposed | R2, R3 |
+| **Can't compare** | Answer that skips an unfair pair and offers a more similar recipe. | Can't compare | `outcome: skipped` | Proposed | R2 |
+| **Like with like** | Head-to-heads only pair recipes in the same **category**. | — | — | Agreed | R2 |
+| **Category** | The grouping used for fair comparisons and per-category taste match. _Open: the list (meal type? cuisine?)._ | e.g. Weeknight dinner, Dessert | `category` | Open | R2, S4 |
+| **Placement** | Finding a recipe's spot in your list; at most 2–3 head-to-heads, then estimated. | — | — | Proposed | R3 |
+| **Rank later** | Skipping placement; the Cook waits in a queue. | Rank later | `placementStatus: pending` | Proposed | R3 |
+| **Rank** | A recipe's position in your list. | "#3" | `rank` | Agreed | R5 |
+| **Percentile** | Rank as a share of your list. | "Top 10%" | `percentile` | Agreed | R5 |
+| **Personal score** | What you like: from buckets, head-to-heads, make count and remixes, with diminishing returns per make. Orders your list. | — (not shown as a number) | `personalScore` | Proposed | R4 |
+| **Discovery score** | For finding new recipes: your tastes plus other users' rankings. | — (not shown) | `discoveryScore` | Proposed | R4 |
+| **Title** | A fun label earned by a recipe, shown with its percentile. | e.g. "House Classic · Top 5%" | `Title` | Proposed | R5 |
+| **Comeback rate** | Share of people who cooked a recipe and made it again (all-time, shown after 5 Cooks). V2. | "92% make it again" | `comebackRate` | Agreed (V2) | R7 |
+
+## 3. Recipes, versions and remixes
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **Original** | The recipe as first imported or uploaded. | Original | `RecipeVersion` where `kind: original` | Agreed | X2 |
+| **Version** | Any saved form of a recipe: the original, a remix, or someone's default. | — | `RecipeVersion` | Proposed | X1 |
+| **Change** | One modification made during a Cook. | — | `Change` | Agreed | X4 |
+| **Change type** | What kind of change it was. | Swap · Skip · More · Less · Add · Method · Time/temp | `ChangeType`: `swap`, `skip`, `more`, `less`, `add`, `method`, `time_temp` | Proposed | X4 |
+| **Variation** | A Cook with small changes; still the same recipe. | — | — | Proposed | X1 |
+| **Remix** | A version whose changes are big enough to be its own named recipe. _Open: the threshold (proposal: a different main protein, a different method, or 4+ ingredient changes)._ | Remix | `RecipeVersion` where `kind: remix` | Open | X1 |
+| **Goal-based change** | A swap made for health or diet reasons (lighter, vegan, low-sugar). _Open: whether it's tagged separately._ | — | `Change.goal` | Open | X1 |
+| **Top version** | The version promoted by the most popular, best-performing changes. | Top | `RecipeVersion` where `kind: top` | Agreed | X2 |
+| **Default version** | A user's saved preferred version of a recipe. | Mine / "My default version" | `defaultVersionId` (per user + recipe) | Agreed | X6 |
+| **Version switch** | The Original / Top / Mine toggle on a recipe. | Original · Top · Mine | — | Agreed | X2, X3 |
+| **Swap chip** | Inline marker on an ingredient showing that alternatives exist. | "sour cream [3 swaps]" | — | Agreed | X3 |
+| **Change stat** | Share of cooks who made a given change. | "¾ cup sugar: 64% of cooks" | `changeShare` | Agreed | X3 |
+| **Change lift** | How much a change raises or lowers rankings. V2. | — | `changeLift` | Proposed (V2) | X5 |
+
+## 4. Recipe structure
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **Ingredient** | One item in a recipe: amount, unit, item, prep, group, optional flag. | — | `Ingredient` | Proposed | I5 |
+| **Ingredient group** | A sub-list within a recipe. | "For the sauce" | `group` | Proposed | I5 |
+| **Step** | One instruction, with the ingredients it uses, timers, temperature and active vs. waiting time. | Step 3 | `Step` | Proposed | I5 |
+| **Ingredient use** | An ingredient's amount used in a specific step; one ingredient can be split across steps (oil at the start and the end). | — | `StepIngredient` | Proposed | I5, D3 |
+| **Active time / total time** | Hands-on time vs. start-to-finish time. | "25 min active · 1 hr total" | `activeMinutes`, `totalMinutes` | Proposed | I5, D7 |
+| **Personal layer** | A user's own data on a recipe (changes, cook times, notes), stored on top of the shared recipe. | — | per-user tables keyed by `userId` + `recipeId` | Proposed | I5 |
+| **Notes to self** | Private notes shown before your next Cook. | Notes | `Cook.note` | Proposed | C2, X6 |
+| **Source** | Where a recipe came from (URL, Instagram, photo, text, user upload). | "From …" | `source`, `sourceType` | Proposed | I1–I4 |
+| **Import** | Turning outside content into a structured recipe, then a review step. | Import | `Import` | Proposed | I1–I5 |
+| **Meal type / cuisine** | Auto-tags added on import. | Tags | `mealType`, `cuisine` | Proposed | I5 |
+
+## 5. Display and cooking
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **Step card** | A step shown with its own ingredients and amounts. | — | — | Proposed | D1 |
+| **Cook mode** | Full-screen, one-step-at-a-time cooking view with timers and the screen kept on. | Cook mode / "Start cooking" | `CookMode` | Agreed | D5 |
+| **Summary card** | Quick facts at the top of a recipe. | — | — | Proposed | D7 |
+| **Effort** | Crowd-sourced difficulty, aggregated from users' taps when logging. | Easy · Medium · Project | `effort`: `easy`, `medium`, `project` | Proposed | D7, R7 |
+| **Dishes** | Crowd-sourced cleanup level. | Few · Some · Lots | `dishes`: `few`, `some`, `lots` | Proposed | D7 |
+
+## 6. Social
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **Feed** | Stream of friends' Cooks and activity. | Feed | `FeedItem` | Agreed | S1 |
+| **Reaction / comment** | Likes and replies on a feed item. | Like · Comment | `Reaction`, `Comment` | Proposed | S1 |
+| **Made it too** | Responding to a post with your own Cook of the same recipe. | Made it too | — | Proposed | S1 |
+| **Taste match** | % similarity between two users, computed **per category**. | "87% match · dinners" | `tasteMatch` | Agreed | S4 |
+| **Dinner Duel** | A quick head-to-head game to pick tonight's meal. | Dinner Duel | `Duel` | Agreed | S5 |
+| **Nudge** | A prompt to cook something: friends love it, it's been a while, tie-breakers. | "What to cook" | `Nudge` | Proposed | O4, O5 |
+| **Visibility** | Who can see a recipe or Cook. | Private · Friends · Public | `visibility`: `private`, `friends`, `public` | Agreed | S11 |
+| **Onboarding** | First-run flow: pick tastes, rank 10 dishes, import, find friends. | — | — | Agreed | S9 |
+
+## 7. Lists
+
+| Term | Definition | UI label | Code name | Status | Ref |
+| --- | --- | --- | --- | --- | --- |
+| **List** | A collection of recipes. | — | `List` | Agreed | O1 |
+| ↳ Made | Automatic: recipes you've cooked at least once. | Made | `kind: made` | Agreed | O1 |
+| ↳ Top | Automatic: your best recipes by rank and number of Cooks. | Top | `kind: top` | Agreed | O1 |
+| ↳ Saved | Recipes you've saved to try. | Saved | `kind: saved` | Agreed | O1 |
+| ↳ Custom list | A saved list you name. | _(user's name)_ | `kind: custom` | Agreed | O1 |
+| ↳ Group list | A custom list shared with other users who can add to it. | Group list | `kind: custom`, `members[]` | Agreed | O1 |
+
+## 8. Platform and release
+
+| Term | Definition | Status |
+| --- | --- | --- |
+| **Stack** | React Native + Expo, one codebase. | Agreed |
+| **Mobile first** | Design for phone screens first. | Agreed |
+| **Mobile web** | The first build: the Expo app running in a phone browser, for the beta. No app-store accounts or review needed. | Agreed |
+| **Beta** | Testing the mobile web build with a small group of invited users before the app stores. | Agreed |
+| **Native apps** | iOS and Android builds for the app stores; after the beta. | Agreed (later) |
+
+---
+
+## Open items
+
+Terms that block the data model until they're decided:
+
+- [ ] **Friend model:** mutual friends or one-way follows?
+- [ ] **Category list** for like-with-like comparisons and taste match
+- [ ] **Comparison question** wording
+- [ ] **Middle bucket** label ("Remix it" is a placeholder)
+- [ ] **Remix threshold:** when a variation becomes a remix
+- [ ] **Goal-based changes:** tag separately or not
+- [ ] **Does a user's ranking attach to the recipe or to their default version?** (planning notes say the recipe)
+
+## Change log
+
+| Date | Change |
+| --- | --- |
+| 2026-12-08 | First draft from the feature-planning doc and review notes. |
