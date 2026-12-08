@@ -31,7 +31,9 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Make count** | Number of Cooks a user has logged for a recipe (all versions). | "Made 12×" | `makeCount` | Agreed | R4 |
 | **Core loop** | Cook → log → rank → share → friends react or save → a friend cooks it. | — | — | Agreed | C1 |
 | **Creator** | The user (or source) a recipe originally came from. Always credited. | "Based on …" | `creatorId`, `source` | Proposed | X2, S12 |
-| **Friend** | A user you're connected to. _Open:_ mutual friends, or one-way follows? | Friends | `Friendship` / `Follow` | Open | S1 |
+| **Follow** | One-way connection, the Beli model: you follow someone and see their Cooks; they don't have to follow back. Profiles show Followers and Following counts. | Follow · Followers · Following | `Follow` (`followerId`, `followeeId`) | Agreed | S1 |
+| **Friend** | Planning shorthand for someone you follow. Not a separate object; "friends" in feature docs means the people you follow. | — | — | Agreed | S1, S2, S4 |
+| **Private account** | An account whose follows need approval (follow request). _Check against Beli's current behavior before specs._ | Request to follow | `Follow.status`: `pending`, `accepted` | Proposed | S1, S11 |
 
 ## 2. Rating and ranking
 
@@ -113,7 +115,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Taste match** | % similarity between two users, computed **per category**. | "87% match · dinners" | `tasteMatch` | Agreed | S4 |
 | **Dinner Duel** | A quick head-to-head game to pick tonight's meal. | Dinner Duel | `Duel` | Agreed | S5 |
 | **Nudge** | A prompt to cook something: friends love it, it's been a while, tie-breakers. | "What to cook" | `Nudge` | Proposed | O4, O5 |
-| **Visibility** | Who can see a recipe or Cook. | Private · Friends · Public | `visibility`: `private`, `friends`, `public` | Agreed | S11 |
+| **Visibility** | Who can see a recipe or Cook. | Private · Followers · Public | `visibility`: `private`, `followers`, `public` | Proposed (renamed from `friends` to match the follow model) | S11 |
 | **Onboarding** | First-run flow: pick tastes, rank 10 dishes, import, find friends. | — | — | Agreed | S9 |
 
 ## 7. Lists
@@ -143,7 +145,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 
 Terms that block the data model until they're decided:
 
-- [ ] **Friend model:** mutual friends or one-way follows?
+- [x] **Friend model:** one-way follows, like Beli (decided 2026-12-08)
 - [ ] **Category list** for like-with-like comparisons and taste match
 - [ ] **Comparison question** wording
 - [ ] **Middle bucket** label ("Remix it" is a placeholder)
@@ -156,3 +158,4 @@ Terms that block the data model until they're decided:
 | Date | Change |
 | --- | --- |
 | 2026-12-08 | First draft from the feature-planning doc and review notes. |
+| 2026-12-08 | Friend model decided: one-way follows (Beli model). Added `Follow`, private accounts; visibility value `friends` → `followers` (Proposed). |
