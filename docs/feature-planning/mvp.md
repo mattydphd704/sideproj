@@ -1,0 +1,298 @@
+# MVP Feature Plan — Social Recipe App
+
+_Last updated: 2026-12-08. Source: the "Social Recipe App — Feature Planning" doc and the notes left in it. Feature IDs (R1, X2, …) match that doc. Everything not in the MVP is in [`otherideas.md`](./otherideas.md)._
+
+## What the MVP has to prove
+
+A recipe app that wins on social mechanics, inspired by Beli for restaurants. People cook a recipe, log it, rank it, and share it; friends see it, save it, and cook it themselves. Recipe count is not the goal. The goal is the loop below, running end to end:
+
+**Cook → log the Cook → rank it → share to the feed → friends react or save → a friend cooks it → repeat**
+
+Logging a Cook is what everything else depends on: it records the photo, the changes you made, and the make count.
+
+## MVP features at a glance
+
+| Area | ID | Feature | Status |
+| --- | --- | --- | --- |
+| Core | C1 | Core loop (above) | New |
+| Core | C2 | The **Cook** (one time you made something) is the unit of activity | Keep |
+| Rating | R1 | Buckets after each Cook | Explore |
+| Rating | R2 | Head-to-head comparisons, simplified | Explore |
+| Rating | R3 | Placement in your ranked list | Refine |
+| Rating | R4 | Make count feeds rank, with diminishing returns | Keep |
+| Rating | R5 | Score display: rank + percentile + titles | Refine |
+| Remix | X1 | Remixes as personal versions of a recipe | Keep |
+| Remix | X2 | Top version: popular changes rise to the top layer | Keep |
+| Remix | X3 | Changes shown inline (swap chips + stats) | Refine |
+| Remix | X4 | Tap-to-log changes | Refine |
+| Remix | X6 | My default version | Keep |
+| Import | I1 | Recipe websites | Keep |
+| Import | I2 | Instagram (beta) | New |
+| Import | I3 | Photos (cookbook, screenshot, handwritten card) | New |
+| Import | I4 | Paste text and share sheet | New |
+| Import | I5 | One internal recipe format | Refine |
+| Display | D1 | Ingredients inside each step | New |
+| Display | D5 | Cook mode | New |
+| Display | D6 | Cook mode captures changes for the log | Refine |
+| Display | D7 | Summary card (crowd-sourced) | Refine |
+| Social | S1 | Feed | Keep |
+| Social | S4 | Taste match %, per category | Refine |
+| Social | S5 | Dinner Duel | Keep |
+| Social | S9 | Onboarding by ranking | Keep |
+| Social | S11 | Privacy levels | New |
+| Social | S12 | User-uploaded recipes | Keep |
+| Organize | O1 | Lists: Made, Top, Saved | Refine |
+| Organize | O4 + O5 | Social nudges and "bring it back" (combined) | Refine |
+
+---
+
+## Core
+
+### C2 — The Cook
+
+A Cook is one time you made a recipe. Recipes collect Cooks the way restaurants collect visits on Beli, and make count is simply the number of Cooks.
+
+**What a Cook records in the MVP:**
+
+| Field | Required? | Powers |
+| --- | --- | --- |
+| Recipe, or your version of it | Yes | Remix tracking (X1) |
+| Date | Automatic | Make count, "last made", bring-it-back nudges (O5) |
+| Bucket | Yes | Rating (R1) |
+| Head-to-heads | Optional, can be skipped ("rank later") | Placement (R3) |
+| Photo | Optional | Feed (S1) |
+| Changes | Optional; pre-filled from cook mode | Remixes (X4, D6) |
+| Quick ratings (effort, cleanup, leftovers) | Optional, one tap each | Summary card (D7) |
+| Notes to self | Optional | Shown before your next Cook (X6) |
+| Visibility | Defaults from settings | Privacy (S11) |
+
+---
+
+## Rating and ranking
+
+**Design principle: head-to-heads must never feel unfair or too hard.** Beli wins on simplicity, but its comparisons are often unfair (very different restaurants and cuisines) and hard to answer. That makes the resulting scores less useful. This app keeps the speed but only compares like with like, and it relies on repeat cooking as a strong signal.
+
+### R1 — Buckets
+
+After a Cook, you tap one of three buckets:
+
+| Bucket | Meaning |
+| --- | --- |
+| **Chef's kiss** | Loved it |
+| **[Remix it]** _(name TBD)_ | Good, but I'd change something. Leads straight into logging changes (X4). |
+| **One-and-done** | Didn't like it; won't make it again |
+
+**On a remake**, the question changes to a rotation prompt:
+
+| Prompt | Meaning |
+| --- | --- |
+| **Keep in rotation** | Still a regular |
+| **Back-burner** | Fine, maybe with mods. Whether it resurfaces depends on whether others make it and like it. |
+| **86 it** | Retire it |
+
+### R2 — Head-to-heads (simplified for MVP)
+
+- Use **one main comparison question** in the MVP. Which question is still undecided. Candidates: "Which would you rather make tonight?" / "Which would you rather eat again?"
+- **Compare like with like.** Only pair recipes in the same category (meal type, e.g. weeknight dinner vs. dessert), and the same cuisine where possible.
+- A **"can't compare"** button skips the pair and offers a more similar recipe.
+- **"Too close to call"** is always available.
+- The bonus-question bank and category boards are deferred (see `otherideas.md`).
+
+### R3 — Placement
+
+Keep placement short and forgiving:
+- At most **2–3 comparisons** per log, then estimate the spot.
+- You can **rank later**: the Cook waits in a "to rank" queue.
+- **Ties are fine.** Rankings are subjective, and other signals (make count, remixes, friends) separate tied recipes over time.
+
+### R4 — Make count
+
+- **More makes and remixes bump a recipe up** your ranking.
+- **Bumps have diminishing returns.** A recipe already in your rotation shouldn't climb on every single make.
+- **Two scoring tracks:**
+  1. **Personal score:** what you like, from your buckets, comparisons, make count and remixes.
+  2. **Discovery score:** for finding new recipes, using your tastes plus other users' rankings.
+
+**On a repeat Cook:** the rotation prompt (R1) replaces a full re-rank.
+
+### R5 — What a score looks like
+
+- **Your list:** rank ("#3") plus percentile ("Top 10% of your Cooks").
+- **Titles:** fun labels combined with the percentile, e.g. "House Classic · Top 5%". The MVP ships a small starter set; the full title catalogue is deferred.
+- **No tiers** (top/middle/bottom shelf).
+- **Community "make again" %:** wanted, but it needs comeback-rate data (R7, see `otherideas.md`).
+
+**Where each score shows:**
+
+| Screen | Shows |
+| --- | --- |
+| Your list / profile | Your rank, percentile, titles, make count |
+| Recipe page | Your rank if you've cooked it, plus friends' signals |
+| Feed post | The poster's bucket, and their rank or title |
+| Dinner Duel cards | Titles and make count only, to keep picks quick |
+
+---
+
+## Remixes
+
+Remixes are a central feature. The app tracks how a recipe varies from person to person, keeps each person's preferred version, and lets others see and try it.
+
+### X1 — Remixes as personal versions
+
+- **The recipe is the ranked unit.** Remixes count as Cooks and help the original recipe rank higher.
+- **Each person can save a version** with "Save as my default version" (see X6).
+- **Variations vs. new recipes:** there needs to be a clear line between small modifications (still the same recipe) and changes big enough to make a new recipe. _Proposal to confirm:_ a different main protein, a different cooking method, or 4+ ingredient changes makes a new remix; anything less is a variation.
+- **Goal-based swaps need special handling.** People will swap ingredients to make a recipe "healthier" (lighter, vegan, low-sugar), and those may rank differently for reasons other than taste. Open question: tag them separately so they don't drag down the top version?
+
+### X2 — Top version
+
+- The ingredient and step changes people make most help promote the **top layer** of the recipe for everyone else.
+- The original creator is always credited ("based on…").
+- Opening a recipe shows a **switch: Original / Top / Mine.**
+
+### X3 — Changes shown inline
+
+Viewing the original recipe is different from remaking a dish with your preferred changes. The display must make clear which one you're looking at.
+
+- **Swap chips** on ingredients, e.g. "sour cream [3 swaps]". Tap to see the alternatives.
+- **Stat highlights shown up front**, e.g. "¾ cup sugar: 64% of cooks", so people know what they need while prepping.
+- The **Original / Top / Mine switch** at the top (from X2).
+
+### X4 — Logging what you changed
+
+| Input | MVP? |
+| --- | --- |
+| Tap chips on each ingredient (Swap · Skip · More · Less) plus Add, Method, Time/temp | Yes |
+| Popular swaps in one tap ("Greek yogurt for sour cream, 41%") | Yes |
+| Captured in cook mode (D6) | Yes, optional, so the screen isn't too busy |
+| "Your usual": changes you always make, pre-applied | Yes, via your default version (X6) |
+| Free-text parsing | No |
+| Voice | Not MVP |
+
+### X6 — My default version
+
+Your saved version of a recipe. It is shown before you cook the recipe again, along with your notes to self. For example: "With thighs: Chef's kiss (3 Cooks). With breasts: One-and-done (1 Cook). Note: less salt."
+
+**Open questions** (also asked in the doc's comment thread):
+1. Is the default set only when you tap save, or can the app suggest one ("your thighs version ranked higher — make it your default?")?
+2. When you open a recipe you have a default for, does your default show first, or the top version with your changes inline?
+3. Should goal-based ("healthier") swaps be tagged separately?
+4. Confirm the variation vs. new-remix threshold (X1).
+5. For remixes, does frequency (making it often) outweigh head-to-head wins, or the reverse?
+
+---
+
+## Import
+
+Import is arguably the most important feature, and the cold-start fix: nobody will hand-type 30 recipes.
+
+| ID | Route | MVP scope |
+| --- | --- | --- |
+| I1 | Recipe websites | Paste or share a link. Read the structured recipe data (schema.org), with AI parsing as a fallback that strips the blog filler. Then a review screen. |
+| I2 | Instagram | **Beta.** Caption plus video transcript, with amounts marked "estimated" for the user to confirm. TikTok and YouTube later. |
+| I3 | Photos | Cookbook page, screenshot, handwritten family card. Keep the original image of handwritten cards. |
+| I4 | Paste text, share sheet | Yes. Voice dictation, browser extension, email forward and bulk import are later. |
+
+### I5 — One internal recipe format (needs a brainstorm)
+
+Every import becomes the same structure. This structure is what makes step cards, cook mode and remix tracking possible. Two goals:
+1. **Easy to follow:** each step knows the ingredients and amounts it uses.
+2. **Easy to track changes:** e.g. *my* cook time, *my* ingredient swaps.
+
+| Level | Fields |
+| --- | --- |
+| Ingredient | Amount, unit, item, prep ("diced"), group ("for the sauce"), optional flag, known swaps |
+| Step | Text, the ingredients it uses **with the split amount** (e.g. oil used twice: 1 tbsp at the start, 1 tbsp at the end), timers, temperature, active vs. waiting time |
+| Recipe | Yield, active and total time, cuisine, meal type, diet tags, source and credit |
+| Personal layer | Your changes, your cook times, your notes: stored per user, on top of the recipe |
+
+Auto-tag cuisine, meal type and main protein on import. These tags drive like-with-like comparisons (R2) and taste match (S4).
+
+---
+
+## Display and cook mode
+
+### D1 — Ingredients inside each step
+
+Each step shows exactly what it needs, with no scrolling back up to the ingredient list:
+
+> **Step 3 · Build the sauce**
+> 2 tbsp butter · 3 cloves garlic, minced · ½ cup cream
+> Melt the butter over medium heat. Add the garlic and cook 1 minute, then stir in the cream. [Timer: 1 min]
+
+### D5 — Cook mode
+
+- One step per screen, with big text and a progress bar.
+- The screen stays on.
+- Timers are taken from the step text, and several can run at once.
+- Amounts scale to the chosen servings.
+- Swap toggles let you change an ingredient mid-cook.
+
+### D6 — Cook mode captures changes
+
+Changes can be captured **in real time with chips or cards** while cooking, or **at the end**. Capture is optional, so cook mode stays clean. Finishing opens the Cook log with your changes pre-filled.
+
+### D7 — Summary card
+
+Keep it simple: a couple of options for each field, crowd-sourced from quick taps when people log a Cook. For example, effort becomes an aggregate of how users rated it, rather than an author's guess.
+
+| Field | Options |
+| --- | --- |
+| Time | Active / total |
+| Effort | Easy · Medium · Project (aggregate of users' taps) |
+| Dishes to wash | Few · Some · Lots |
+| Friends | "Made by Sam and Alex" |
+
+---
+
+## Social
+
+| ID | Feature | MVP scope |
+| --- | --- | --- |
+| S1 | Feed | Friends' Cooks with photo, bucket, rank or title and changes. Like, comment, save, "made it too". |
+| S4 | Taste match % | Computed **per category** (e.g. dessert vs. dinner), since tastes differ by category. Used to suggest recipes. |
+| S5 | Dinner Duel | Quick head-to-head to pick tonight's meal, drawn from Saved, your Top list and friends' recent Cooks. The winner opens in cook mode. |
+| S9 | Onboarding | Pick cuisines and diet needs, rank 10 dishes you've made, import a few recipes, find friends. Goal: a non-empty profile and feed in the first session. |
+| S11 | Privacy | Private, friends or public, per recipe and per Cook. Family recipes can stay private. |
+| S12 | User-uploaded recipes | Anyone can publish a recipe for others to cook, rank and remix, with credit carried through remixes. |
+
+---
+
+## Organizing
+
+### O1 — Lists
+
+**MVP default lists:**
+
+| List | How recipes get there |
+| --- | --- |
+| **Made** | Automatically, on your first Cook |
+| **Top** | Automatically, from your rank and number of Cooks |
+| **Saved** | You save recipes from the feed, a rec or an import |
+
+You can also make **custom saved lists** and share them with other users as **group lists**.
+
+### O4 + O5 — Social nudges and "bring it back" (combined)
+
+This is the social-engineering piece. Ranked nudges that get people to try something:
+- **Friends love it, you haven't tried it.**
+- **It's been a while:** a high-ranked recipe you haven't made lately.
+- **Tie-breakers from friend disagreements:** when two of your recipes tie, friends' rankings separate them.
+- Hidden gems (high make-again rate, few Cooks) once there's enough data.
+
+Delivered as a "What to cook" section and inside Dinner Duel. Push notifications (S7) come later.
+
+---
+
+## Open questions blocking specs
+
+- [ ] App name
+- [ ] Stack: mobile-ready from day one (React Native + Expo, or an installable web app), or web first?
+- [ ] Name of the middle bucket ([Remix it]) (R1)
+- [ ] Main comparison question (R2)
+- [ ] Category list for like-with-like comparisons (R2, S4)
+- [ ] Remix vs. variation threshold; how goal-based swaps are handled (X1)
+- [ ] The five My default version questions (X6)
+- [ ] AI parsing for import from day one, and its cost (I1)
+- [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)
+- [ ] Which recipe view opens by default: classic or step cards (D1)
