@@ -41,7 +41,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | --- | --- | --- | --- | --- | --- |
 | **Bucket** | The one-tap verdict after a first Cook. | — | `Bucket` (enum) | Agreed | R1 |
 | ↳ Chef's kiss | Loved it. | Chef's kiss | `chefs_kiss` | Agreed | R1 |
-| ↳ Remix it | Good, but I'd change something; leads into logging changes. _Label not final._ | Remix it _(TBD)_ | `remix_it` | Open | R1 |
+| ↳ Try again | Good, not great; worth cooking again with changes. Optional change chips; adds the recipe to the Try again list. The entry point to Remix. _Working name; beta testers will suggest the final one._ | Try again (with tweaks) | `try_again` | Proposed | R1, O1 |
 | ↳ One-and-done | Didn't like it; won't make it again. | One-and-done | `one_and_done` | Agreed | R1 |
 | **Rotation status** | The prompt on a repeat Cook, replacing the bucket question. | — | `RotationStatus` (enum) | Agreed | R1 |
 | ↳ Keep in rotation | Still a regular. | Keep in rotation | `in_rotation` | Agreed | R1 |
@@ -126,6 +126,8 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | ↳ Made | Automatic: recipes you've cooked at least once. | Made | `kind: made` | Agreed | O1 |
 | ↳ Top | Automatic: your best recipes by rank and number of Cooks. | Top | `kind: top` | Agreed | O1 |
 | ↳ Saved | Recipes you've saved to try. | Saved | `kind: saved` | Agreed | O1 |
+| ↳ Chef's kiss list | Automatic: recipes you rated Chef's kiss. | Chef's kiss | `kind: chefs_kiss` | Proposed | O1, R1 |
+| ↳ Try again list | Automatic: recipes you rated Try again; recommended back to you to cook again. Leaves when a later Cook is Chef's kiss or 86'd. | Try again _(working name)_ | `kind: try_again` | Proposed | O1, R1, X6 |
 | ↳ Custom list | A saved list you name. | _(user's name)_ | `kind: custom` | Agreed | O1 |
 | ↳ Group list | A custom list shared with other users who can add to it. | Group list | `kind: custom`, `members[]` | Agreed | O1 |
 
@@ -148,7 +150,7 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 - [x] **Friend model:** one-way follows, like Beli (decided 2026-12-08)
 - [ ] **Category list** for like-with-like comparisons and taste match
 - [ ] **Comparison question** wording: test candidates with beta users
-- [ ] **Middle bucket** label ("Remix it" is a placeholder)
+- [x] **Middle bucket** label: "Try again (with tweaks)" for now; final name from beta suggestions
 - [ ] **Remix threshold:** when a variation becomes a remix; set later from beta data, none enforced in the beta
 - [ ] **Goal-based changes:** tag separately or not
 - [ ] **Does a user's ranking attach to the recipe or to their default version?** (planning notes say the recipe)
@@ -160,3 +162,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-08 | First draft from the feature-planning doc and review notes. |
 | 2026-12-08 | Friend model decided: one-way follows (Beli model). Added `Follow`, private accounts; visibility value `friends` → `followers` (Proposed). |
 | 2026-12-08 | Comparison question: test in beta. Remix threshold: set from data, none enforced in the beta. |
+| 2026-12-08 | Middle bucket → `try_again` ("Try again (with tweaks)"). Added Chef's kiss and Try again lists. |

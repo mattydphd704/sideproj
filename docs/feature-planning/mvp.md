@@ -81,7 +81,7 @@ After a Cook, you tap one of three buckets:
 | Bucket | Meaning |
 | --- | --- |
 | **Chef's kiss** | Loved it |
-| **[Remix it]** _(name TBD)_ | Good, but I'd change something. Leads straight into logging changes (X4). |
+| **Try again (with tweaks)** _(working name)_ | Good, but not there yet. Optional chips for what you'd change (X4). The recipe goes to your **Try again** list. |
 | **One-and-done** | Didn't like it; won't make it again |
 
 **On a remake**, the question changes to a rotation prompt:
@@ -91,6 +91,15 @@ After a Cook, you tap one of three buckets:
 | **Keep in rotation** | Still a regular |
 | **Back-burner** | Fine, maybe with mods. Whether it resurfaces depends on whether others make it and like it. |
 | **86 it** | Retire it |
+
+> [!TIP]
+> **Highlight: Try again → Remix** _(working name; beta testers will suggest names)_
+>
+> **What it does:** every recipe you rate *Try again (with tweaks)* goes to a **Try again** list. The app recommends recipes from it to cook again, with the tweaks you noted and popular tweaks from other cooks shown inline (X3).
+>
+> **Goal:** this is how users first meet **Remix**. "Good, not great" becomes a reason to cook a dish again and make it your own, not a dead end. When a tweaked Cook is rated Chef's kiss, that version becomes your default (X6) and the recipe moves to your Chef's kiss list.
+>
+> **Beta:** shown as an in-app highlight card that asks testers what to call it. See [Beta UX tests](#beta-ux-tests).
 
 ### R2 — Head-to-heads (simplified for MVP)
 
@@ -271,6 +280,8 @@ Keep it simple: a couple of options for each field, crowd-sourced from quick tap
 | **Made** | Automatically, on your first Cook |
 | **Top** | Automatically, from your rank and number of Cooks |
 | **Saved** | You save recipes from the feed, a rec or an import |
+| **Chef's kiss** | Automatically, when you rate a Cook Chef's kiss |
+| **Try again** _(working name)_ | Automatically, when you rate a Cook *Try again (with tweaks)*. Recommended back to you to cook again; the entry point to Remix (see the R1 highlight). Leaves the list when a later Cook is Chef's kiss or 86'd. |
 
 You can also make **custom saved lists** and share them with other users as **group lists**.
 
@@ -291,7 +302,7 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [ ] App name
 - [x] Stack: **decided**: React Native + Expo, mobile first, mobile web beta before the app stores (see [glossary §8](../glossary.md#8-platform-and-release)).
 - [ ] Terms marked **Open** in the [glossary](../glossary.md#open-items) (friend model, category list, comparison question, middle bucket label, remix threshold, goal-based changes, where rankings attach).
-- [ ] Name of the middle bucket ([Remix it]) (R1)
+- [x] Middle bucket: **Try again (with tweaks)** for now (R1). Final name to come from beta tester suggestions.
 - [ ] Main comparison question (R2)
 - [ ] Category list for like-with-like comparisons (R2, S4)
 - [ ] Remix vs. variation threshold; how goal-based swaps are handled (X1)
@@ -299,3 +310,20 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [ ] AI parsing for import from day one, and its cost (I1)
 - [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)
 - [ ] Which recipe view opens by default: classic or step cards (D1)
+
+---
+
+## Beta UX tests
+
+Things to test with the beta group (later, once the core loop works):
+
+| Test | What we learn | How |
+| --- | --- | --- |
+| **Try again / Remix naming** | What to call the middle bucket and its list, and whether testers understand that it leads to remixing | An in-app highlight card (below), plus usage: how often Try again recipes are cooked again |
+| Comparison question wording | Which head-to-head question feels fair and fast | Split testers across 2–3 wordings (see glossary) |
+
+**Highlight card draft** (shown the first time someone rates a Cook *Try again*):
+
+> **New: your Try again list** 🔁
+> Recipes that were good-not-great land here. We'll remind you to cook them again, with your tweaks and other cooks' favorite tweaks, until one becomes a Chef's kiss.
+> **What would you call this?** [ suggestion box ] · [ Send ]
