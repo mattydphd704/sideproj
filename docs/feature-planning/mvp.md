@@ -84,13 +84,21 @@ After a Cook, you tap one of three buckets:
 | **Try again (with tweaks)** _(working name)_ | Good, but not there yet. Optional chips for what you'd change (X4). The recipe goes to your **Try again** list. |
 | **One-and-done** | Didn't like it; won't make it again |
 
-**On a remake**, the question changes to a rotation prompt:
+**On a remake**, the question is **"Compared to last time?" Better / Same / Worse** (decided 2026-12-08):
 
-| Prompt | Meaning |
-| --- | --- |
-| **Keep in rotation** | Still a regular |
-| **Back-burner** | Fine, maybe with mods. Whether it resurfaces depends on whether others make it and like it. |
-| **86 it** | Retire it |
+| Was | Remake | Result |
+| --- | --- | --- |
+| Chef's kiss | Better | Stays Chef's kiss; moves up your list |
+| Chef's kiss | Same | Stays; make-count bump applies |
+| Chef's kiss | Worse | Stays Chef's kiss; moves down a little. Smaller dip if you dropped this Cook's changes, since the changes were the problem. |
+| Try again | Better | "Chef's kiss now?" Yes / Not yet. Yes moves it to the Chef's kiss list. |
+| Try again | Same | Stays Try again |
+| Try again | Worse | Stays Try again; asks "86 it?" |
+| One-and-done | Better | Moves to Try again |
+
+**Version head-to-head:** only when this Cook differs from a version you've made before: *"Which did you like better: the original or this version?"* (or your previous default). The winner becomes your default version (X6); a tie keeps the current one.
+
+**Rotation status** (Keep in rotation / Back-burner / 86 it) is **not** asked after a Cook. It's set when you manage your lists and recommended recipes, in a separate view (O1).
 
 > [!TIP]
 > **Highlight: Try again → Remix** _(working name; beta testers will suggest names)_
@@ -177,17 +185,34 @@ Viewing the original recipe is different from remaking a dish with your preferre
 | Popular swaps in one tap ("Greek yogurt for sour cream, 41%") | Yes |
 | Captured in cook mode (D6) | Yes, optional, so the screen isn't too busy |
 | "Your usual": changes you always make, pre-applied | Yes, via your default version (X6) |
+| Brand: optional field on an ingredient ("Rao's") | Yes |
+| Free text: only in the optional note | Yes |
 | Free-text parsing | No |
 | Voice | Not MVP |
+
+**Flow (decided 2026-12-08):**
+1. **Capture:** tap an ingredient → Swap / More / Less / Skip, or + Add. Swaps get a type-ahead box with popular suggestions. In cook mode this is one tap with no questions (D6).
+2. **Keep or drop:** at the end, each change shows **Keep ✓ / Drop ✗**. Kept changes go into your default version. Dropped ones are recorded as *tried, not recommended*. This handles "tried some mods but wouldn't keep them all".
+3. **Why (optional, once per Cook):** *"What were these changes for?"* Pick reason chips; tag a single change differently only if you want. Nobody has to give a reason per change.
+4. **Rate:** bucket on a first Cook; Better / Same / Worse on a remake (R1).
+5. If you cook your default version unchanged, there's nothing to log.
+
+**Reason chips:** grouped by what they tell us about whether a change makes the recipe better. The goal is to optimize each recipe, not just track personal preferences.
+
+| Group | Chips | How it's used |
+| --- | --- | --- |
+| **To improve it** | Better flavor · Better texture · Fixed a problem | Counts toward optimizing: do Cooks with this change rate higher? Winners rise toward the top version (X2). |
+| **Out of necessity** | What I had · Faster / easier · Budget | "Did it still work?": did the rating hold up? Builds a safe-swaps list; doesn't push the top version. |
+| **For a diet** | Vegan · Vegetarian · Gluten-free · Dairy-free · Lighter | Builds labeled versions ("vegan version"). Compared only with Cooks of the same version. |
 
 ### X6 — My default version
 
 Your saved version of a recipe. It is shown before you cook the recipe again, along with your notes to self. For example: "With thighs: Chef's kiss (3 Cooks). With breasts: One-and-done (1 Cook). Note: less salt."
 
 **Open questions** (also asked in the doc's comment thread):
-1. Is the default set only when you tap save, or can the app suggest one ("your thighs version ranked higher — make it your default?")?
+1. ~~Set by tap only, or suggested?~~ **Answered:** set automatically by the version head-to-head on a remake (R1) and by Keep/Drop on changes (X4). You can still save one by hand.
 2. When you open a recipe you have a default for, does your default show first, or the top version with your changes inline?
-3. Should goal-based ("healthier") swaps be tagged separately?
+3. ~~Tag goal-based swaps separately?~~ **Answered:** yes, via the optional reason chips (X4).
 4. Confirm the variation vs. new-remix threshold (X1).
 5. For remixes, does frequency (making it often) outweigh head-to-head wins, or the reverse?
 
@@ -241,7 +266,7 @@ Each step shows exactly what it needs, with no scrolling back up to the ingredie
 
 ### D6 — Cook mode captures changes
 
-Changes can be captured **in real time with chips or cards** while cooking, or **at the end**. Capture is optional, so cook mode stays clean. Finishing opens the Cook log with your changes pre-filled.
+Changes can be captured **in real time with chips or cards** while cooking, or **at the end**. Capture is optional, so cook mode stays clean: one tap, no reasons asked. Finishing opens the Cook log with your changes pre-filled, where you mark Keep/Drop, add an optional reason and rate (X4).
 
 ### D7 — Summary card
 
@@ -283,6 +308,8 @@ Keep it simple: a couple of options for each field, crowd-sourced from quick tap
 | **Chef's kiss** | Automatically, when you rate a Cook Chef's kiss |
 | **Try again** _(working name)_ | Automatically, when you rate a Cook *Try again (with tweaks)*. Recommended back to you to cook again; the entry point to Remix (see the R1 highlight). Leaves the list when a later Cook is Chef's kiss or 86'd. |
 
+**Managing your lists** is a separate view where you set each recipe's **rotation status**: Keep in rotation / Back-burner / 86 it. It controls what gets recommended to you. It isn't asked after a Cook.
+
 You can also make **custom saved lists** and share them with other users as **group lists**.
 
 ### O4 + O5 — Social nudges and "bring it back" (combined)
@@ -305,7 +332,8 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [x] Middle bucket: **Try again (with tweaks)** for now (R1). Final name to come from beta tester suggestions.
 - [ ] Main comparison question (R2)
 - [ ] Category list for like-with-like comparisons (R2, S4)
-- [ ] Remix vs. variation threshold; how goal-based swaps are handled (X1)
+- [ ] Remix vs. variation threshold (X1): set from beta data
+- [x] Goal-based swaps: reason chips (X4)
 - [ ] The five My default version questions (X6)
 - [ ] AI parsing for import from day one, and its cost (I1)
 - [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)

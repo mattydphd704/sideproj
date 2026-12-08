@@ -43,10 +43,12 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | ↳ Chef's kiss | Loved it. | Chef's kiss | `chefs_kiss` | Agreed | R1 |
 | ↳ Try again | Good, not great; worth cooking again with changes. Optional change chips; adds the recipe to the Try again list. The entry point to Remix. _Working name; beta testers will suggest the final one._ | Try again (with tweaks) | `try_again` | Proposed | R1, O1 |
 | ↳ One-and-done | Didn't like it; won't make it again. | One-and-done | `one_and_done` | Agreed | R1 |
-| **Rotation status** | The prompt on a repeat Cook, replacing the bucket question. | — | `RotationStatus` (enum) | Agreed | R1 |
-| ↳ Keep in rotation | Still a regular. | Keep in rotation | `in_rotation` | Agreed | R1 |
-| ↳ Back-burner | Fine, maybe with changes; resurfaces if others make and like it. | Back-burner | `back_burner` | Agreed | R1 |
-| ↳ 86 it | Retired. | 86 it | `eighty_sixed` | Agreed | R1 |
+| **Remake rating** | The question on a repeat Cook: "Compared to last time?" Moves the recipe within or between buckets (see R1 table). | Better · Same · Worse | `RemakeRating`: `better`, `same`, `worse` | Agreed | R1 |
+| **Version head-to-head** | On a remake that differs from a version you've made: "Which did you like better: the original or this version?" The winner becomes your default version. | — | `Comparison` with `kind: version` | Agreed | R1, X6 |
+| **Rotation status** | Set in the list-management view, not after a Cook. Controls what's recommended to you. | — | `RotationStatus` (enum) | Agreed | O1, O4 |
+| ↳ Keep in rotation | Still a regular. | Keep in rotation | `in_rotation` | Agreed | O1 |
+| ↳ Back-burner | Paused; resurfaces if others make and like it. | Back-burner | `back_burner` | Agreed | O1 |
+| ↳ 86 it | Retired. Also offered after a Worse remake of a Try again recipe. | 86 it | `eighty_sixed` | Agreed | O1, R1 |
 | **Head-to-head** | A two-recipe comparison used to place a recipe in your list. | — | `Comparison` | Agreed | R2 |
 | **Comparison question** | The question asked in a head-to-head. _Open: to be decided by testing 2–3 candidate wordings with beta users._ | e.g. "Which would you rather make tonight?" | `comparisonPrompt` | Open (beta test) | R2 |
 | **Too close to call** | Answer that records a tie. | Too close to call | `outcome: tie` | Proposed | R2, R3 |
@@ -69,10 +71,15 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Original** | The recipe as first imported or uploaded. | Original | `RecipeVersion` where `kind: original` | Agreed | X2 |
 | **Version** | Any saved form of a recipe: the original, a remix, or someone's default. | — | `RecipeVersion` | Proposed | X1 |
 | **Change** | One modification made during a Cook. | — | `Change` | Agreed | X4 |
+| **Keep / Drop** | Per change, at the end of a Cook. Kept changes go into your default version; dropped ones are recorded as tried, not recommended. | Keep ✓ · Drop ✗ | `Change.kept` (boolean) | Agreed | X4 |
+| **Brand** | Optional brand on an ingredient or a swap. | Brand | `brand` | Agreed | X4 |
 | **Change type** | What kind of change it was. | Swap · Skip · More · Less · Add · Method · Time/temp | `ChangeType`: `swap`, `skip`, `more`, `less`, `add`, `method`, `time_temp` | Proposed | X4 |
 | **Variation** | A Cook with small changes; still the same recipe. | — | — | Proposed | X1 |
 | **Remix** | A version whose changes are big enough to be its own named recipe. _Open: the threshold will be set from real usage data. For the beta, every Cook with changes is logged as a variation and no threshold is enforced._ | Remix | `RecipeVersion` where `kind: remix` | Open (data-driven) | X1 |
-| **Goal-based change** | A swap made for health or diet reasons (lighter, vegan, low-sugar). _Open: whether it's tagged separately._ | — | `Change.goal` | Open | X1 |
+| **Change reason** | Optional, asked once per Cook ("What were these changes for?"); can be set per change. | Reason chips | `Change.reason` | Agreed | X4 |
+| ↳ To improve it | Counts toward optimizing the recipe. | Better flavor · Better texture · Fixed a problem | `better_flavor`, `better_texture`, `fixed_problem` (group `improve`) | Proposed | X4, X2, X5 |
+| ↳ Out of necessity | Measures whether the rating held up; builds safe swaps. | What I had · Faster / easier · Budget | `what_i_had`, `faster_easier`, `budget` (group `necessity`) | Proposed | X4 |
+| ↳ For a diet | Builds labeled versions, compared only within that version. | Vegan · Vegetarian · Gluten-free · Dairy-free · Lighter | `vegan`, `vegetarian`, `gluten_free`, `dairy_free`, `lighter` (group `diet`) | Proposed | X4, X1 |
 | **Top version** | The version promoted by the most popular, best-performing changes. | Top | `RecipeVersion` where `kind: top` | Agreed | X2 |
 | **Default version** | A user's saved preferred version of a recipe. | Mine / "My default version" | `defaultVersionId` (per user + recipe) | Agreed | X6 |
 | **Version switch** | The Original / Top / Mine toggle on a recipe. | Original · Top · Mine | — | Agreed | X2, X3 |
@@ -152,8 +159,8 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 - [ ] **Comparison question** wording: test candidates with beta users
 - [x] **Middle bucket** label: "Try again (with tweaks)" for now; final name from beta suggestions
 - [ ] **Remix threshold:** when a variation becomes a remix; set later from beta data, none enforced in the beta
-- [ ] **Goal-based changes:** tag separately or not
-- [ ] **Does a user's ranking attach to the recipe or to their default version?** (planning notes say the recipe)
+- [x] **Goal-based changes:** optional reason chips, once per Cook
+- [x] **Where a ranking attaches:** the recipe. Your default version is set by the version head-to-head and Keep/Drop.
 
 ## Change log
 
@@ -163,3 +170,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-08 | Friend model decided: one-way follows (Beli model). Added `Follow`, private accounts; visibility value `friends` → `followers` (Proposed). |
 | 2026-12-08 | Comparison question: test in beta. Remix threshold: set from data, none enforced in the beta. |
 | 2026-12-08 | Middle bucket → `try_again` ("Try again (with tweaks)"). Added Chef's kiss and Try again lists. |
+| 2026-12-08 | Remake flow locked: Better/Same/Worse, version head-to-head, Keep/Drop, brand, reason chips. Rotation status moved to list management. Rankings attach to the recipe. |
