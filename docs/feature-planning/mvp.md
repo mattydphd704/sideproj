@@ -211,7 +211,7 @@ Your saved version of a recipe. It is shown before you cook the recipe again, al
 
 **Open questions** (also asked in the doc's comment thread):
 1. ~~Set by tap only, or suggested?~~ **Answered:** set automatically by the version head-to-head on a remake (R1) and by Keep/Drop on changes (X4). You can still save one by hand.
-2. When you open a recipe you have a default for, does your default show first, or the top version with your changes inline?
+2. ~~Default first, or top version with your changes inline?~~ **Answered:** your default version opens first. A **new tweaks badge** ("3 new popular tweaks") links to the Top version. The Original · Top · Mine switch is always available.
 3. ~~Tag goal-based swaps separately?~~ **Answered:** yes, via the optional reason chips (X4).
 4. Confirm the variation vs. new-remix threshold (X1).
 5. For remixes, does frequency (making it often) outweigh head-to-head wins, or the reverse?

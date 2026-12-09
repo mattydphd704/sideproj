@@ -82,7 +82,8 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | ↳ For a diet | Builds labeled versions, compared only within that version. | Vegan · Vegetarian · Gluten-free · Dairy-free · Lighter | `vegan`, `vegetarian`, `gluten_free`, `dairy_free`, `lighter` (group `diet`) | Proposed | X4, X1 |
 | **Top version** | The version promoted by the most popular, best-performing changes. | Top | `RecipeVersion` where `kind: top` | Agreed | X2 |
 | **Default version** | A user's saved preferred version of a recipe. | Mine / "My default version" | `defaultVersionId` (per user + recipe) | Agreed | X6 |
-| **Version switch** | The Original / Top / Mine toggle on a recipe. | Original · Top · Mine | — | Agreed | X2, X3 |
+| **Version switch** | The Original / Top / Mine toggle on a recipe. Opens on **Mine** if you have a default version, otherwise on Top. | Original · Top · Mine | — | Agreed | X2, X3, X6 |
+| **New tweaks badge** | On your version: shows popular changes from other cooks you haven't tried; taps through to the Top version. | "3 new popular tweaks" | — | Proposed | X6, X3 |
 | **Swap chip** | Inline marker on an ingredient showing that alternatives exist. | "sour cream [3 swaps]" | — | Agreed | X3 |
 | **Change stat** | Share of cooks who made a given change. | "¾ cup sugar: 64% of cooks" | `changeShare` | Agreed | X3 |
 | **Change lift** | How much a change raises or lowers rankings. V2. | — | `changeLift` | Proposed (V2) | X5 |
@@ -172,3 +173,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-08 | Middle bucket → `try_again` ("Try again (with tweaks)"). Added Chef's kiss and Try again lists. |
 | 2026-12-08 | Remake flow locked: Better/Same/Worse, version head-to-head, Keep/Drop, brand, reason chips. Rotation status moved to list management. Rankings attach to the recipe. |
 | 2026-12-08 | Category = meal type for the beta; meal type + effort backlogged. |
+| 2026-12-09 | Recipes open on your default version; added the new tweaks badge. |
