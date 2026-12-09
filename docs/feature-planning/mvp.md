@@ -168,7 +168,8 @@ Remixes are a central feature. The app tracks how a recipe varies from person to
 - The ingredient and step changes people make most help promote the **top layer** of the recipe for everyone else.
 - The original creator is always credited ("based on…").
 - Opening a recipe shows a **switch: Original · Mine · Most popular** (decided 2026-12-09).
-- **Most popular** shows a short ranked list of the most popular remixes (top 3–4), each with a label ("Vegan", "Extra spicy"). The first one opens by default; tap another to cook it.
+- **Most popular** shows a short ranked list of the most popular remixes (top 3–4). The first one opens by default; tap another to cook it.
+- **Labels are optional.** Most remixes are just preference and show their key changes instead ("+ brown butter · less sugar"). A remix gets a label only when it's a version made for a reason: a diet reason chip ("Vegan", "Gluten-free") or a name its maker gives it.
 - Beta popularity rule (Proposed): number of Cooks of that version, then how well they rated. The fuller promotion rule is in `otherideas.md` (X2+).
 
 ### X3 — Changes shown inline

@@ -80,7 +80,8 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | ↳ To improve it | Counts toward optimizing the recipe. | Better flavor · Better texture · Fixed a problem | `better_flavor`, `better_texture`, `fixed_problem` (group `improve`) | Proposed | X4, X2, X5 |
 | ↳ Out of necessity | Measures whether the rating held up; builds safe swaps. | What I had · Faster / easier · Budget | `what_i_had`, `faster_easier`, `budget` (group `necessity`) | Proposed | X4 |
 | ↳ For a diet | Builds labeled versions, compared only within that version. | Vegan · Vegetarian · Gluten-free · Dairy-free · Lighter | `vegan`, `vegetarian`, `gluten_free`, `dairy_free`, `lighter` (group `diet`) | Proposed | X4, X1 |
-| **Most popular remixes** | A ranked list of a recipe's most popular remixes (top 3–4), each labeled. Replaces the single "Top version". Beta rule: most Cooks, then best ratings. | Most popular | `RecipeVersion` where `kind: remix`, ordered by `popularityRank` | Agreed (rule Proposed) | X2 |
+| **Remix label** | Optional name on a remix, e.g. "Vegan". From a diet reason chip or given by its maker. Most remixes have none. | "Vegan" | `RecipeVersion.label` (nullable) | Agreed | X2, X4 |
+| **Most popular remixes** | A ranked list of a recipe's most popular remixes (top 3–4). Unlabeled remixes show their key changes; only versions made for a reason (diet chip or a name its maker gives) get a label. Replaces the single "Top version". Beta rule: most Cooks, then best ratings. | Most popular | `RecipeVersion` where `kind: remix`, ordered by `popularityRank` | Agreed (rule Proposed) | X2 |
 | **Default version** | A user's saved preferred version of a recipe. | Mine / "My default version" | `defaultVersionId` (per user + recipe) | Agreed | X6 |
 | **Version switch** | The toggle on a recipe. Opens on **Mine** if you have a default version, otherwise on Most popular. | Original · Mine · Most popular | — | Agreed | X2, X3, X6 |
 | **New tweaks badge** | On your version: shows popular changes from other cooks you haven't tried; taps through to Most popular. | "3 new popular tweaks" | — | Proposed | X6, X3 |
@@ -175,3 +176,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-08 | Category = meal type for the beta; meal type + effort backlogged. |
 | 2026-12-09 | Recipes open on your default version; added the new tweaks badge. |
 | 2026-12-09 | "Top version" → **Most popular remixes** (ranked list); switch is Original · Mine · Most popular. `kind: top` removed. |
+| 2026-12-09 | Remix labels are optional: only for versions made for a reason; others show key changes. |
