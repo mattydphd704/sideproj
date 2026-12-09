@@ -128,11 +128,12 @@ Keep placement short and forgiving:
 
 - **More makes and remixes bump a recipe up** your ranking.
 - **Bumps have diminishing returns.** A recipe already in your rotation shouldn't climb on every single make.
+- **Head-to-heads lead; make count adds a capped bonus** (decided 2026-12-09). Example: tacos made 20×, lasagna 2×, but you pick lasagna head to head → lasagna ranks above, tacos close behind. The cap's size gets tuned in the beta.
 - **Two scoring tracks:**
   1. **Personal score:** what you like, from your buckets, comparisons, make count and remixes.
   2. **Discovery score:** for finding new recipes, using your tastes plus other users' rankings.
 
-**On a repeat Cook:** the rotation prompt (R1) replaces a full re-rank.
+**On a repeat Cook:** the remake rating (Better / Same / Worse, R1) replaces a full re-rank.
 
 ### R5 — What a score looks like
 
@@ -217,7 +218,7 @@ Your saved version of a recipe. It is shown before you cook the recipe again, al
 2. ~~Default first, or top version with your changes inline?~~ **Answered:** your default version opens first. A **new tweaks badge** ("3 new popular tweaks") links to Most popular. The Original · Mine · Most popular switch is always available.
 3. ~~Tag goal-based swaps separately?~~ **Answered:** yes, via the optional reason chips (X4).
 4. Confirm the variation vs. new-remix threshold (X1).
-5. For remixes, does frequency (making it often) outweigh head-to-head wins, or the reverse?
+5. ~~Frequency vs. head-to-head?~~ **Answered:** head-to-heads lead; make count adds a capped bonus (R4).
 
 ---
 

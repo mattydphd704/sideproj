@@ -59,7 +59,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Rank later** | Skipping placement; the Cook waits in a queue. | Rank later | `placementStatus: pending` | Proposed | R3 |
 | **Rank** | A recipe's position in your list. | "#3" | `rank` | Agreed | R5 |
 | **Percentile** | Rank as a share of your list. | "Top 10%" | `percentile` | Agreed | R5 |
-| **Personal score** | What you like: from buckets, head-to-heads, make count and remixes, with diminishing returns per make. Orders your list. | — (not shown as a number) | `personalScore` | Proposed | R4 |
+| **Personal score** | What you like: from buckets, head-to-heads, make count and remixes. Head-to-heads lead; make count adds a capped bonus with diminishing returns. Orders your list. | — (not shown as a number) | `personalScore` | Proposed | R4 |
 | **Discovery score** | For finding new recipes: your tastes plus other users' rankings. | — (not shown) | `discoveryScore` | Proposed | R4 |
 | **Title** | A fun label earned by a recipe, shown with its percentile. | e.g. "House Classic · Top 5%" | `Title` | Proposed | R5 |
 | **Comeback rate** | Share of people who cooked a recipe and made it again (all-time, shown after 5 Cooks). V2. | "92% make it again" | `comebackRate` | Agreed (V2) | R7 |
@@ -177,3 +177,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-09 | Recipes open on your default version; added the new tweaks badge. |
 | 2026-12-09 | "Top version" → **Most popular remixes** (ranked list); switch is Original · Mine · Most popular. `kind: top` removed. |
 | 2026-12-09 | Remix labels are optional: only for versions made for a reason; others show key changes. |
+| 2026-12-09 | Personal score: head-to-heads lead, make count is a capped bonus. |
