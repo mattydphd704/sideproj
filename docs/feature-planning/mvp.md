@@ -228,10 +228,14 @@ Import is arguably the most important feature, and the cold-start fix: nobody wi
 
 | ID | Route | MVP scope |
 | --- | --- | --- |
-| I1 | Recipe websites | Paste or share a link. Read the structured recipe data (schema.org), with AI parsing as a fallback that strips the blog filler. Then a review screen. |
+| I1 | Recipe websites | Paste or share a link. Read the structured recipe data (schema.org), with AI parsing as a fallback. Only the recipe is kept, never blog content. Then a review screen. |
 | I2 | Instagram | **Beta.** Caption plus video transcript, with amounts marked "estimated" for the user to confirm. TikTok and YouTube later. |
 | I3 | Photos | Cookbook page, screenshot, handwritten family card. Keep the original image of handwritten cards. |
 | I4 | Paste text, share sheet | Yes. Voice dictation, browser extension, email forward and bulk import are later. |
+
+**What we keep (decided 2026-12-09):** only the recipe: ingredients, amounts, steps rewritten as step cards, times and temperatures. **Never blog content**: no story text, no photos, no copied prose. That's the point of the app: keep the recipe, make it, and track changes with friends.
+
+**Source link:** every imported recipe stores where it came from as metadata. It shows as a credit ("From Smitten Kitchen") with a clickable link on the recipe and in recipe lists. The link opens outside the app. _Get a lawyer's check before a public launch._
 
 **Parsing approach (decided 2026-12-09):**
 - **Site has structured recipe data (schema.org):** no AI. The ingredients and steps are matched to each other by rules: find each ingredient's name in the step text ("Add the **garlic**" → "3 cloves garlic") to build step cards.
@@ -348,7 +352,7 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [x] Goal-based swaps: reason chips (X4)
 - [x] The five My default version questions (X6): answered; #4 waits on the remix threshold
 - [x] AI parsing for import (I1): only when a site has no structured data; rule matching builds step cards otherwise
-- [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)
+- [x] Copyright (I1–I4): keep only the recipe (no blog text or photos); source link stored as metadata, shown as a credit, opens outside the app. Legal check before a public launch.
 - [x] Default recipe view (D1): step cards, with a toggle to classic
 
 ---
