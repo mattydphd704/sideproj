@@ -332,13 +332,13 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 
 - [ ] App name
 - [x] Stack: **decided**: React Native + Expo, mobile first, mobile web beta before the app stores (see [glossary §8](../glossary.md#8-platform-and-release)).
-- [ ] Terms marked **Open** in the [glossary](../glossary.md#open-items) (friend model, category list, comparison question, middle bucket label, remix threshold, goal-based changes, where rankings attach).
+- [x] Glossary open items: all decided except the comparison question (beta test) and remix threshold (beta data). See [glossary](../glossary.md#open-items).
 - [x] Middle bucket: **Try again (with tweaks)** for now (R1). Final name to come from beta tester suggestions.
-- [ ] Main comparison question (R2)
+- [ ] Main comparison question (R2): test wordings in the beta
 - [x] Category list (R2, S4): meal type for the beta (see glossary)
 - [ ] Remix vs. variation threshold (X1): set from beta data
 - [x] Goal-based swaps: reason chips (X4)
-- [ ] The five My default version questions (X6)
+- [x] The five My default version questions (X6): answered; #4 waits on the remix threshold
 - [ ] AI parsing for import from day one, and its cost (I1)
 - [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)
 - [ ] Which recipe view opens by default: classic or step cards (D1)
