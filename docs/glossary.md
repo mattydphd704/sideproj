@@ -108,7 +108,8 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 
 | Term | Definition | UI label | Code name | Status | Ref |
 | --- | --- | --- | --- | --- | --- |
-| **Step card** | A step shown with its own ingredients and amounts. | — | — | Proposed | D1 |
+| **Step card** | A step shown with its own ingredients and amounts. The default recipe view. | Steps | — | Agreed | D1 |
+| **Classic view** | Full ingredient list, then numbered steps; one toggle away from step cards. | Classic | — | Agreed | D1 |
 | **Cook mode** | Full-screen, one-step-at-a-time cooking view with timers and the screen kept on. | Cook mode / "Start cooking" | `CookMode` | Agreed | D5 |
 | **Summary card** | Quick facts at the top of a recipe. | — | — | Proposed | D7 |
 | **Effort** | Crowd-sourced difficulty, aggregated from users' taps when logging. | Easy · Medium · Project | `effort`: `easy`, `medium`, `project` | Proposed | D7, R7 |
@@ -178,3 +179,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-09 | "Top version" → **Most popular remixes** (ranked list); switch is Original · Mine · Most popular. `kind: top` removed. |
 | 2026-12-09 | Remix labels are optional: only for versions made for a reason; others show key changes. |
 | 2026-12-09 | Personal score: head-to-heads lead, make count is a capped bonus. |
+| 2026-12-09 | Recipes open on step cards; classic view is a toggle. |

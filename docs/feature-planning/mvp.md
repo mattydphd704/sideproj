@@ -260,6 +260,8 @@ Each step shows exactly what it needs, with no scrolling back up to the ingredie
 > 2 tbsp butter · 3 cloves garlic, minced · ½ cup cream
 > Melt the butter over medium heat. Add the garlic and cook 1 minute, then stir in the cream. [Timer: 1 min]
 
+**Default view (decided 2026-12-09):** recipes open on **step cards**. A toggle switches to the classic view (full ingredient list, then steps) for shopping and prep. Cook mode always uses step cards.
+
 ### D5 — Cook mode
 
 - One step per screen, with big text and a progress bar.
@@ -341,7 +343,7 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [x] The five My default version questions (X6): answered; #4 waits on the remix threshold
 - [ ] AI parsing for import from day one, and its cost (I1)
 - [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)
-- [ ] Which recipe view opens by default: classic or step cards (D1)
+- [x] Default recipe view (D1): step cards, with a toggle to classic
 
 ---
 
