@@ -101,6 +101,7 @@ _Last updated: 2026-12-08. The single source of truth for what we call things: i
 | **Personal layer** | A user's own data on a recipe (changes, cook times, notes), stored on top of the shared recipe. | — | per-user tables keyed by `userId` + `recipeId` | Proposed | I5 |
 | **Notes to self** | Private notes shown before your next Cook. | Notes | `Cook.note` | Proposed | C2, X6 |
 | **Source** | Where a recipe came from (URL, Instagram, photo, text, user upload). | "From …" | `source`, `sourceType` | Proposed | I1–I4 |
+| **Step matching** | Linking each ingredient to the step(s) that use it, to build step cards. By rules for structured sites; by AI otherwise. Unmatched ingredients show as "You'll also need". | You'll also need | — | Agreed | I1, I5, D1 |
 | **Import** | Turning outside content into a structured recipe, then a review step. | Import | `Import` | Proposed | I1–I5 |
 | **Meal type / cuisine** | Auto-tags added on import. | Tags | `mealType`, `cuisine` | Proposed | I5 |
 
@@ -180,3 +181,4 @@ Terms that block the data model until they're decided. See [`CLAUDE.md`](../CLAU
 | 2026-12-09 | Remix labels are optional: only for versions made for a reason; others show key changes. |
 | 2026-12-09 | Personal score: head-to-heads lead, make count is a capped bonus. |
 | 2026-12-09 | Recipes open on step cards; classic view is a toggle. |
+| 2026-12-09 | Import: AI only without structured data; rule-based step matching otherwise. |

@@ -233,6 +233,12 @@ Import is arguably the most important feature, and the cold-start fix: nobody wi
 | I3 | Photos | Cookbook page, screenshot, handwritten family card. Keep the original image of handwritten cards. |
 | I4 | Paste text, share sheet | Yes. Voice dictation, browser extension, email forward and bulk import are later. |
 
+**Parsing approach (decided 2026-12-09):**
+- **Site has structured recipe data (schema.org):** no AI. The ingredients and steps are matched to each other by rules: find each ingredient's name in the step text ("Add the **garlic**" → "3 cloves garlic") to build step cards.
+- **No structured data** (blogs without it, Instagram, photos, pasted text): AI parses the recipe and builds the step cards.
+- **Rule matching will miss some things**: an ingredient no step names ("salt to taste"), or split amounts ("half the oil"). Unmatched ingredients show on the first card as "You'll also need", and the review screen lets the user move them.
+- **Beta check:** track how often rule matching misses. If step cards from structured sites are often wrong, consider AI for those too.
+
 ### I5 — One internal recipe format (needs a brainstorm)
 
 Every import becomes the same structure. This structure is what makes step cards, cook mode and remix tracking possible. Two goals:
@@ -341,7 +347,7 @@ Delivered as a "What to cook" section and inside Dinner Duel. Push notifications
 - [ ] Remix vs. variation threshold (X1): set from beta data
 - [x] Goal-based swaps: reason chips (X4)
 - [x] The five My default version questions (X6): answered; #4 waits on the remix threshold
-- [ ] AI parsing for import from day one, and its cost (I1)
+- [x] AI parsing for import (I1): only when a site has no structured data; rule matching builds step cards otherwise
 - [ ] Copyright approach for imported recipes (store the link and the structured data; credit the source)
 - [x] Default recipe view (D1): step cards, with a toggle to classic
 
