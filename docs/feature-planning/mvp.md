@@ -24,7 +24,7 @@ Logging a Cook is what everything else depends on: it records the photo, the cha
 | Rating | R4 | Make count feeds rank, with diminishing returns | Keep |
 | Rating | R5 | Score display: rank + percentile + titles | Refine |
 | Remix | X1 | Remixes as personal versions of a recipe | Keep |
-| Remix | X2 | Top version: popular changes rise to the top layer | Keep |
+| Remix | X2 | Most popular remixes: popular changes rise to the top layer | Keep |
 | Remix | X3 | Changes shown inline (swap chips + stats) | Refine |
 | Remix | X4 | Tap-to-log changes | Refine |
 | Remix | X6 | My default version | Keep |
@@ -163,11 +163,13 @@ Remixes are a central feature. The app tracks how a recipe varies from person to
 - **Variations vs. new recipes:** there needs to be a clear line between small modifications (still the same recipe) and changes big enough to make a new recipe. _Proposal to confirm:_ a different main protein, a different cooking method, or 4+ ingredient changes makes a new remix; anything less is a variation.
 - **Goal-based swaps need special handling.** People will swap ingredients to make a recipe "healthier" (lighter, vegan, low-sugar), and those may rank differently for reasons other than taste. Open question: tag them separately so they don't drag down the top version?
 
-### X2 — Top version
+### X2 — Most popular remixes
 
 - The ingredient and step changes people make most help promote the **top layer** of the recipe for everyone else.
 - The original creator is always credited ("based on…").
-- Opening a recipe shows a **switch: Original / Top / Mine.**
+- Opening a recipe shows a **switch: Original · Mine · Most popular** (decided 2026-12-09).
+- **Most popular** shows a short ranked list of the most popular remixes (top 3–4), each with a label ("Vegan", "Extra spicy"). The first one opens by default; tap another to cook it.
+- Beta popularity rule (Proposed): number of Cooks of that version, then how well they rated. The fuller promotion rule is in `otherideas.md` (X2+).
 
 ### X3 — Changes shown inline
 
@@ -175,7 +177,7 @@ Viewing the original recipe is different from remaking a dish with your preferre
 
 - **Swap chips** on ingredients, e.g. "sour cream [3 swaps]". Tap to see the alternatives.
 - **Stat highlights shown up front**, e.g. "¾ cup sugar: 64% of cooks", so people know what they need while prepping.
-- The **Original / Top / Mine switch** at the top (from X2).
+- The **Original · Mine · Most popular switch** at the top (from X2).
 
 ### X4 — Logging what you changed
 
@@ -211,7 +213,7 @@ Your saved version of a recipe. It is shown before you cook the recipe again, al
 
 **Open questions** (also asked in the doc's comment thread):
 1. ~~Set by tap only, or suggested?~~ **Answered:** set automatically by the version head-to-head on a remake (R1) and by Keep/Drop on changes (X4). You can still save one by hand.
-2. ~~Default first, or top version with your changes inline?~~ **Answered:** your default version opens first. A **new tweaks badge** ("3 new popular tweaks") links to the Top version. The Original · Top · Mine switch is always available.
+2. ~~Default first, or top version with your changes inline?~~ **Answered:** your default version opens first. A **new tweaks badge** ("3 new popular tweaks") links to Most popular. The Original · Mine · Most popular switch is always available.
 3. ~~Tag goal-based swaps separately?~~ **Answered:** yes, via the optional reason chips (X4).
 4. Confirm the variation vs. new-remix threshold (X1).
 5. For remixes, does frequency (making it often) outweigh head-to-head wins, or the reverse?
